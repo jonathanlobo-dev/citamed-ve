@@ -8,10 +8,10 @@
 const HIDE_ON = [/^\/$/, /^\/(terminos|privacidad|codigo-etica)$/, /^\/login/, /^\/registro/, /^\/forgot-password/, /^\/reset-password/, /^\/verificar/, /^\/activar-asistente/, /^\/cita\//];
 
 const DOCTOR_STATUS_TEXT = {
-  rejected: 'Tu verificación profesional fue rechazada. Revisa el motivo y vuelve a enviar tus documentos.',
-  documents_incomplete: 'Tu verificación profesional necesita documentos. Sube lo que falta para que podamos revisarla.',
-  pending: 'Tu verificación profesional está en revisión. Mientras tanto puedes preparar tu consultorio, pero aún no puedes atender, emitir documentos ni cobrar.',
-  unverified: 'Falta enviar tus documentos para verificar tu identidad profesional. Mientras tanto puedes preparar tu consultorio, pero aún no puedes atender, emitir documentos ni cobrar.'
+  rejected: 'Tu verificación profesional fue rechazada. Revisa el motivo y vuelve a enviar tu solicitud.',
+  documents_incomplete: 'No pudimos confirmar tu MPPS en el SACS: sube tu título, certificado MPPS y cédula para que nuestro equipo lo revise a mano.',
+  pending: 'Estamos revisando tu verificación (consultamos tu MPPS en el SACS). Mientras tanto puedes preparar tu consultorio, pero aún no puedes atender, emitir documentos ni cobrar.',
+  unverified: 'Revisa el estado de tu verificación: consultamos tu MPPS en el SACS y, si hace falta, te pediremos documentos. Mientras tanto puedes preparar tu consultorio, pero aún no puedes atender, emitir documentos ni cobrar.'
 };
 
 export function getAccountBanners(user, pathname = '/') {
@@ -36,7 +36,7 @@ export function getAccountBanners(user, pathname = '/') {
       key: 'doctor',
       tone: status === 'rejected' ? 'danger' : 'info',
       text: DOCTOR_STATUS_TEXT[status] || DOCTOR_STATUS_TEXT.unverified,
-      actionLabel: status === 'pending' ? 'Ver estado' : 'Subir documentos',
+      actionLabel: status === 'pending' ? 'Ver estado' : status === 'unverified' ? 'Ver verificación' : 'Subir documentos',
       to: '/medico/verificacion'
     });
   }

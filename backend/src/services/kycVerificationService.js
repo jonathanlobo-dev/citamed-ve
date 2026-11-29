@@ -10,6 +10,7 @@ const storageService = require('./storageService');
 const db = require('../models');
 const auditService = require('./auditService');
 const sacsService = require('./sacsService');
+const { effectiveVerificationStatus } = require('../utils/verificationView');
 
 const { DoctorProfile, DoctorDocument, VerificationRequest, User } = db;
 
@@ -67,8 +68,10 @@ async function getVerificationStatus(doctorProfileId) {
     order: [['requestDate', 'DESC']]
   });
 
+  const effectiveStatus = effectiveVerificationStatus(doctorProfile.verificationStatus, !!activeRequest);
+
   return {
-    status: doctorProfile.verificationStatus,
+    status: effectiveStatus,
     isVerified: doctorProfile.isVerified,
     requestedAt: doctorProfile.verificationRequestedAt,
     verifiedAt: doctorProfile.verifiedAt,
@@ -96,7 +99,7 @@ async function getVerificationStatus(doctorProfileId) {
     } : null,
     // Los documentos solo hacen falta si el SACS no confirmó el MPPS
     sacs: activeRequest?.sacsCheck ? { status: activeRequest.sacsCheck.status, checkedAt: activeRequest.sacsCheck.checkedAt } : null,
-    documentsRequired: doctorProfile.verificationStatus === 'documents_incomplete',
+    documentsRequired: effectiveStatus === 'documents_incomplete',
     canSubmitVerification: !activeRequest && ['unverified', 'rejected', 'documents_incomplete'].includes(doctorProfile.verificationStatus)
   };
 }

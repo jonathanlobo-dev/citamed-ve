@@ -190,7 +190,13 @@ const DoctorSearchCard = ({ doctor, showDistance = false }) => {
                   Acepta seguros
                 </span>
               )}
-              {has_availability && (
+              {doctor.hasSchedule === false && (
+                <span className="flex items-center gap-1 text-amber-600">
+                  <Clock className="w-3 h-3" />
+                  Aún no tiene agenda abierta
+                </span>
+              )}
+              {has_availability && doctor.hasSchedule !== false && (
                 <span className="flex items-center gap-1 text-green-600">
                   <Clock className="w-3 h-3" />
                   Disponible

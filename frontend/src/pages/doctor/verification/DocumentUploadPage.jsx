@@ -21,6 +21,7 @@ import {
   FileUp
 } from 'lucide-react';
 import { useKYCVerification } from '../../../hooks/useKYCVerification';
+import { effectiveStatus, getVerificationSteps } from '../../../utils/verificationSteps';
 
 // Íconos por tipo de documento
 const documentIcons = {
@@ -45,6 +46,14 @@ const statusLabels = {
   approved: 'Aprobado',
   rejected: 'Rechazado',
   expired: 'Expirado'
+};
+
+const STEP_TONES = {
+  done: { icon: CheckCircle, bg: 'bg-green-100', fg: 'text-green-600', text: 'text-green-700' },
+  current: { icon: Clock, bg: 'bg-yellow-100', fg: 'text-yellow-600', text: 'text-yellow-700' },
+  warning: { icon: AlertTriangle, bg: 'bg-orange-100', fg: 'text-orange-600', text: 'text-orange-700' },
+  error: { icon: XCircle, bg: 'bg-red-100', fg: 'text-red-600', text: 'text-red-700' },
+  waiting: { icon: Clock, bg: 'bg-gray-100', fg: 'text-gray-500', text: 'text-gray-500' }
 };
 
 export default function DocumentUploadPage() {
@@ -153,12 +162,37 @@ export default function DocumentUploadPage() {
             'bg-gray-100 text-gray-800'
           }`}>
             {isVerified && <ShieldCheck className="h-5 w-5 inline mr-2" />}
-            {getStatusName(status?.status || 'unverified')}
+            {getStatusName(effectiveStatus(status))}
           </div>
         </div>
       </header>
 
       <main className="max-w-4xl mx-auto px-4 py-8">
+        {/* Progreso de la verificación: el proceso es automático y el médico ve en qué paso va */}
+        <div className="mb-6 bg-white rounded-xl shadow-sm border p-6">
+          <h2 className="text-lg font-semibold text-gray-900 mb-1">Así avanza tu verificación</h2>
+          <p className="text-sm text-gray-500 mb-4">
+            Se hace sola al registrarte: consultamos tu MPPS en el SACS y luego nuestro equipo la revisa.
+          </p>
+          <ol className="space-y-4">
+            {getVerificationSteps(status).map((step, i) => {
+              const tone = STEP_TONES[step.state];
+              const Icon = tone.icon;
+              return (
+                <li key={step.key} className="flex items-start gap-3">
+                  <span className={`mt-0.5 flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full ${tone.bg}`}>
+                    <Icon className={`h-4 w-4 ${tone.fg}`} />
+                  </span>
+                  <div>
+                    <p className="font-medium text-gray-900">{i + 1}. {step.title}</p>
+                    <p className={`text-sm ${tone.text}`}>{step.text}</p>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+
         {/* Alerta de verificación aprobada */}
         {isVerified && (
           <div className="mb-6 bg-green-50 border border-green-200 rounded-xl p-6 flex items-start gap-4">

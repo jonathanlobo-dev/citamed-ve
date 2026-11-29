@@ -11,6 +11,7 @@
 import { useState, useCallback, useEffect } from 'react';
 import * as kycService from '../services/kycVerificationService';
 import toast from 'react-hot-toast';
+import { effectiveStatus } from '../utils/verificationSteps';
 
 /**
  * Hook para gestionar verificación KYC de doctores
@@ -186,9 +187,9 @@ export function useKYCVerification({ autoLoad = true, onStatusChange } = {}) {
   // ═══════════════════════════════════════════════════════════════
 
   const isVerified = status?.isVerified === true;
-  const isPending = status?.status === 'pending';
+  const isPending = effectiveStatus(status) === 'pending';
   const isRejected = status?.status === 'rejected';
-  const canSubmit = status?.canSubmitVerification === true;
+  const canSubmit = status?.canSubmitVerification === true && !status?.activeRequest;
   const documentsComplete = status?.documents?.missing?.length === 0;
   const missingDocuments = status?.documents?.missing || [];
   // Los documentos solo son obligatorios si el SACS no confirmó el MPPS

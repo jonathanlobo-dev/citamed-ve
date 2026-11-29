@@ -12,7 +12,6 @@ import { motion } from 'framer-motion';
 import {
   User,
   MapPin,
-  Phone,
   Mail,
   Globe,
   Clock,
@@ -42,6 +41,7 @@ import {
 } from 'lucide-react';
 import Navbar from '../../components/common/Navbar/Navbar';
 import useDoctorProfile from '../../hooks/useDoctorProfile';
+import { buildWhatsAppUrl } from '../../utils/whatsapp';
 
 // Componente de estadísticas destacadas
 const StatCard = ({ icon: Icon, value, label, color }) => (
@@ -281,6 +281,9 @@ const DoctorProfilePage = () => {
     );
   }
 
+  // Número del consultorio que el médico decidió publicar (nunca el personal)
+  const waUrl = buildWhatsAppUrl(profile.whatsappNumber, `Hola ${profile.firstName || ''}, te escribo desde CitaMed.`);
+
   const tabs = [
     { id: 'info', label: 'Información', icon: User },
     { id: 'services', label: 'Servicios y Tarifas', icon: Briefcase },
@@ -450,23 +453,30 @@ const DoctorProfilePage = () => {
                   )}
                 </div>
 
-                <button
-                  onClick={() => navigate(`/agendar/${profile?.id || doctorId}`)}
-                  className="w-full bg-gradient-to-r from-teal-500 to-cyan-500 text-white py-4 rounded-xl font-bold text-lg hover:from-teal-600 hover:to-cyan-600 transition-all shadow-lg hover:shadow-xl flex items-center justify-center gap-2 mb-3"
-                >
-                  <Calendar className="w-5 h-5" />
-                  Agendar Cita
-                </button>
+                {profile.hasSchedule === false ? (
+                  <div className="mb-3 rounded-xl bg-amber-50 border border-amber-200 p-3 text-center">
+                    <p className="text-sm font-semibold text-amber-800">Aún no tiene agenda abierta</p>
+                    <p className="text-xs text-amber-700 mt-1">Este médico todavía no ha publicado sus horarios.</p>
+                  </div>
+                ) : (
+                  <button
+                    onClick={() => navigate(`/agendar/${profile?.id || doctorId}`)}
+                    className="w-full bg-gradient-to-r from-teal-500 to-cyan-500 text-white py-4 rounded-xl font-bold text-lg hover:from-teal-600 hover:to-cyan-600 transition-all shadow-lg hover:shadow-xl flex items-center justify-center gap-2 mb-3"
+                  >
+                    <Calendar className="w-5 h-5" />
+                    Agendar Cita
+                  </button>
+                )}
 
-                {profile.whatsappNumber && (
+                {waUrl && (
                   <a
-                    href={`https://wa.me/${profile.whatsappNumber.replace(/\D/g, '')}`}
+                    href={waUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="w-full bg-green-500 text-white py-3 rounded-xl font-semibold hover:bg-green-600 transition-all flex items-center justify-center gap-2"
                   >
                     <MessageCircle className="w-5 h-5" />
-                    Contactar por WhatsApp
+                    {profile.hasSchedule === false ? 'Escribir al consultorio por WhatsApp' : 'Contactar por WhatsApp'}
                   </a>
                 )}
 
@@ -817,19 +827,6 @@ const DoctorProfilePage = () => {
                           </div>
                         </div>
                       )}
-
-                      {profile.phoneNumber && (
-                        <a
-                          href={`tel:${profile.phoneNumber}`}
-                          className="flex items-center gap-4 p-4 bg-teal-50 rounded-xl hover:bg-teal-100 transition-colors"
-                        >
-                          <Phone className="w-6 h-6 text-teal-600" />
-                          <div>
-                            <p className="font-medium text-teal-800">{profile.phoneNumber}</p>
-                            <p className="text-teal-600 text-sm">Toca para llamar</p>
-                          </div>
-                        </a>
-                      )}
                     </div>
 
                     {/* Mapa placeholder */}
@@ -888,19 +885,24 @@ const DoctorProfilePage = () => {
       {/* CTA Flotante móvil */}
       <div className="lg:hidden fixed left-0 right-0 bg-white border-t shadow-lg p-4 z-30" style={{ bottom: 'var(--patient-bottom-h, 0px)' }}>
         <div className="flex gap-3">
-          <button
-            onClick={() => navigate(`/agendar/${profile?.id || doctorId}`)}
-            className="flex-1 bg-gradient-to-r from-teal-500 to-cyan-500 text-white py-3 rounded-xl font-bold flex items-center justify-center gap-2"
-          >
-            <Calendar className="w-5 h-5" />
-            Agendar Cita
-          </button>
-          {profile.whatsappNumber && (
+          {profile.hasSchedule === false ? (
+            <p className="flex-1 text-center text-sm font-semibold text-amber-700 self-center">Aún no tiene agenda abierta</p>
+          ) : (
+            <button
+              onClick={() => navigate(`/agendar/${profile?.id || doctorId}`)}
+              className="flex-1 bg-gradient-to-r from-teal-500 to-cyan-500 text-white py-3 rounded-xl font-bold flex items-center justify-center gap-2"
+            >
+              <Calendar className="w-5 h-5" />
+              Agendar Cita
+            </button>
+          )}
+          {waUrl && (
             <a
-              href={`https://wa.me/${profile.whatsappNumber.replace(/\D/g, '')}`}
+              href={waUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="bg-green-500 text-white p-3 rounded-xl"
+              title="Escribir al consultorio por WhatsApp"
             >
               <MessageCircle className="w-6 h-6" />
             </a>

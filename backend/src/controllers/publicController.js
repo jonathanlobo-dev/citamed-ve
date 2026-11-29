@@ -11,6 +11,7 @@
 
 const { DoctorProfile, User, Specialty, DoctorSpecialty, Appointment } = require('../models');
 const appointmentService = require('../services/appointmentService');
+const doctorProfileService = require('../services/doctorProfileService');
 const auditService = require('../services/auditService');
 
 /**
@@ -61,6 +62,8 @@ async function getDoctorBySlug(req, res) {
       });
     }
 
+    const withSchedule = await doctorProfileService.getProfileIdsWithSchedule([profile.id]);
+
     // Sanitización estricta: CERO datos privados (sin correo, cédula ni teléfono personal)
     const publicData = {
       doctorId: profile.userId,
@@ -89,7 +92,8 @@ async function getDoctorBySlug(req, res) {
       specialConditions: profile.specialConditions || [],
       telemedicineEnabled: !!profile.telemedicineEnabled,
       acceptingNewPatients: profile.acceptingNewPatients !== false,
-      isVerified: profile.isVerified === true
+      isVerified: profile.isVerified === true,
+      hasSchedule: withSchedule.has(profile.id)
     };
 
     return res.json({

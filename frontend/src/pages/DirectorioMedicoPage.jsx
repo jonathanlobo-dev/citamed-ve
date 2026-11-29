@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { normalizeText, lowestPrice } from '../utils/directorySearch';
+import { buildWhatsAppUrl } from '../utils/whatsapp';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Search, Loader, Star, MapPin, Calendar, Award, Users, X, Video,
@@ -119,7 +120,9 @@ const DoctorCard = ({ doctor, index, onViewProfile, onSchedule }) => {
               <Clock className="w-4 h-4 text-green-500" />
             </div>
             <span className="text-sm font-medium">
-              {doctor.has_availability ? (
+              {doctor.hasSchedule === false ? (
+                <span className="text-amber-600">Aún no tiene agenda abierta</span>
+              ) : doctor.has_availability ? (
                 <span className="text-green-600">Disponible para citas</span>
               ) : (
                 <span className="text-gray-400">Sin horario definido</span>
@@ -171,13 +174,26 @@ const DoctorCard = ({ doctor, index, onViewProfile, onSchedule }) => {
           >
             Ver Perfil
           </button>
-          <button
-            onClick={() => onSchedule(doctor.doctor_profile_id || doctor.doctor_id)}
-            className="flex-1 py-3 px-4 bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-white font-semibold rounded-xl transition-all duration-200 flex items-center justify-center gap-2 shadow-lg shadow-teal-500/25"
-          >
-            <Calendar className="w-4 h-4" />
-            Agendar
-          </button>
+          {doctor.hasSchedule === false ? (
+            buildWhatsAppUrl(doctor.whatsappNumber, `Hola ${doctor.full_name}, te escribo desde CitaMed.`) && (
+              <a
+                href={buildWhatsAppUrl(doctor.whatsappNumber, `Hola ${doctor.full_name}, te escribo desde CitaMed.`)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex-1 py-3 px-4 bg-emerald-500 hover:bg-emerald-600 text-white font-semibold rounded-xl transition-all duration-200 flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/25"
+              >
+                Escribir al consultorio
+              </a>
+            )
+          ) : (
+            <button
+              onClick={() => onSchedule(doctor.doctor_profile_id || doctor.doctor_id)}
+              className="flex-1 py-3 px-4 bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-white font-semibold rounded-xl transition-all duration-200 flex items-center justify-center gap-2 shadow-lg shadow-teal-500/25"
+            >
+              <Calendar className="w-4 h-4" />
+              Agendar
+            </button>
+          )}
         </div>
       </div>
     </motion.div>

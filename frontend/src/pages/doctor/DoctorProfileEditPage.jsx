@@ -605,7 +605,7 @@ const LocationEditor = ({ profile, onSave, saving }) => {
           />
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">WhatsApp</label>
+          <label className="block text-sm font-medium text-gray-700 mb-2">WhatsApp o teléfono del consultorio</label>
           <input
             type="tel"
             value={formData.whatsappNumber}
@@ -613,6 +613,9 @@ const LocationEditor = ({ profile, onSave, saving }) => {
             placeholder="+58 414 1234567"
             className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-teal-500"
           />
+          <p className="text-xs text-gray-500 mt-1.5">
+            Opcional. Se muestra a tus pacientes para que puedan escribirte. Usa el de tu consultorio o recepción, no tu número personal.
+          </p>
         </div>
       </div>
 

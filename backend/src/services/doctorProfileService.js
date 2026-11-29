@@ -86,6 +86,7 @@ async function getCompleteProfile(doctorProfileId) {
     return {
       ...profile.toJSON(),
       availability: activeAvailability,
+      hasSchedule: activeAvailability.length > 0,
       completeness,
       calculatedExperienceYears: totalExperienceYears,
       specialtiesList: profile.doctorSpecialties?.map(ds => ({
@@ -111,6 +112,8 @@ async function getPublicProfile(doctorProfileId) {
   if (profile.user) {
     delete profile.user.email;
   }
+  // El registro copia el teléfono personal a phoneNumber: el paciente solo ve el número del consultorio (whatsappNumber)
+  delete profile.phoneNumber;
 
   return profile;
 }
@@ -397,6 +400,22 @@ async function setAvailability(doctorProfileId, availabilityData) {
  */
 async function getAvailability(doctorProfileId) {
   return await DoctorAvailability.getByDoctor(doctorProfileId);
+}
+
+/**
+ * Ids de perfil (de la lista dada) con al menos un bloque activo en doctor_availability.
+ * Una sola consulta para todo el listado (sin N+1).
+ */
+async function getProfileIdsWithSchedule(profileIds) {
+  const ids = [...new Set((profileIds || []).map(Number).filter(Number.isInteger))];
+  if (ids.length === 0) return new Set();
+  const rows = await DoctorAvailability.findAll({
+    where: { doctorProfileId: { [Op.in]: ids }, isActive: true },
+    attributes: ['doctorProfileId'],
+    group: ['doctorProfileId'],
+    raw: true
+  });
+  return new Set(rows.map((r) => Number(r.doctorProfileId)));
 }
 
 /**
@@ -908,6 +927,7 @@ async function syncSearchCache(doctorProfileId) {
 // ═══════════════════════════════════════════════════════════════
 
 module.exports = {
+  getProfileIdsWithSchedule,
   // Perfil completo
   getCompleteProfile,
   getPublicProfile,

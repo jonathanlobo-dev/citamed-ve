@@ -28,7 +28,7 @@ describe('aviso de verificación profesional', () => {
   test('médico verificado no ve aviso', () => {
     expect(keys(doctor({ isVerified: true, verificationStatus: 'approved' }))).toEqual([]);
   });
-  test.each([['pending', 'info', 'Ver estado'], ['unverified', 'info', 'Subir documentos'], ['documents_incomplete', 'info', 'Subir documentos'], ['rejected', 'danger', 'Subir documentos']])(
+  test.each([['pending', 'info', 'Ver estado'], ['unverified', 'info', 'Ver verificación'], ['documents_incomplete', 'info', 'Subir documentos'], ['rejected', 'danger', 'Subir documentos']])(
     'estado %s: tono %s, botón "%s"',
     (status, tone, label) => {
       const [b] = getAccountBanners(doctor({ isVerified: false, verificationStatus: status }), '/medico/agenda');

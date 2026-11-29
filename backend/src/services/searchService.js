@@ -6,7 +6,8 @@
  */
 
 const { Op, QueryTypes } = require('sequelize');
-const { sequelize } = require('../models');
+const { sequelize, DoctorProfile } = require('../models');
+const { withHasSchedule } = require('../utils/scheduleFlag');
 
 // Precio más bajo del médico entre sus modalidades (LEAST ignora las que no tiene)
 const MIN_PRICE_SQL = 'LEAST(consultation_price_online, consultation_price_in_person)';
@@ -51,6 +52,19 @@ const HAVERSINE_FORMULA = `
  * @param {number} filters.limit - Resultados por página
  * @returns {Promise<Object>} Resultados paginados
  */
+// Agrega hasSchedule y whatsappNumber (número del consultorio, nunca el personal) a los resultados
+const addScheduleAndContact = async (rows) => {
+  if (!rows || rows.length === 0) return rows || [];
+  const profileIds = rows.map((r) => Number(r.doctor_profile_id)).filter(Number.isInteger);
+  const doctorProfileService = require('./doctorProfileService');
+  const [withSchedule, profiles] = await Promise.all([
+    doctorProfileService.getProfileIdsWithSchedule(profileIds),
+    DoctorProfile.findAll({ where: { id: profileIds }, attributes: ['id', 'whatsappNumber'], raw: true })
+  ]);
+  const wa = new Map(profiles.map((p) => [Number(p.id), p.whatsappNumber || null]));
+  return withHasSchedule(rows, withSchedule).map((r) => ({ ...r, whatsappNumber: wa.get(Number(r.doctor_profile_id)) || null }));
+};
+
 const searchDoctors = async (filters = {}) => {
   const {
     query,
@@ -329,10 +343,14 @@ const searchDoctors = async (filters = {}) => {
     const total = parseInt(countResult[0].total, 10);
     const totalPages = Math.ceil(total / limit);
 
+    // hasSchedule y número del consultorio: una consulta por cada uno para toda la página (sin N+1).
+    // Se piden aquí y no en la caché porque la caché puede estar desactualizada.
+    const doctorsWithFlags = await addScheduleAndContact(results);
+
     return {
       success: true,
       data: {
-        doctors: results,
+        doctors: doctorsWithFlags,
         pagination: {
           page,
           limit,

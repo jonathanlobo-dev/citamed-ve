@@ -42,9 +42,9 @@ const MY_ACCOUNT = [
 // Estado de la verificación, con el perfil recién consultado (no con la sesión guardada)
 const VERIFICATION = {
   pending: { pill: 'En revisión', pillCls: 'bg-amber-50 text-amber-700 border-amber-200', text: 'Consultamos tu MPPS en el SACS y estamos revisando tu solicitud. Mientras tanto puedes preparar tu consultorio; para atender, emitir documentos o cobrar hace falta la aprobación.', action: 'Ver estado' },
-  rejected: { pill: 'Rechazada', pillCls: 'bg-red-50 text-red-700 border-red-200', text: 'Tu verificación fue rechazada. Revisa el motivo y vuelve a enviar tus documentos.', action: 'Revisar verificación' },
+  rejected: { pill: 'Rechazada', pillCls: 'bg-red-50 text-red-700 border-red-200', text: 'Tu verificación fue rechazada. Revisa el motivo y vuelve a enviar tu solicitud.', action: 'Revisar verificación' },
   documents_incomplete: { pill: 'Faltan documentos', pillCls: 'bg-orange-50 text-orange-700 border-orange-200', text: 'No pudimos confirmar tu MPPS en el SACS. Sube tu título, tu certificado MPPS y tu cédula para revisarlo a mano.', action: 'Subir documentos' },
-  unverified: { pill: 'Pendiente', pillCls: 'bg-orange-50 text-orange-700 border-orange-200', text: 'Puedes preparar tu consultorio. Para atender, emitir documentos o cobrar, primero debes completar la verificación.', action: 'Revisar verificación' }
+  unverified: { pill: 'Por revisar', pillCls: 'bg-orange-50 text-orange-700 border-orange-200', text: 'Revisa el estado de tu verificación. Puedes preparar tu consultorio, pero para atender, emitir documentos o cobrar primero debe aprobarse.', action: 'Ver verificación' }
 };
 
 // Texto del botón de cada tarea, como en la propuesta

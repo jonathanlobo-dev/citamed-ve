@@ -13,6 +13,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { goToHome } from '../../config/appUrl';
+import { buildWhatsAppUrl } from '../../utils/whatsapp';
 import {
   Stethoscope,
   MapPin,
@@ -147,10 +148,9 @@ export default function DoctorPublicSlugPage() {
     );
   }
 
-  const cleanWhatsapp = doctor.whatsappNumber ? String(doctor.whatsappNumber).replace(/\D/g, '') : '';
-  const waUrl = cleanWhatsapp
-    ? `https://wa.me/${cleanWhatsapp.startsWith('58') ? cleanWhatsapp : '58' + cleanWhatsapp.replace(/^0/, '')}?text=${encodeURIComponent(`Hola ${doctor.name}, te contacto desde tu página en CitaMed.`)}`
-    : null;
+  const waUrl = buildWhatsAppUrl(doctor.whatsappNumber, `Hola ${doctor.name}, te contacto desde tu página en CitaMed.`) || null;
+  // Solo un false explícito cuenta como "sin agenda" (si el servidor no lo manda, no se esconde nada)
+  const noSchedule = doctor.hasSchedule === false;
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-50 via-white to-slate-50 text-slate-900">
@@ -208,6 +208,11 @@ export default function DoctorPublicSlugPage() {
                 <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-full border border-teal-200/60">
                   <CheckCircle className="w-3 h-3 text-teal-600" />
                   Verificado
+                </span>
+              )}
+              {noSchedule && (
+                <span className="text-[11px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200/60">
+                  Aún no tiene agenda abierta
                 </span>
               )}
               {doctor.acceptingNewPatients && (
@@ -369,7 +374,7 @@ export default function DoctorPublicSlugPage() {
       {/* Barra de acción fija en la parte inferior para móviles */}
       <footer className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 p-3 shadow-lg">
         <div className="max-w-2xl mx-auto flex items-center gap-2">
-          {waUrl && (
+          {waUrl && !noSchedule && (
             <a
               href={waUrl}
               target="_blank"
@@ -380,6 +385,23 @@ export default function DoctorPublicSlugPage() {
               <Phone className="w-5 h-5" />
             </a>
           )}
+          {noSchedule ? (
+            waUrl ? (
+              <a
+                href={waUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex-1 py-3 px-5 bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm rounded-xl flex items-center justify-center gap-2 shadow-md transition"
+              >
+                <Phone className="w-4 h-4" />
+                <span>Escribir al consultorio por WhatsApp</span>
+              </a>
+            ) : (
+              <p className="flex-1 py-3 px-3 text-center text-sm text-slate-600">
+                Este médico todavía no ha publicado sus horarios.
+              </p>
+            )
+          ) : (
           <button
             type="button"
             onClick={handleBookAppointment}
@@ -389,6 +411,7 @@ export default function DoctorPublicSlugPage() {
             <span>Agendar cita con {doctor.name.split(' ')[1] || 'el médico'}</span>
             <ArrowRight className="w-4 h-4" />
           </button>
+          )}
         </div>
       </footer>
     </div>

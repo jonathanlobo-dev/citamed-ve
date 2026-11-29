@@ -21,6 +21,7 @@ import appointmentService from '../../services/appointmentService';
 import guestBookingService from '../../services/guestBookingService';
 import GuestBookingDrawer from '../../components/appointments/GuestBookingDrawer';
 import api from '../../services/api';
+import { buildWhatsAppUrl } from '../../utils/whatsapp';
 import toast from 'react-hot-toast';
 import './AgendarCitaPage.css';
 
@@ -473,6 +474,42 @@ const AgendarCitaPage = () => {
               </button>
             </div>
           </motion.div>
+        </div>
+      </div>
+    );
+  }
+
+  // El médico aún no publicó horarios: no se piden fechas (no hay nada que reservar)
+  if (doctor?.hasSchedule === false) {
+    const doctorName = `Dr(a). ${doctor?.user?.firstName || doctor?.firstName || ''} ${doctor?.user?.lastName || doctor?.lastName || ''}`.trim();
+    const officeWaUrl = buildWhatsAppUrl(doctor.whatsappNumber, `Hola ${doctorName}, te escribo desde CitaMed.`);
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
+        <Navbar />
+        <div className="container mx-auto px-4 py-8">
+          <div className="max-w-xl mx-auto bg-white rounded-2xl shadow-lg p-8 text-center">
+            <Clock className="w-14 h-14 text-amber-500 mx-auto mb-4" />
+            <h1 className="text-xl font-bold text-gray-800 mb-2">{doctorName}</h1>
+            <p className="text-gray-700 font-medium">Este médico todavía no ha publicado sus horarios.</p>
+            <p className="text-gray-500 text-sm mt-2">
+              {officeWaUrl
+                ? 'Puedes escribirle a su consultorio para coordinar tu cita.'
+                : 'Vuelve más tarde o busca otro especialista en el directorio.'}
+            </p>
+            {officeWaUrl && (
+              <a
+                href={officeWaUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-6 inline-flex w-full items-center justify-center gap-2 bg-green-500 text-white py-3 rounded-xl font-semibold hover:bg-green-600 transition"
+              >
+                Escribir al consultorio por WhatsApp
+              </a>
+            )}
+            <button onClick={() => navigate('/directorio')} className="mt-4 text-primary underline text-sm">
+              Volver al directorio
+            </button>
+          </div>
         </div>
       </div>
     );
