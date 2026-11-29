@@ -5,11 +5,11 @@
  * Solo se muestra lo que ya existe en la plataforma.
  */
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   CalendarDays, Armchair, Stethoscope, FileCheck2, Wallet, Globe, UserCog,
   MessageCircle, FileSpreadsheet, Search, HeartPulse, QrCode, ShieldCheck,
-  Lock, BadgeCheck, Smartphone, ChevronDown, ArrowRight, Menu, X, Mic, Sparkles
+  Lock, BadgeCheck, Smartphone, ChevronDown, ArrowRight, ArrowUp, Menu, X, Mic, Sparkles
 } from 'lucide-react';
 import { appHref } from '../config/appUrl';
 import { useAuth } from '../context/AuthContext';
@@ -127,6 +127,19 @@ function HeroMockup() {
 function LandingPage() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [openFaq, setOpenFaq] = useState(0);
+  const [showTop, setShowTop] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setShowTop(window.scrollY > 600);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const scrollToTop = () => {
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+  };
 
   const loginHref = appHref('/login');
   const registerHref = appHref('/registro');
@@ -200,8 +213,8 @@ function LandingPage() {
                 a tasa BCV en un solo lugar. Y a tus pacientes les da una forma fácil de encontrarte y agendar.
               </p>
               <div className="mt-8 flex flex-col sm:flex-row gap-3">
-                <a href={doctorRegisterHref} className="inline-flex items-center justify-center gap-2 font-bold px-6 py-3.5 rounded-xl bg-primary text-white hover:opacity-90">
-                  Soy médico, crear cuenta <ArrowRight className="w-4 h-4" />
+                <a href={registerHref} className="inline-flex items-center justify-center gap-2 font-bold px-6 py-3.5 rounded-xl bg-primary text-white hover:opacity-90">
+                  Crear cuenta <ArrowRight className="w-4 h-4" />
                 </a>
                 <a href={directoryHref} className="inline-flex items-center justify-center gap-2 font-semibold px-6 py-3.5 rounded-xl bg-white border border-slate-300 hover:border-teal-500">
                   <Search className="w-4 h-4" /> Buscar médico
@@ -302,17 +315,6 @@ function LandingPage() {
           </div>
         </section>
 
-        {/* Llamado final */}
-        <section className="max-w-6xl mx-auto px-4 pb-20">
-          <div className="rounded-3xl bg-gradient-to-br from-teal-600 to-primary text-white p-8 md:p-12 text-center">
-            <h2 className="text-3xl md:text-4xl font-extrabold">Lleva tu consultorio a CitaMed</h2>
-            <p className="mt-3 text-white/85 text-lg">Crea tu cuenta hoy y prepara tu consultorio a tu ritmo.</p>
-            <div className="mt-7 flex flex-col sm:flex-row gap-3 justify-center">
-              <a href={doctorRegisterHref} className="font-bold px-6 py-3.5 rounded-xl bg-white text-primary hover:bg-slate-100">Soy médico, crear cuenta</a>
-              <a href={loginHref} className="font-semibold px-6 py-3.5 rounded-xl border border-white/40 hover:bg-white/10">Ya tengo cuenta</a>
-            </div>
-          </div>
-        </section>
       </main>
 
       <footer className="bg-slate-900 text-slate-400">
@@ -325,11 +327,22 @@ function LandingPage() {
             <a href="/terminos" className="hover:text-white">Términos y Condiciones</a>
             <a href="/privacidad" className="hover:text-white">Política de Privacidad</a>
             <a href="/codigo-etica" className="hover:text-white">Código de Ética Médica</a>
-            <a href={loginHref} className="hover:text-white">Iniciar sesión</a>
           </nav>
         </div>
         <p className="text-center text-xs pb-6">© {new Date().getFullYear()} CitaMed. Todos los derechos reservados.</p>
       </footer>
+
+      {showTop && (
+        <button
+          type="button"
+          onClick={scrollToTop}
+          aria-label="Volver arriba"
+          title="Volver arriba"
+          className="fixed bottom-5 right-5 z-40 w-11 h-11 rounded-full bg-primary text-white shadow-lg flex items-center justify-center hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-400"
+        >
+          <ArrowUp className="w-5 h-5" />
+        </button>
+      )}
     </div>
   );
 }

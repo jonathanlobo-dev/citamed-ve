@@ -1,3 +1,42 @@
+      {/* Teléfonos: el personal es privado; el del consultorio es el que ven los pacientes */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-2">Tu teléfono (privado)</label>
+          <input
+            type="tel"
+            value={formData.phoneNumber}
+            onChange={(e) => setFormData(prev => ({ ...prev, phoneNumber: e.target.value }))}
+            placeholder="0414 1234567"
+            className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-teal-500"
+          />
+          <p className="text-xs text-gray-500 mt-1.5">
+            Solo lo usa CitaMed para comunicarse contigo. No se muestra a los pacientes.
+          </p>
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-2">WhatsApp del consultorio (público, opcional)</label>
+          <input
+            type="tel"
+            value={formData.whatsappNumber}
+            onChange={(e) => setFormData(prev => ({ ...prev, whatsappNumber: e.target.value }))}
+            placeholder="0414 1234567"
+            className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-teal-500"
+          />
+          <p className="text-xs text-gray-500 mt-1.5">
+            Se muestra a tus pacientes para que puedan escribirte. Puede ser el de tu consultorio o recepción. Déjalo vacío si no quieres publicar ninguno.
+          </p>
+          {formData.phoneNumber && formData.whatsappNumber !== formData.phoneNumber && (
+            <button
+              type="button"
+              onClick={() => setFormData(prev => ({ ...prev, whatsappNumber: prev.phoneNumber }))}
+              className="mt-2 text-xs font-semibold text-teal-700 hover:underline"
+            >
+              Usar mi mismo teléfono
+            </button>
+          )}
+        </div>
+      </div>
+
 /**
  * DoctorProfileEditPage - CITAMED.VE
  * M02 Sub-Partida 3.1 - Perfil Médico Completo
