@@ -114,6 +114,9 @@ async function getPublicProfile(doctorProfileId) {
   }
   // El registro copia el teléfono personal a phoneNumber: el paciente solo ve el número del consultorio (whatsappNumber)
   delete profile.phoneNumber;
+  delete profile.alternatePhoneNumber;
+  // Datos de cobro (cuentas, Pago Móvil, Zelle): solo se entregan al pagar una cita
+  delete profile.paymentSettings;
 
   return profile;
 }

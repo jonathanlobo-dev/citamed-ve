@@ -5,6 +5,7 @@
 
 import { useState, useEffect } from 'react';
 import { formatTime12 } from '../../utils/appointmentLabels';
+import { buildWhatsAppUrl } from '../../utils/whatsapp';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
@@ -696,10 +697,10 @@ const MisCitasPage = () => {
                       </button>
                     )}
 
-                    {/* Contactar doctor - siempre visible para citas activas */}
-                    {!['cancelled', 'no_show'].includes(appointment.status) && appointment.doctor?.phone && (
+                    {/* Contactar al consultorio: solo si el médico publicó su WhatsApp (nunca su teléfono personal) */}
+                    {!['cancelled', 'no_show'].includes(appointment.status) && buildWhatsAppUrl(appointment.doctorProfile?.whatsappNumber) && (
                       <a
-                        href={`https://wa.me/${appointment.doctor.phone?.replace(/[^0-9]/g, '')}`}
+                        href={buildWhatsAppUrl(appointment.doctorProfile.whatsappNumber)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="flex items-center gap-2 border border-green-300 text-green-600 px-4 py-2 rounded-lg hover:bg-green-50 transition"

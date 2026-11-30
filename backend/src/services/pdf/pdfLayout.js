@@ -87,7 +87,8 @@ function extractDoctorData(doctor = {}, appointment = {}) {
   const clinicLocation = appointment.clinicLocation || {};
   const clinicDisplay = clinic.name || doctorProfile.clinicName || 'Consultorio Médico';
   const addressDisplay = clinicLocation.address || doctorProfile.clinicAddress || '';
-  const phoneDisplay = doctorProfile.phoneNumber || doctorProfile.whatsappNumber || doctor.phone || '';
+  // Solo el número público del consultorio; nunca el teléfono personal del médico
+  const phoneDisplay = doctorProfile.whatsappNumber || '';
 
   return {
     doctorFullName,

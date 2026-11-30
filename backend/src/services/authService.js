@@ -271,7 +271,7 @@ const createDoctor = async (data) => {
         taxId: data.mppsNumber ? `MPPS-${data.mppsNumber.toUpperCase()}` : `TEMP-RIF-${user.id}-${Date.now()}`,
         organizationType: 'consultorio_multiple',
         email: data.email.toLowerCase(),
-        phone: data.phone || null,
+        phone: null, // el teléfono del registro es personal: no se publica
         adminUserId: user.id,
         description: `Consultorio privado del Dr. ${data.firstName} ${data.lastName}`,
         isActive: true,
@@ -286,7 +286,7 @@ const createDoctor = async (data) => {
         city: data.city || 'Caracas',
         state: data.state || 'Distrito Capital',
         country: 'Venezuela',
-        phone: data.phone || null,
+        phone: null,
         email: data.email.toLowerCase(),
         isActive: true
       }, { transaction });

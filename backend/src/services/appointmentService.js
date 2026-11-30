@@ -796,7 +796,7 @@ class AppointmentService {
         {
           model: Clinic,
           as: 'clinic',
-          attributes: ['id', 'commercialName', 'legalName', 'phone']
+          attributes: ['id', 'commercialName', 'legalName']
         },
         {
           model: ClinicLocation,
@@ -838,7 +838,7 @@ class AppointmentService {
         {
           model: User,
           as: 'doctor',
-          attributes: ['id', 'firstName', 'lastName', 'email', 'phone']
+          attributes: ['id', 'firstName', 'lastName']
         },
         {
           model: DoctorProfile,
@@ -848,7 +848,7 @@ class AppointmentService {
         {
           model: Clinic,
           as: 'clinic',
-          attributes: ['id', 'commercialName', 'legalName', 'phone']
+          attributes: ['id', 'commercialName', 'legalName']
         },
         {
           model: ClinicLocation,

@@ -6,6 +6,7 @@
  */
 
 const express = require('express');
+const { hidePersonalContact } = require('../utils/stripPrivateFields');
 const router = express.Router();
 const clinicsController = require('../controllers/clinicsController');
 const { authenticateToken, requireRole } = require('../middleware/auth');
@@ -17,25 +18,25 @@ const { requireClinicOwner } = require('../middleware/ownership');
 // ═══════════════════════════════════════════════════════════════
 
 // Buscar clinicas (publico)
-router.get('/', clinicsController.searchClinics);
+router.get('/', hidePersonalContact, clinicsController.searchClinics);
 
 // Obtener clinica por ID (publico)
-router.get('/:id', clinicsController.getClinicById);
+router.get('/:id', hidePersonalContact, clinicsController.getClinicById);
 
 // Obtener clinica con todas sus relaciones (publico)
-router.get('/:id/full', clinicsController.getClinicWithLocations);
+router.get('/:id/full', hidePersonalContact, clinicsController.getClinicWithLocations);
 
 // Obtener sedes de una clinica (publico)
-router.get('/:clinicId/locations', clinicsController.getClinicLocations);
+router.get('/:clinicId/locations', hidePersonalContact, clinicsController.getClinicLocations);
 
 // Obtener medicos de una clinica (publico)
-router.get('/:clinicId/doctors', clinicsController.getClinicDoctors);
+router.get('/:clinicId/doctors', hidePersonalContact, clinicsController.getClinicDoctors);
 
 // Obtener servicios de una clinica (publico)
-router.get('/:clinicId/services', clinicsController.getClinicServices);
+router.get('/:clinicId/services', hidePersonalContact, clinicsController.getClinicServices);
 
 // Obtener imagenes de una clinica (publico)
-router.get('/:clinicId/images', clinicsController.getClinicImages);
+router.get('/:clinicId/images', hidePersonalContact, clinicsController.getClinicImages);
 
 // ═══════════════════════════════════════════════════════════════
 // RUTAS PROTEGIDAS (REQUIEREN AUTENTICACION)

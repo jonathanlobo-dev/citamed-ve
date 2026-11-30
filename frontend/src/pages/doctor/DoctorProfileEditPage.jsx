@@ -604,7 +604,7 @@ const LocationEditor = ({ profile, onSave, saving }) => {
             className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-teal-500"
           />
           <p className="text-xs text-gray-500 mt-1.5">
-            No aparece en tu perfil ni en el directorio. Se imprime en el encabezado de tus récipes y documentos.
+            Solo lo usa CitaMed. Tus pacientes no lo ven y no se imprime en tus récipes ni documentos.
           </p>
         </div>
         <div>
@@ -617,7 +617,7 @@ const LocationEditor = ({ profile, onSave, saving }) => {
             className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-teal-500"
           />
           <p className="text-xs text-gray-500 mt-1.5">
-            Se muestra a tus pacientes para que puedan escribirte. Puede ser el de tu consultorio o recepción. Déjalo vacío si no quieres publicar ninguno.
+            Se muestra a tus pacientes para que puedan escribirte y se imprime en tus récipes y documentos. Puede ser el de tu consultorio o recepción. Déjalo vacío si no quieres publicar ninguno.
           </p>
           {formData.phoneNumber && formData.whatsappNumber !== formData.phoneNumber && (
             <button
@@ -1821,7 +1821,7 @@ const DoctorProfileEditPage = () => {
                           <Phone className="w-6 h-6 text-teal-600" />
                           <div>
                             <p className="font-medium text-teal-800">{profile.phoneNumber}</p>
-                            <p className="text-teal-600 text-sm">Teléfono</p>
+                            <p className="text-teal-600 text-sm">Tu teléfono (no se publica)</p>
                           </div>
                         </div>
                       )}
