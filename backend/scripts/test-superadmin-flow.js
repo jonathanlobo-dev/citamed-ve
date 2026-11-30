@@ -37,6 +37,18 @@ function fail(msg, err) {
   }
 }
 
+// Recorre todas las páginas: en Pruebas hay más médicos con el mismo nombre de los que caben en una
+async function searchAllPages(query) {
+  const doctors = [];
+  for (let page = 1; page <= 50; page += 1) {
+    const res = await axios.get(`${API_BASE}/search/doctors?query=${query}&page=${page}`);
+    const rows = res.data?.data?.doctors || res.data?.doctors || [];
+    if (rows.length === 0) break;
+    doctors.push(...rows);
+  }
+  return { data: { data: { doctors } } };
+}
+
 async function runTest() {
   console.log(`\n======================================================`);
   console.log(`🚀 INICIANDO TEST: SUPERADMIN Y SUSPENSIÓN DE CUENTAS`);
@@ -355,7 +367,7 @@ async function runTest() {
     logStep(8, 'Verificando exclusión del médico suspendido en búsqueda pública (/api/search/doctors)...');
 
     try {
-      const searchRes = await axios.get(`${API_BASE}/search/doctors?query=Alejandro`);
+      const searchRes = await searchAllPages('Alejandro');
       const docsFound = searchRes.data?.data?.doctors || searchRes.data?.doctors || [];
       const isPresent = docsFound.some(d => d.id === docId || d.email === docEmail || d.doctor_id === docId);
 
@@ -399,7 +411,7 @@ async function runTest() {
       }
 
       // Probar que reaparece en la búsqueda pública
-      const searchAfterRes = await axios.get(`${API_BASE}/search/doctors?query=Alejandro`);
+      const searchAfterRes = await searchAllPages('Alejandro');
       const docsAfter = searchAfterRes.data?.data?.doctors || searchAfterRes.data?.doctors || [];
       const reappeared = docsAfter.some(d => d.id === docId || d.email === docEmail || d.doctor_id === docId);
 
