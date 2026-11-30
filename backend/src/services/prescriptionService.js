@@ -5,6 +5,8 @@
 
 const crypto = require('crypto');
 const { doctorTitle } = require('./prescriptionPdfService');
+const { extractDoctorData } = require('./pdf/pdfLayout');
+const { idsForIssue } = require('./doctorSignatureService');
 const db = require('../models');
 const { Prescription, Appointment, User, DoctorProfile, PatientProfile, Specialty, Clinic, ClinicLocation } = db;
 
@@ -101,10 +103,14 @@ async function createPrescription({ appointmentId, user, items, indications, pat
     indications: cleanIndications,
     patientInstructions: cleanPatientInstructions,
     verificationCode,
+    ...(await idsForIssue(user, appointment.doctorId)),
     status: 'active'
   });
 
-  return await getPrescriptionWithDetails(prescription.id);
+  // El encabezado queda como estaba al emitir: si el médico cambia su perfil, la copia no cambia
+  const full = await getPrescriptionWithDetails(prescription.id);
+  await full.update({ issuedHeader: extractDoctorData(full.doctor, full.appointment) });
+  return full;
 }
 
 /**

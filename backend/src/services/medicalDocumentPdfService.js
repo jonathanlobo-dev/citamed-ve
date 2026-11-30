@@ -26,9 +26,10 @@ const DOCUMENT_TITLES = {
 /**
  * Genera el Buffer PDF de un documento médico emitido
  * @param {Object} document - Objeto MedicalDocument con relaciones cargadas (doctor, patient, appointment)
+ * @param {{signature?: Buffer, seal?: Buffer}} images - firma y sello con los que se emitió
  * @returns {Promise<Buffer>}
  */
-async function generateMedicalDocumentPdf(document) {
+async function generateMedicalDocumentPdf(document, images = {}) {
   // Documentos nuevos: encabezado guardado al emitir. Los anteriores se arman con el perfil actual
   const doctorData = document.content?.issuedHeader || extractDoctorData(document.doctor, document.appointment);
   const patientData = extractPatientData(document.patient, document.createdAt);
@@ -178,7 +179,8 @@ async function generateMedicalDocumentPdf(document) {
       doctorFullName: doctorData.doctorFullName,
       mpps: doctorData.mpps,
       verificationCode: document.verificationCode,
-      qrBuffer
+      qrBuffer,
+      ...images
     });
 
     doc.end();

@@ -7,6 +7,7 @@ const crypto = require('crypto');
 const db = require('../models');
 const medicalDocumentService = require('../services/medicalDocumentService');
 const { generateMedicalDocumentPdf } = require('../services/medicalDocumentPdfService');
+const doctorSignatureService = require('../services/doctorSignatureService');
 const storageService = require('../services/clinicalFileStorage');
 
 const { MedicalDocument, Appointment, AuditLog } = db;
@@ -70,7 +71,7 @@ class MedicalDocumentController {
         });
       }
 
-      const pdfBuffer = await generateMedicalDocumentPdf(doc);
+      const pdfBuffer = await generateMedicalDocumentPdf(doc, await doctorSignatureService.imagesFor(doc));
 
       res.setHeader('Content-Type', 'application/pdf');
       res.setHeader('Content-Disposition', `attachment; filename="${doc.type}-${doc.verificationCode}.pdf"`);

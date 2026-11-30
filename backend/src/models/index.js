@@ -199,6 +199,10 @@ try {
   console.log('  ✅ Payment cargado');
 
   // Reportes del médico - Egresos del consultorio
+  const DoctorSignatureImageModel = require('./DoctorSignatureImage');
+  db.DoctorSignatureImage = DoctorSignatureImageModel(sequelize);
+  console.log('  ✅ DoctorSignatureImage cargado');
+
   const DoctorExpenseModel = require('./DoctorExpense');
   db.DoctorExpense = DoctorExpenseModel(sequelize);
   console.log('  ✅ DoctorExpense cargado');

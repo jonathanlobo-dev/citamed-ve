@@ -65,6 +65,24 @@ module.exports = (sequelize) => {
       field: 'verification_code',
       comment: 'Código aleatorio único de verificación pública'
     },
+    signatureImageId: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+      field: 'signature_image_id',
+      comment: 'Firma con la que se emitió (doctor_signature_images)'
+    },
+    sealImageId: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+      field: 'seal_image_id',
+      comment: 'Sello con el que se emitió (doctor_signature_images)'
+    },
+    issuedHeader: {
+      type: DataTypes.JSONB,
+      allowNull: true,
+      field: 'issued_header',
+      comment: 'Encabezado del médico y consultorio tal como estaba al emitir'
+    },
     status: {
       type: DataTypes.STRING(20),
       allowNull: false,

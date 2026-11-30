@@ -81,6 +81,18 @@ module.exports = (sequelize) => {
       field: 'verification_code',
       comment: 'Código de verificación pública (16 hex mayúsculas, NULL en adjuntos)'
     },
+    signatureImageId: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+      field: 'signature_image_id',
+      comment: 'Firma con la que se emitió (doctor_signature_images)'
+    },
+    sealImageId: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+      field: 'seal_image_id',
+      comment: 'Sello con el que se emitió (doctor_signature_images)'
+    },
     status: {
       type: DataTypes.STRING(20),
       allowNull: false,

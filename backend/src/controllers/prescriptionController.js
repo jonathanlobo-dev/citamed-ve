@@ -5,6 +5,7 @@
 
 const prescriptionService = require('../services/prescriptionService');
 const prescriptionPdfService = require('../services/prescriptionPdfService');
+const doctorSignatureService = require('../services/doctorSignatureService');
 
 /**
  * Emite un nuevo récipe médico
@@ -76,7 +77,10 @@ async function downloadPdf(req, res) {
       req.user
     );
 
-    const pdfBuffer = await prescriptionPdfService.generatePrescriptionPdf(prescription);
+    const pdfBuffer = await prescriptionPdfService.generatePrescriptionPdf(
+      prescription,
+      await doctorSignatureService.imagesFor(prescription)
+    );
 
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Disposition', `attachment; filename="recipe-CitaMed-${prescription.id}.pdf"`);

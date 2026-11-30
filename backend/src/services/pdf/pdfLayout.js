@@ -206,9 +206,32 @@ function drawPatientBox(doc, patientData) {
 }
 
 /**
+ * Línea de firma con el nombre y el MPPS debajo. Si el médico subió firma o sello, van sobre la línea
+ * sin deformarse; con los dos, uno al lado del otro.
+ */
+function drawSignatureBlock(doc, { x, width, lineY, doctorFullName, mpps, signature, seal }) {
+  const images = [signature, seal].filter(Boolean);
+  const slot = width / (images.length || 1);
+  images.forEach((image, i) => {
+    doc.image(image, x + i * slot + 3, lineY - 50, { fit: [slot - 6, 48], align: 'center', valign: 'bottom' });
+  });
+  doc.strokeColor('#64748b').lineWidth(1).moveTo(x, lineY).lineTo(x + width, lineY).stroke();
+  // Un nombre largo se achica para que se lea completo
+  doc.fillColor('#0f172a').font('Helvetica-Bold');
+  let nameSize = 8.5;
+  while (nameSize > 5.5 && doc.fontSize(nameSize).widthOfString(doctorFullName) > width - 2) nameSize -= 0.5;
+  doc.fontSize(nameSize)
+    .text(doctorFullName, x, lineY + 5, { width, height: 11, align: 'center', ellipsis: true });
+  if (mpps && mpps !== 'N/A') {
+    doc.fillColor('#475569').fontSize(7.5).font('Helvetica')
+      .text(`MPPS: ${mpps}`, x, lineY + 16, { width, height: 10, align: 'center', ellipsis: true });
+  }
+}
+
+/**
  * Dibuja el pie de página fijo con firma, QR y leyenda de CitaMed
  */
-function drawFooter(doc, { doctorFullName, mpps, verificationCode, qrBuffer, verifyDomainText = VERIFY_DOMAIN_TEXT }) {
+function drawFooter(doc, { doctorFullName, mpps, verificationCode, qrBuffer, signature, seal, verifyDomainText = VERIFY_DOMAIN_TEXT }) {
   const footerTop = 640;
   if (doc.y > footerTop - 10) {
     doc.addPage();
@@ -217,11 +240,8 @@ function drawFooter(doc, { doctorFullName, mpps, verificationCode, qrBuffer, ver
   // Línea separadora pie
   doc.strokeColor('#e2e8f0').lineWidth(0.8).moveTo(40, footerTop).lineTo(572, footerTop).stroke();
 
-  // Firma del Médico (lado izquierdo)
-  const signY = footerTop + 25;
-  doc.strokeColor('#64748b').lineWidth(1).moveTo(60, signY).lineTo(230, signY).stroke();
-  doc.fillColor('#0f172a').fontSize(9).font('Helvetica-Bold').text(doctorFullName, 60, signY + 6, { width: 170, align: 'center' });
-  doc.fillColor('#475569').fontSize(8).font('Helvetica').text(`MPPS: ${mpps}`, 60, signY + 18, { width: 170, align: 'center' });
+  // Firma del Médico (lado izquierdo): espacio para la firma y el sello, digitales o a mano
+  drawSignatureBlock(doc, { x: 50, width: 200, lineY: footerTop + 58, doctorFullName, mpps, signature, seal });
 
   // Código QR y verificación (lado derecho)
   doc.image(qrBuffer, 320, footerTop + 10, { width: 68, height: 68 });
@@ -253,5 +273,7 @@ module.exports = {
   drawVoidWatermark,
   drawHeader,
   drawPatientBox,
-  drawFooter
+  drawSignatureBlock,
+  drawFooter,
+  VERIFY_DOMAIN_TEXT
 };

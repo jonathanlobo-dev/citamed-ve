@@ -3,6 +3,7 @@
  * M03 / Semana 6 - Lógica de negocio para documentos médicos (órdenes, reposos, constancias, informes)
  */
 
+const { idsForIssue } = require('./doctorSignatureService');
 const crypto = require('crypto');
 const db = require('../models');
 const { todayCaracas } = require('../utils/dateCaracas');
@@ -223,6 +224,7 @@ async function createDocument({ appointmentId, type, content = {} }, user) {
     title,
     content: cleanContent,
     verificationCode,
+    ...(await idsForIssue(user, appointment.doctorId)),
     status: 'active'
   });
 
