@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useLocation, useParams } from 'react-router-dom';
+import DocumentoCompartido from '../../components/public/DocumentoCompartido';
 import { homeUrl } from '../../config/appUrl';
 import axios from 'axios';
 import {
@@ -22,6 +23,8 @@ const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
 export default function VerificarDocumentoPage() {
   const { code } = useParams();
+  // Llave del enlace compartido (#k=...). Sin ella la página solo verifica el documento
+  const shareKey = new URLSearchParams(useLocation().hash.slice(1)).get('k');
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState(null);
   const [notFound, setNotFound] = useState(false);
@@ -186,6 +189,17 @@ export default function VerificarDocumentoPage() {
         )}
 
         {/* Documento encontrado */}
+        {!loading && !notFound && !error && data && shareKey && data.type !== 'payment_receipt' && (
+          <DocumentoCompartido
+            code={code}
+            shareKey={shareKey}
+            title={typeInfo.label}
+            doctorName={data.doctorName}
+            logoUrl={data.logoPath ? API_URL + data.logoPath : null}
+            valid={data.valid}
+          />
+        )}
+
         {!loading && !notFound && !error && data && (
           <div className="verificar-doc-card">
             {/* Banner de Validez */}

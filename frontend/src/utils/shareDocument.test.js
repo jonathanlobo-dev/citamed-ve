@@ -24,3 +24,26 @@ describe('normalizePhone58 (enlace de WhatsApp)', () => {
     expect(normalizePhone58(v)).toBe('');
   });
 });
+
+describe('shareDocument (médico con teléfono del paciente)', () => {
+  const base = { type: 'lab_order', documentId: 1, verificationCode: 'ABCD', patientName: 'Ana', doctorName: 'Dra. Luz', date: '30/11/2026', patientPhone: '04121234567' };
+  const textOf = (url) => decodeURIComponent(url.split('text=')[1]);
+
+  test('abre el chat con el enlace con llave después de #', async () => {
+    const { shareDocument } = await import('./shareDocument.js');
+    window.open = vi.fn(() => ({}));
+    await shareDocument({ ...base, shareKey: 'k1.firma' });
+    const url = window.open.mock.calls[0][0];
+    expect(url).toContain('wa.me/584121234567');
+    expect(textOf(url)).toContain('/verificar/ABCD#k=k1.firma');
+    expect(textOf(url)).toContain('emitida');
+  });
+
+  test('si el navegador bloquea la pestaña usa la misma, sin ciclo infinito', async () => {
+    const { shareDocument } = await import('./shareDocument.js');
+    window.open = vi.fn(() => null);
+    await shareDocument({ ...base, shareKey: 'k1.firma' });
+    expect(window.open).toHaveBeenCalledTimes(1);
+    expect(window.location.href).toContain('wa.me/');
+  });
+});

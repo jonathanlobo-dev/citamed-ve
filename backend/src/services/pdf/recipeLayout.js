@@ -23,14 +23,17 @@ function wrap(doc, text, width, font, size) {
     let line = '';
     for (let word of paragraph.split(/\s+/).filter(Boolean)) {
       const candidate = line ? `${line} ${word}` : word;
-      if (doc.widthOfString(candidate) <= width) {
+      if (candidate.length < 400 && doc.widthOfString(candidate) <= width) {
         line = candidate;
         continue;
       }
       if (line) lines.push(line);
-      while (doc.widthOfString(word) > width && word.length > 1) {
-        let n = word.length - 1;
-        while (n > 1 && doc.widthOfString(word.slice(0, n)) > width) n--;
+      // Palabra más ancha que la columna: se avanza letra por letra desde el inicio, así un texto
+      // larguísimo sin espacios no se mide entero en cada vuelta
+      while (word.length > 1) {
+        let n = 1;
+        while (n < word.length && doc.widthOfString(word.slice(0, n + 1)) <= width) n++;
+        if (n === word.length) break;
         lines.push(word.slice(0, n));
         word = word.slice(n);
       }
@@ -109,10 +112,16 @@ function buildBlocks(doc, prescription) {
   return { recipe, indications };
 }
 
-function drawLetterhead(doc, x, doctorData) {
-  const width = COLUMN_WIDTH;
-  doc.rect(x, 26, width, 3).fill(COLORS.teal);
-  doc.fillColor(COLORS.navy).font('Helvetica-Bold').fontSize(13);
+function drawLetterhead(doc, x, doctorData, logo) {
+  // El logo va arriba a la derecha del talón; el texto le deja su espacio
+  const width = logo ? COLUMN_WIDTH - 92 : COLUMN_WIDTH;
+  doc.rect(x, 26, COLUMN_WIDTH, 3).fill(COLORS.teal);
+  if (logo) doc.image(logo, x + COLUMN_WIDTH - 84, 34, { fit: [84, 66], align: 'right', valign: 'center' });
+  doc.fillColor(COLORS.navy).font('Helvetica-Bold');
+  // Un nombre largo se achica para que se lea completo
+  let nameSize = 13;
+  while (nameSize > 8 && doc.fontSize(nameSize).widthOfString(doctorData.doctorFullName) > width - 2) nameSize -= 0.5;
+  doc.fontSize(nameSize);
   oneLine(doc, doctorData.doctorFullName, x, 35, width);
   doc.fillColor(COLORS.teal).fontSize(9.5);
   oneLine(doc, doctorData.specialtyName, x, 51, width);
@@ -172,7 +181,8 @@ function drawFooter(doc, x, ctx) {
     lineY: FOOTER_TOP + 60,
     doctorFullName: ctx.doctorData.doctorFullName,
     mpps: ctx.doctorData.mpps,
-    ...ctx.images
+    signature: ctx.images.signature,
+    seal: ctx.images.seal
   });
 
   const pageText = ctx.pageCount > 1 ? ` · Hoja ${ctx.page} de ${ctx.pageCount}` : '';
@@ -182,7 +192,7 @@ function drawFooter(doc, x, ctx) {
 
 function drawColumn(doc, x, title, lines, ctx) {
   if (ctx.isVoided) drawVoided(doc, x);
-  drawLetterhead(doc, x, ctx.doctorData);
+  drawLetterhead(doc, x, ctx.doctorData, ctx.images.logo);
   drawPatient(doc, x, ctx.patientData);
 
   doc.roundedRect(x, 150, COLUMN_WIDTH, 18, 3).fill(COLORS.navy);

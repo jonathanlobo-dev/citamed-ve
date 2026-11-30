@@ -57,4 +57,12 @@ router.post('/appointments/:token/confirm', publicActionLimiter, publicControlle
  */
 router.post('/appointments/:token/cancel', publicActionLimiter, publicController.cancelAppointment);
 
+// ==========================================
+// DOCUMENTOS COMPARTIDOS Y LOGOS (vista previa de enlaces)
+// ==========================================
+
+router.post('/documents/:code/pdf', generalLimiter, publicController.getSharedDocumentPdf);
+
+router.get('/logos/:id', generalLimiter, publicController.getLogo);
+
 module.exports = router;

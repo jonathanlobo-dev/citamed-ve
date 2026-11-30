@@ -357,6 +357,7 @@ const MisCitasPage = () => {
     shareRecipe({
       prescriptionId: prescription.id,
       verificationCode: prescription.verificationCode,
+      shareKey: prescription.shareKey,
       doctorName: doctorName || 'tu médico',
       date: appointment.appointmentDate || 'reciente',
       isPatientSharing: true

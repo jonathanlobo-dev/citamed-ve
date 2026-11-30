@@ -95,6 +95,7 @@ async function createPrescription({ appointmentId, user, items, indications, pat
 
   const verificationCode = generateVerificationCode();
 
+  const { logoImageId, ...signingIds } = await idsForIssue(user, appointment.doctorId);
   const prescription = await Prescription.create({
     appointmentId: appointment.id,
     doctorId: appointment.doctorId,
@@ -103,13 +104,13 @@ async function createPrescription({ appointmentId, user, items, indications, pat
     indications: cleanIndications,
     patientInstructions: cleanPatientInstructions,
     verificationCode,
-    ...(await idsForIssue(user, appointment.doctorId)),
+    ...signingIds,
     status: 'active'
   });
 
   // El encabezado queda como estaba al emitir: si el médico cambia su perfil, la copia no cambia
   const full = await getPrescriptionWithDetails(prescription.id);
-  await full.update({ issuedHeader: extractDoctorData(full.doctor, full.appointment) });
+  await full.update({ issuedHeader: { ...extractDoctorData(full.doctor, full.appointment), logoImageId } });
   return full;
 }
 

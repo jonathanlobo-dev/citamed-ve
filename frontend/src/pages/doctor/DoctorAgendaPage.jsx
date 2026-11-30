@@ -492,6 +492,7 @@ function DoctorAgendaPage() {
       shareRecipe({
         prescriptionId: prescription.id,
         verificationCode: prescription.verificationCode,
+        shareKey: prescription.shareKey,
         patientName,
         patientPhone: patient.phone || '',
         doctorName: `Dr(a). ${user?.firstName || ''} ${user?.lastName || ''}`.trim(),

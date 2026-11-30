@@ -7,6 +7,7 @@
 
 const { Op } = require('sequelize');
 const db = require('../models');
+const { createShareKey } = require('../utils/shareKey');
 const crypto = require('crypto');
 const { v4: uuidv4 } = require('uuid');
 const { todayCaracas, nowTimeCaracas } = require('../utils/dateCaracas');
@@ -1362,6 +1363,7 @@ class AppointmentService {
       prescriptions: (apt.prescriptions || []).map((p) => ({
         id: p.id,
         verificationCode: p.verificationCode,
+        shareKey: createShareKey(p.verificationCode),
         status: p.status,
         createdAt: p.createdAt,
         items: p.items,

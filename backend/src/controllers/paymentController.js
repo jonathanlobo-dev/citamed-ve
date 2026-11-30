@@ -5,6 +5,7 @@
 
 const paymentService = require('../services/paymentService');
 const { VENEZUELAN_BANKS } = require('../utils/venezuelanBanks');
+const { currentLogo } = require('../services/doctorSignatureService');
 const { generatePaymentReceiptPdf } = require('../services/paymentReceiptPdfService');
 
 // Una carrera entre dos reportes iguales choca con los índices únicos: se responde 409, no 500
@@ -275,7 +276,7 @@ class PaymentController {
         });
       }
 
-      const pdfBuffer = await generatePaymentReceiptPdf(payment);
+      const pdfBuffer = await generatePaymentReceiptPdf(payment, { logo: await currentLogo(payment.doctorId) });
 
       const filename = `recibo-${payment.receiptNumber || payment.verificationCode || payment.id}.pdf`;
       res.setHeader('Content-Type', 'application/pdf');

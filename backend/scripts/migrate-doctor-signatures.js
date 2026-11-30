@@ -1,6 +1,6 @@
 /**
  * migrate-doctor-signatures.js - CITAMED.VE
- * Firma y sello del médico, y encabezado fijo del récipe al emitirlo.
+ * Firma, sello y logo del médico, y encabezado fijo del récipe al emitirlo.
  * Solo corre contra la base de Pruebas. En producción se aplica su SQL a mano ANTES de liberar el código.
  */
 
@@ -11,7 +11,7 @@ const SQL = [
   `CREATE TABLE IF NOT EXISTS doctor_signature_images (
     id SERIAL PRIMARY KEY,
     doctor_id INTEGER NOT NULL REFERENCES users(id),
-    kind VARCHAR(10) NOT NULL CHECK (kind IN ('signature', 'seal')),
+    kind VARCHAR(10) NOT NULL CHECK (kind IN ('signature', 'seal', 'logo')),
     image BYTEA NOT NULL,
     active BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -19,6 +19,10 @@ const SQL = [
   );`,
   `CREATE UNIQUE INDEX IF NOT EXISTS doctor_signature_images_active_idx
     ON doctor_signature_images (doctor_id, kind) WHERE active;`,
+  // Base de Pruebas: la tabla se creó antes de agregar el logo
+  'ALTER TABLE doctor_signature_images DROP CONSTRAINT IF EXISTS doctor_signature_images_kind_check;',
+  `ALTER TABLE doctor_signature_images ADD CONSTRAINT doctor_signature_images_kind_check
+    CHECK (kind IN ('signature', 'seal', 'logo'));`,
   'ALTER TABLE doctor_signature_images ENABLE ROW LEVEL SECURITY;',
   `ALTER TABLE prescriptions
     ADD COLUMN IF NOT EXISTS signature_image_id INTEGER REFERENCES doctor_signature_images(id),

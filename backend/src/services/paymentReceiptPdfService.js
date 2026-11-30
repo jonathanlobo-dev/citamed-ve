@@ -31,7 +31,7 @@ const METHOD_LABELS = {
  * @param {Object} payment - Objeto Payment con relaciones doctor, patient, appointment
  * @returns {Promise<Buffer>}
  */
-async function generatePaymentReceiptPdf(payment) {
+async function generatePaymentReceiptPdf(payment, { logo } = {}) {
   const doctorData = extractDoctorData(payment.doctor, payment.appointment);
   const patientData = extractPatientData(payment.patient, payment.createdAt);
 
@@ -61,7 +61,7 @@ async function generatePaymentReceiptPdf(payment) {
     }
 
     // Membrete del médico
-    drawHeader(doc, doctorData);
+    drawHeader(doc, doctorData, logo);
 
     // Caja de datos del paciente
     drawPatientBox(doc, patientData);

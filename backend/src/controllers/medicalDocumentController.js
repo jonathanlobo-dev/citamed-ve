@@ -7,6 +7,7 @@ const crypto = require('crypto');
 const db = require('../models');
 const medicalDocumentService = require('../services/medicalDocumentService');
 const { generateMedicalDocumentPdf } = require('../services/medicalDocumentPdfService');
+const sharedDocumentService = require('../services/sharedDocumentService');
 const doctorSignatureService = require('../services/doctorSignatureService');
 const storageService = require('../services/clinicalFileStorage');
 
@@ -123,7 +124,7 @@ class MedicalDocumentController {
       }
       res.json({
         success: true,
-        data: result
+        data: { ...result, ...(await sharedDocumentService.getBrand(req.params.code)) }
       });
     } catch (error) {
       console.error('[MedicalDocumentController] verify error:', error);

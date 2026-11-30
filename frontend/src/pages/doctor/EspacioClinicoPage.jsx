@@ -1624,6 +1624,7 @@ export default function EspacioClinicoPage() {
       type: doc.type,
       documentId: doc.id,
       verificationCode: doc.verificationCode,
+      shareKey: doc.shareKey,
       patientName: patientFullName,
       doctorName: `${doctorTitle(user?.gender)} ${user?.firstName || ''} ${user?.lastName || ''}`.trim(),
       date: new Intl.DateTimeFormat('es-VE', {

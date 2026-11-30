@@ -60,7 +60,7 @@ async function generateMedicalDocumentPdf(document, images = {}) {
     }
 
     // Membrete del médico
-    drawHeader(doc, doctorData);
+    drawHeader(doc, doctorData, images.logo);
 
     // Datos del paciente
     drawPatientBox(doc, patientData);
@@ -180,7 +180,8 @@ async function generateMedicalDocumentPdf(document, images = {}) {
       mpps: doctorData.mpps,
       verificationCode: document.verificationCode,
       qrBuffer,
-      ...images
+      signature: images.signature,
+      seal: images.seal
     });
 
     doc.end();

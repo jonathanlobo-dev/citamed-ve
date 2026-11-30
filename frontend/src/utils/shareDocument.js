@@ -1,13 +1,4 @@
 /**
-
-// WhatsApp se abre en otra pestaña para no sacar al médico del Espacio Clínico (QA MED-UX-008).
-// Si el navegador bloquea la pestaña nueva, se usa la misma como antes.
-function openWhatsApp(url) {
-  // Sin 'noopener' en el tercer parámetro: con él, window.open devuelve null aunque abra la pestaña
-  const win = window.open(url, '_blank');
-  if (win) win.opener = null;
-  else window.location.href = url;
-}
  * Share Document Utility - CITAMED.VE
  * M03 / Semana 6 - Compartir documentos médicos verificables por Web Share API o WhatsApp
  */
@@ -66,12 +57,14 @@ export function getCachedDocumentPdf(type, id) {
   return pdfCache.get(getCacheKey(type, id)) || null;
 }
 
+// WhatsApp se abre en otra pestaña para no sacar al médico del Espacio Clínico (QA MED-UX-008).
+// Sin 'noopener' en el tercer parámetro: con él, window.open devuelve null aunque abra la pestaña
 function openWhatsApp(waUrl) {
   const win = window.open(waUrl, '_blank');
   if (win) {
     win.opener = null;
   } else {
-    openWhatsApp(waUrl);
+    window.location.href = waUrl; // el navegador bloqueó la pestaña nueva
   }
 }
 
@@ -123,6 +116,7 @@ export function shareDocument({
   type = 'prescription',
   documentId,
   verificationCode,
+  shareKey,
   pdfBlob,
   patientName = 'Paciente',
   doctorName = 'tu médico',
@@ -136,14 +130,27 @@ export function shareDocument({
   const emittedWord = labels.feminine ? 'emitida' : 'emitido';
   const authenticWord = labels.feminine ? 'auténtica' : 'auténtico';
 
+  // Enlace con llave: abre el documento completo. Va después de # para no quedar en registros de servidores
+  const openWords = labels.feminine ? 'Ábrela y descárgala' : 'Ábrelo y descárgalo';
+  const greeting = isPatientSharing ? 'Hola, te envío mi' : `Hola ${patientName}, te envío tu`;
+  const linkText = shareKey
+    ? `${greeting} ${labels.noun} ${emittedWord} por ${doctorName} el ${date}. ${openWords} aquí (el enlace dura 30 días): ${verifyLink}#k=${shareKey}`
+    : null;
+
   const shareText = isPatientSharing
     ? `Hola, comparto mi ${labels.noun} ${emittedWord} por ${doctorName} el ${date}. Puedes verificar su autenticidad aquí: ${verifyLink}`
     : `Hola ${patientName}, te envío tu ${labels.noun} ${emittedWord} por ${doctorName} el ${date}. Puedes verificar que es ${authenticWord} aquí: ${verifyLink}`;
 
   const phoneDigits = !isPatientSharing && patientPhone ? normalizePhone58(patientPhone) : '';
   const waUrl = phoneDigits
-    ? `https://wa.me/${phoneDigits}?text=${encodeURIComponent(shareText)}`
-    : `https://wa.me/?text=${encodeURIComponent(shareText)}`;
+    ? `https://wa.me/${phoneDigits}?text=${encodeURIComponent(linkText || shareText)}`
+    : `https://wa.me/?text=${encodeURIComponent(linkText || shareText)}`;
+
+  // El médico envía directo al chat del paciente: el enlace muestra su logo y abre el documento
+  if (linkText && phoneDigits) {
+    openWhatsApp(waUrl);
+    return Promise.resolve({ success: true, method: 'whatsapp' });
+  }
 
   const blob = pdfBlob || getCachedDocumentPdf(type, documentId);
   const isTouchDevice =

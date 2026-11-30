@@ -41,7 +41,8 @@ export function cleanPaper(data, width, height) {
 
 const toPng = (canvas) => new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
 
-export async function prepareSignatureImage(file) {
+/** keepBackground: el logo conserva sus colores y su fondo; solo se achica */
+export async function prepareSignatureImage(file, { keepBackground = false } = {}) {
   const url = URL.createObjectURL(file);
   try {
     const img = new Image();
@@ -57,13 +58,18 @@ export async function prepareSignatureImage(file) {
     canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-    const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
-    const box = cleanPaper(pixels.data, canvas.width, canvas.height);
+    let box = { x: 0, y: 0, width: canvas.width, height: canvas.height };
+    if (!keepBackground) {
+      const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      box = cleanPaper(pixels.data, canvas.width, canvas.height);
+      ctx.putImageData(pixels, 0, 0);
+    }
     if (!box || box.width < 10 || box.height < 10) {
       throw new Error('No vemos una firma o un sello en esa imagen. Usa una foto sobre papel blanco y con buena luz.');
     }
-    ctx.putImageData(pixels, 0, 0);
 
+    // WhatsApp no muestra imágenes pesadas en la vista previa: el logo va más liviano
+    const maxBytes = (keepBackground ? 200 : 400) * 1024;
     let side = 600;
     for (;;) {
       const s = Math.min(1, side / Math.max(box.width, box.height));
@@ -72,7 +78,7 @@ export async function prepareSignatureImage(file) {
       out.height = Math.max(1, Math.round(box.height * s));
       out.getContext('2d').drawImage(canvas, box.x, box.y, box.width, box.height, 0, 0, out.width, out.height);
       const blob = await toPng(out);
-      if (blob && (blob.size <= 400 * 1024 || side <= 200)) return blob;
+      if (blob && (blob.size <= maxBytes || side <= 200)) return blob;
       if (!blob) throw new Error('No pudimos preparar la imagen');
       side -= 100;
     }

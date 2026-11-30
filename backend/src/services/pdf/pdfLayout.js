@@ -152,29 +152,33 @@ function drawVoidWatermark(doc) {
 /**
  * Dibuja el encabezado y membrete del médico
  */
-function drawHeader(doc, doctorData) {
+function drawHeader(doc, doctorData, logo) {
+  // El logo va arriba a la derecha; el texto del membrete le deja su espacio
+  const width = logo ? 412 : 532;
+  if (logo) doc.image(logo, 462, 46, { fit: [110, 56], align: 'right', valign: 'center' });
+
   // Encabezado decorativo CitaMed (Barra Teal)
   doc.rect(40, 36, 532, 4).fill('#0d9488');
 
   // Membrete del Médico
   doc.moveDown(0.8);
-  doc.fillColor('#0f172a').fontSize(16).font('Helvetica-Bold').text(doctorData.doctorFullName, 40, 48);
-  doc.fillColor('#0d9488').fontSize(11).font('Helvetica-Bold').text(doctorData.specialtyName);
+  doc.fillColor('#0f172a').fontSize(16).font('Helvetica-Bold').text(doctorData.doctorFullName, 40, 48, { width });
+  doc.fillColor('#0d9488').fontSize(11).font('Helvetica-Bold').text(doctorData.specialtyName, { width });
 
   doc.moveDown(0.2);
   doc.fillColor('#475569').fontSize(9).font('Helvetica')
-    .text(`MPPS: ${doctorData.mpps}   |   Colegio de Médicos / Matrícula: ${doctorData.license}`);
+    .text(`MPPS: ${doctorData.mpps}   |   Colegio de Médicos / Matrícula: ${doctorData.license}`, { width });
 
   if (doctorData.clinicDisplay || doctorData.addressDisplay || doctorData.phoneDisplay) {
     const locationText = [doctorData.clinicDisplay, doctorData.addressDisplay, doctorData.phoneDisplay ? `Telf: ${doctorData.phoneDisplay}` : '']
       .filter(Boolean)
       .join(' - ');
-    doc.fillColor('#64748b').fontSize(8.5).font('Helvetica').text(locationText);
+    doc.fillColor('#64748b').fontSize(8.5).font('Helvetica').text(locationText, { width });
   }
 
   // Línea separadora
   doc.moveDown(0.6);
-  const line1Y = doc.y;
+  const line1Y = logo ? Math.max(doc.y, 108) : doc.y;
   doc.strokeColor('#cbd5e1').lineWidth(1).moveTo(40, line1Y).lineTo(572, line1Y).stroke();
   doc.y = line1Y + 8;
 }

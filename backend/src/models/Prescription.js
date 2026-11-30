@@ -4,6 +4,7 @@
  */
 
 const { DataTypes } = require('sequelize');
+const { createShareKey } = require('../utils/shareKey');
 
 module.exports = (sequelize) => {
   const Prescription = sequelize.define('Prescription', {
@@ -64,6 +65,11 @@ module.exports = (sequelize) => {
       unique: true,
       field: 'verification_code',
       comment: 'Código aleatorio único de verificación pública'
+    },
+    shareKey: {
+      type: DataTypes.VIRTUAL,
+      get() { return createShareKey(this.getDataValue('verificationCode')); },
+      comment: 'Llave para compartir el PDF completo; solo llega a quien ya puede ver el documento'
     },
     signatureImageId: {
       type: DataTypes.INTEGER,

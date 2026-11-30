@@ -1,6 +1,6 @@
 /**
  * SignatureSealCard - CITAMED.VE
- * Firma y sello del médico, opcionales. Se imprimen en los récipes y documentos que emita desde que los sube.
+ * Logo, firma y sello del médico, opcionales. Se imprimen en los récipes y documentos que emita desde que los sube.
  */
 
 import { useEffect, useRef, useState } from 'react';
@@ -11,8 +11,9 @@ import { prepareSignatureImage } from '../../utils/signatureImage';
 import { confirmar } from '../common/confirmar';
 
 const KINDS = [
-  { kind: 'signature', label: 'Firma' },
-  { kind: 'seal', label: 'Sello' }
+  { kind: 'logo', label: 'Logo', the: 'el logo', saved: 'Logo guardado', removed: 'Logo quitado' },
+  { kind: 'signature', label: 'Firma', the: 'la firma', saved: 'Firma guardada', removed: 'Firma quitada' },
+  { kind: 'seal', label: 'Sello', the: 'el sello', saved: 'Sello guardado', removed: 'Sello quitado' }
 ];
 
 function SignatureSealCard() {
@@ -42,39 +43,40 @@ function SignatureSealCard() {
     }
   };
 
-  const handleFile = (kind, label, event) => {
+  const handleFile = ({ kind, saved }, event) => {
     const file = event.target.files?.[0];
     event.target.value = '';
     if (!file) return;
-    run(kind, async () => doctorSignatureService.save(kind, await prepareSignatureImage(file)), `${label} guardada`.replace('Sello guardada', 'Sello guardado'));
+    run(kind, async () => doctorSignatureService.save(kind, await prepareSignatureImage(file, { keepBackground: kind === 'logo' })), saved);
   };
 
-  const handleRemove = async (kind, label) => {
+  const handleRemove = async ({ kind, the, removed }) => {
     const ok = await confirmar({
-      titulo: `¿Quitar ${kind === 'seal' ? 'el sello' : 'la firma'}?`,
+      titulo: `¿Quitar ${the}?`,
       mensaje: 'Dejará de salir en lo que emitas desde ahora. Los récipes y documentos ya emitidos no cambian.',
       aceptar: 'Quitar',
       peligro: true
     });
-    if (ok) run(kind, () => doctorSignatureService.remove(kind), kind === 'seal' ? 'Sello quitado' : `${label} quitada`);
+    if (ok) run(kind, () => doctorSignatureService.remove(kind), removed);
   };
 
   return (
     <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
       <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
         <PenLine className="w-5 h-5 text-teal-600" />
-        Firma y sello
+        Logo, firma y sello
         <span className="text-xs font-medium text-gray-500">(opcional)</span>
       </h3>
       <p className="text-sm text-gray-500 mt-1 mb-4">
-        Salen en los récipes y documentos que emitas desde ahora. Toma una foto sobre papel blanco: quitamos el fondo y la recortamos.
+        Salen en los récipes y documentos que emitas desde ahora. Para la firma y el sello usa una foto sobre papel blanco: quitamos el fondo y la recortamos. El logo, tuyo o de tu consultorio, también se ve al enviar por WhatsApp.
       </p>
 
       {failed ? (
-        <p className="text-sm text-red-600">No pudimos cargar tu firma y sello. Recarga la página.</p>
+        <p className="text-sm text-red-600">No pudimos cargar tus imágenes. Recarga la página.</p>
       ) : (
         <div className="space-y-4">
-          {KINDS.map(({ kind, label }) => {
+          {KINDS.map((item) => {
+            const { kind, label } = item;
             const working = busy === kind;
             const image = images?.[kind];
             return (
@@ -95,7 +97,7 @@ function SignatureSealCard() {
                   accept="image/png,image/jpeg,image/webp"
                   className="hidden"
                   aria-label={`Subir ${label.toLowerCase()}`}
-                  onChange={(e) => handleFile(kind, label, e)}
+                  onChange={(e) => handleFile(item, e)}
                 />
                 <div className="flex gap-4 mt-2">
                   <button
@@ -110,7 +112,7 @@ function SignatureSealCard() {
                     <button
                       type="button"
                       disabled={!!busy}
-                      onClick={() => handleRemove(kind, label)}
+                      onClick={() => handleRemove(item)}
                       className="inline-flex items-center gap-1.5 text-sm font-medium text-red-600 hover:underline disabled:opacity-50"
                     >
                       <Trash2 className="w-4 h-4" /> Quitar

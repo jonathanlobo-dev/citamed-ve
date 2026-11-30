@@ -173,6 +173,7 @@ export default function PatientMyRecordPage() {
       type,
       documentId: doc.id,
       verificationCode: doc.verificationCode,
+      shareKey: doc.shareKey,
       patientName: record?.patient?.fullName || 'Paciente',
       doctorName: doctorFullName,
       date: formatDate(doc.createdAt || doc.date),

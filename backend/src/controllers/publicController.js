@@ -12,6 +12,8 @@
 const { DoctorProfile, User, Specialty, DoctorSpecialty, Appointment } = require('../models');
 const appointmentService = require('../services/appointmentService');
 const doctorProfileService = require('../services/doctorProfileService');
+const sharedDocumentService = require('../services/sharedDocumentService');
+const doctorSignatureService = require('../services/doctorSignatureService');
 const auditService = require('../services/auditService');
 
 /**
@@ -160,8 +162,10 @@ async function getAppointmentByToken(req, res) {
     const canConfirmOrCancel = isUpcoming && ['pending', 'confirmed'].includes(appointment.status);
 
     // Sanitización estricta: CERO datos clínicos, diagnósticos, récipes o identificadores sensibles
+    const logoId = await doctorSignatureService.logoIdFor(appointment.doctorId);
     const publicData = {
       id: appointment.id,
+      logoPath: logoId ? `/public/logos/${logoId}` : null,
       appointmentDate: appointment.appointmentDate,
       appointmentTime: appointment.appointmentTime ? appointment.appointmentTime.slice(0, 5) : '',
       status: appointment.status,
@@ -354,7 +358,45 @@ async function cancelAppointment(req, res) {
   }
 }
 
+/**
+ * POST /api/public/documents/:code/pdf
+ * PDF completo de un documento compartido; exige la llave del enlace
+ */
+async function getSharedDocumentPdf(req, res) {
+  try {
+    const pdf = await sharedDocumentService.getSharedPdf(req.params.code, req.body?.key);
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Cache-Control', 'private, no-store');
+    return res.end(pdf);
+  } catch (error) {
+    const status = error.statusCode || 500;
+    if (status >= 500) console.error('Error en getSharedDocumentPdf:', error);
+    return res.status(status).json({ success: false, message: status >= 500 ? 'No pudimos abrir el documento' : error.message });
+  }
+}
+
+/**
+ * GET /api/public/logos/:id
+ * Logo del médico o consultorio (inmutable: al cambiarlo cambia el id)
+ */
+async function getLogo(req, res) {
+  try {
+    const id = /^\d{1,9}$/.test(req.params.id) ? Number(req.params.id) : null;
+    const logo = id ? await doctorSignatureService.publicLogo(id) : null;
+    if (!logo) return res.status(404).end();
+    res.setHeader('Content-Type', 'image/png');
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+    return res.end(logo);
+  } catch (error) {
+    console.error('Error en getLogo:', error);
+    return res.status(500).end();
+  }
+}
+
 module.exports = {
+  getSharedDocumentPdf,
+  getLogo,
   getDoctorBySlug,
   getAppointmentByToken,
   confirmAppointment,

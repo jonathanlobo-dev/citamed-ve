@@ -184,6 +184,7 @@ export default function PatientRecordPage() {
       type,
       documentId: doc.id,
       verificationCode: doc.verificationCode,
+      shareKey: doc.shareKey,
       patientName: p.fullName || `${p.firstName} ${p.lastName}`,
       doctorName: 'tu médico tratante',
       date: formatDate(doc.createdAt || doc.date),

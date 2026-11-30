@@ -215,6 +215,7 @@ async function createDocument({ appointmentId, type, content = {} }, user) {
 
   const verificationCode = generateVerificationCode();
 
+  const { logoImageId, ...signingIds } = await idsForIssue(user, appointment.doctorId);
   const doc = await MedicalDocument.create({
     type,
     appointmentId: appointment.id,
@@ -224,14 +225,14 @@ async function createDocument({ appointmentId, type, content = {} }, user) {
     title,
     content: cleanContent,
     verificationCode,
-    ...(await idsForIssue(user, appointment.doctorId)),
+    ...signingIds,
     status: 'active'
   });
 
   // Se guarda el encabezado tal como quedó al emitir (médico, consultorio, dirección y teléfono):
   // si después el médico cambia su perfil, las copias del documento emitido no cambian (QA 23/11)
   const full = await getMedicalDocumentWithDetails(doc.id);
-  const issuedHeader = extractDoctorData(full.doctor, full.appointment);
+  const issuedHeader = { ...extractDoctorData(full.doctor, full.appointment), logoImageId };
   await doc.update({ content: { ...cleanContent, issuedHeader } });
   return await getMedicalDocumentWithDetails(doc.id);
 }
