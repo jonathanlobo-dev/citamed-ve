@@ -11,7 +11,7 @@ import toast from 'react-hot-toast';
 import {
   LayoutGrid, CalendarDays, Wallet, User, Search, Home, LogOut, ShieldCheck, ArrowRight,
   MapPin, Clock, CreditCard, Camera, Link2, ExternalLink, ChevronRight, Check, Star,
-  Plus, Users, Armchair, UserCheck, BarChart3, Stethoscope, Menu, X
+  Plus, Users, Armchair, UserCheck, BarChart3, Stethoscope, Menu, X, UserRound
 } from 'lucide-react';
 
 import { useAuth } from '../context/AuthContext';
@@ -33,10 +33,12 @@ const VERIFICATION = {
 
 // Texto del botón de cada tarea, como en la propuesta
 const TASK_UI = {
+  title: { title: 'Dr. o Dra.', hint: 'Elige cómo quieres que te llamen. Mientras tanto apareces como Dr(a).', doneHint: 'Ya elegiste cómo te llaman.', action: 'Elegir', icon: UserRound },
   location: { title: 'Dirección del consultorio', hint: 'Indica dónde recibirás a tus pacientes.', doneHint: 'Tu dirección ya está cargada.', action: 'Agregar', icon: MapPin },
   schedule: { title: 'Horarios de atención', hint: 'Los pacientes solo agendan en los horarios que publiques.', doneHint: 'Tu disponibilidad ya está configurada.', action: 'Configurar', icon: Clock },
   price: { title: 'Tarifa de la consulta', hint: 'Define el precio que verá el paciente.', doneHint: 'Tu tarifa ya está definida.', action: 'Definir', icon: CreditCard },
   photo: { title: 'Fotografía de perfil', hint: 'Dale una imagen profesional a tu perfil.', doneHint: 'Tu foto ya está en tu perfil.', action: 'Subir', icon: Camera },
+  payments: { title: 'Métodos de cobro', hint: 'Pago Móvil, transferencia, Zelle o efectivo.', doneHint: 'Tus métodos de cobro ya están listos.', action: 'Configurar', icon: Wallet },
   share: { title: 'Tu página pública', hint: 'Comparte tu enlace por WhatsApp.', action: null, icon: Link2 }
 };
 
@@ -97,7 +99,7 @@ function DashboardMedico() {
           {/* Bienvenida */}
           <section className="bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col md:flex-row">
             <div className="flex-1 p-6 md:p-7">
-              <p className="text-[11px] font-semibold tracking-wider" style={{ color: TEAL }}>BIENVENIDO A TU ESPACIO MÉDICO</p>
+              <p className="text-[11px] font-semibold tracking-wider" style={{ color: TEAL }}>TU ESPACIO MÉDICO</p>
               <h1 className="mt-2 text-2xl md:text-3xl font-bold" style={{ color: NAVY }}>Hola, {fullName}</h1>
               <p className="mt-2 text-sm text-slate-600">
                 {pendingTasks > 0 ? 'Prepara tu consultorio para empezar.' : 'Tu consultorio está listo para recibir pacientes.'}
