@@ -203,7 +203,7 @@ const AgendarCitaPage = () => {
     today.setHours(0, 0, 0, 0);
 
     const days = [];
-    const startPadding = firstDay.getDay();
+    const startPadding = (firstDay.getDay() + 6) % 7; // semana empieza el lunes
 
     // Padding for previous month
     for (let i = 0; i < startPadding; i++) {
@@ -323,7 +323,7 @@ const AgendarCitaPage = () => {
     'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
   ];
 
-  const dayNames = ['D', 'L', 'Ma', 'Mi', 'J', 'V', 'S'];
+  const dayNames = ['L', 'Ma', 'Mi', 'J', 'V', 'S', 'D'];
 
   if (loading || authLoading) {
     return (
@@ -366,11 +366,11 @@ const AgendarCitaPage = () => {
             </div>
 
             <div className="inline-block px-3 py-1 bg-amber-50 border border-amber-200 text-amber-800 rounded-full text-xs font-semibold uppercase tracking-wider mb-3">
-              ⏳ Solicitud Enviada (Pre-Cita)
+              ⏳ Solicitud enviada
             </div>
 
             <h2 className="text-2xl font-bold text-gray-800 mb-2">
-              Turno Pre-Reservado
+              Tu horario quedó apartado
             </h2>
             <p className="text-gray-600 mb-1">
               Dr(a). {doctor?.user?.firstName} {doctor?.user?.lastName}
@@ -396,10 +396,10 @@ const AgendarCitaPage = () => {
             <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 text-sm text-blue-900 text-left mb-6">
               <p className="font-semibold mb-1 flex items-center gap-1.5">
                 <AlertCircle className="w-4 h-4 text-blue-600" />
-                Aprobación del consultorio:
+                Falta la confirmación del consultorio
               </p>
               <p className="text-blue-700 text-xs leading-relaxed">
-                Tu cupo ha quedado bloqueado para ti. El médico o su asistente confirmará la cita a la brevedad.{guestResult ? '' : <> Puedes seguir el estado en <strong>Mis Citas</strong>.</>}
+                Nadie más puede tomar esta hora. El médico o su asistente confirmará tu cita pronto.{guestResult ? '' : <> Puedes seguir el estado en <strong>Mis Citas</strong>.</>}
               </p>
             </div>
 
@@ -624,7 +624,7 @@ const AgendarCitaPage = () => {
 
             {/* Month Navigation */}
             <div className="flex items-center justify-between mb-4">
-              <button
+              <button aria-label="Mes anterior"
                 onClick={handlePrevMonth}
                 className="p-2 hover:bg-gray-100 rounded-full"
               >
@@ -633,7 +633,7 @@ const AgendarCitaPage = () => {
               <h3 className="text-lg font-semibold">
                 {monthNames[currentMonth.getMonth()]} {currentMonth.getFullYear()}
               </h3>
-              <button
+              <button aria-label="Mes siguiente"
                 onClick={handleNextMonth}
                 className="p-2 hover:bg-gray-100 rounded-full"
               >

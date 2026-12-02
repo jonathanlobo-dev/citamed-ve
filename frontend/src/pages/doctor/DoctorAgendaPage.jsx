@@ -811,7 +811,7 @@ function DoctorAgendaPage() {
 
               {/* Navegación temporal (< Titulo >) */}
               <div className="flex items-center justify-between pt-2 border-t border-gray-100">
-                <button
+                <button aria-label="Anterior"
                   type="button"
                   onClick={() => changeDateByDelta(-1)}
                   className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition"
@@ -824,10 +824,10 @@ function DoctorAgendaPage() {
                     {getHeaderTitle()}
                   </h3>
                   <p className="text-xs text-gray-500">
-                    {appointments.length} cita{appointments.length !== 1 ? 's' : ''} {showCancelled ? '(incluyendo historial)' : 'activas en este período'}
+                    {appointments.length} cita{appointments.length !== 1 ? 's' : ''} {showCancelled ? '(incluyendo historial)' : (appointments.length !== 1 ? 'activas en este período' : 'activa en este período')}
                   </p>
                 </div>
-                <button
+                <button aria-label="Siguiente"
                   type="button"
                   onClick={() => changeDateByDelta(1)}
                   className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition"
@@ -1679,6 +1679,25 @@ function DoctorAgendaPage() {
                   <FileText className="w-4 h-4" />
                   Ver en Espacio Clínico
                 </button>
+              )}
+              {/* Aceptar o rechazar también desde el detalle (antes solo se podía en la vista Día) */}
+              {drawerAppointment.status === 'pending' && (
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={async () => { await handleConfirmAppointment(drawerAppointment.id); setDrawerAppointment(null); }}
+                    className="py-2.5 px-4 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-xl transition flex items-center justify-center gap-2 text-sm shadow"
+                  >
+                    <Check className="w-4 h-4" /> Aceptar cita
+                  </button>
+                  <button
+                    type="button"
+                    onClick={async () => { await handleCancelAppointment(drawerAppointment.id); setDrawerAppointment(null); }}
+                    className="py-2.5 px-4 border border-red-200 text-red-600 hover:bg-red-50 font-medium rounded-xl transition flex items-center justify-center gap-2 text-sm"
+                  >
+                    <X className="w-4 h-4" /> Rechazar
+                  </button>
+                </div>
               )}
               {FEATURES.waConfirm && canAgenda && (drawerAppointment.status === 'pending' || drawerAppointment.status === 'confirmed') && (
                 <button

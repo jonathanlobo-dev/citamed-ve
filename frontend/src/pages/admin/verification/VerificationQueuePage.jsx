@@ -157,7 +157,14 @@ export default function VerificationQueuePage() {
 
   // Aprobar verificación completa
   const handleApproveVerification = async (requestId) => {
-    if (await confirmar({ titulo: 'Aprobar médico', mensaje: 'El médico quedará verificado y podrá atender, emitir documentos y cobrar.', aceptar: 'Aprobar' })) {
+    // Si el SACS no confirmó el MPPS y no hay documentos, se advierte antes de aprobar (riesgo de suplantación)
+    const fila = queue.find((q) => q.id === requestId);
+    const sacs = requestDetails?.request?.sacsCheck?.status || fila?.sacsCheck?.status;
+    const sinRespaldo = sacs && sacs !== 'match' && !(requestDetails?.documents?.length > 0);
+    const mensaje = sinRespaldo
+      ? 'Atención: el SACS no confirmó este MPPS y el médico no ha subido documentos. Apruébalo solo si confirmaste su identidad por otra vía. Quedará verificado y podrá atender, emitir documentos y cobrar.'
+      : 'El médico quedará verificado y podrá atender, emitir documentos y cobrar.';
+    if (await confirmar({ titulo: sinRespaldo ? 'Aprobar sin respaldo' : 'Aprobar médico', mensaje, aceptar: 'Aprobar' })) {
       setActionLoading(true);
       const result = await approveVerification(requestId);
       if (result.success) {
@@ -317,7 +324,7 @@ export default function VerificationQueuePage() {
                     </td>
                     <td className="px-6 py-4">
                       <span className={`font-medium ${request.waitingDays > 3 ? 'text-red-600' : 'text-gray-600'}`}>
-                        {request.waitingDays} días
+                        {request.waitingDays} {request.waitingDays === 1 ? 'día' : 'días'}
                       </span>
                     </td>
                     <td className="px-6 py-4">
@@ -425,7 +432,7 @@ export default function VerificationQueuePage() {
                     {requestStatusLabels[requestDetails.request.status]}
                   </span>
                   <span className="text-gray-500">
-                    {requestDetails.request.waitingDays} días en espera
+                    {requestDetails.request.waitingDays} {requestDetails.request.waitingDays === 1 ? 'día' : 'días'} en espera
                   </span>
                 </div>
 

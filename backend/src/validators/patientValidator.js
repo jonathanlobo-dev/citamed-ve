@@ -169,22 +169,19 @@ const patientStep3Validator = [
     .withMessage('Condiciones médicas no puede exceder 2000 caracteres'),
 
   body('bloodType')
-    .notEmpty()
-    .withMessage('Tipo de sangre es requerido')
+    .optional({ checkFalsy: true })
     .isIn(BLOOD_TYPES)
     .withMessage(`Tipo de sangre debe ser uno de: ${BLOOD_TYPES.join(', ')}`),
 
   body('emergencyContactName')
     .trim()
-    .notEmpty()
-    .withMessage('Nombre del contacto de emergencia es requerido')
+    .optional({ checkFalsy: true })
     .isLength({ min: 2, max: 200 })
     .withMessage('Nombre del contacto debe tener entre 2 y 200 caracteres'),
 
   body('emergencyContactPhone')
     .trim()
-    .notEmpty()
-    .withMessage('Teléfono del contacto de emergencia es requerido')
+    .optional({ checkFalsy: true })
     .customSanitizer((v) => (typeof v === 'string' ? v.replace(/[\s()\-.]/g, '') : v))
     .matches(PATTERNS.phoneVE)
     .withMessage('Teléfono del contacto debe ser un número venezolano válido')
@@ -233,22 +230,19 @@ const patientRegisterValidator = [
     .withMessage('Condiciones médicas no puede exceder 2000 caracteres'),
 
   body('bloodType')
-    .notEmpty()
-    .withMessage('Tipo de sangre es requerido')
+    .optional({ checkFalsy: true })
     .isIn(BLOOD_TYPES)
     .withMessage(`Tipo de sangre debe ser uno de: ${BLOOD_TYPES.join(', ')}`),
 
   body('emergencyContactName')
     .trim()
-    .notEmpty()
-    .withMessage('Nombre del contacto de emergencia es requerido')
+    .optional({ checkFalsy: true })
     .isLength({ min: 2, max: 200 })
     .withMessage('Nombre del contacto debe tener entre 2 y 200 caracteres'),
 
   body('emergencyContactPhone')
     .trim()
-    .notEmpty()
-    .withMessage('Teléfono del contacto de emergencia es requerido')
+    .optional({ checkFalsy: true })
     .customSanitizer((v) => (typeof v === 'string' ? v.replace(/[\s()\-.]/g, '') : v))
     .matches(PATTERNS.phoneVE)
     .withMessage('Teléfono del contacto debe ser un número venezolano válido'),

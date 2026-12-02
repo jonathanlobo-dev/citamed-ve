@@ -10,6 +10,7 @@
  * - Marca CitaMed, español neutro venezolano (tú), sin guiones largos.
  */
 
+import BrandLogo from '../../components/common/BrandLogo';
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { goToHome } from '../../config/appUrl';
@@ -152,7 +153,8 @@ export default function DoctorPublicSlugPage() {
 
   const waUrl = buildWhatsAppUrl(doctor.whatsappNumber, `Hola ${doctor.name}, te contacto desde tu página en CitaMed.`) || null;
   // Solo un false explícito cuenta como "sin agenda" (si el servidor no lo manda, no se esconde nada)
-  const noSchedule = doctor.hasSchedule === false;
+  // Un médico aún sin verificar tampoco recibe citas: CitaMed no lo ha aprobado
+  const noSchedule = doctor.hasSchedule === false || doctor.isVerified === false;
 
   return (
     <div className="min-h-screen bg-[var(--pt-page)] text-slate-900" style={publicThemeVars(doctor.publicTheme)}>
@@ -160,10 +162,7 @@ export default function DoctorPublicSlugPage() {
       <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-100">
         <div className="max-w-2xl mx-auto px-4 h-14 flex items-center justify-between">
           <div className="flex items-center gap-2 cursor-pointer" onClick={() => goToHome(navigate)}>
-            <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center text-white font-bold text-base shadow-sm">
-              C
-            </div>
-            <span className="font-bold text-lg text-primary tracking-tight">CitaMed</span>
+            <BrandLogo textClassName="text-lg" />
           </div>
           <button
             type="button"
@@ -209,7 +208,7 @@ export default function DoctorPublicSlugPage() {
                   Aún no tiene agenda abierta
                 </span>
               )}
-              {doctor.acceptingNewPatients && (
+              {doctor.acceptingNewPatients && !noSchedule && (
                 <span className="text-[11px] font-semibold text-sky-700 bg-sky-50 px-2 py-0.5 rounded-full border border-sky-200/60">
                   Nuevos pacientes
                 </span>

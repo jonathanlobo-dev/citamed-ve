@@ -94,6 +94,11 @@ class AppointmentController {
       const doctorProfile = targetDoctorProfileId ? await DoctorProfile.findByPk(targetDoctorProfileId) : null;
       const consultationFee = doctorProfile?.consultationFee || 0;
 
+      // Un paciente no puede pedir cita a un médico que CitaMed aún no verificó (la reserva sin cuenta ya lo bloqueaba)
+      if (req.user.role === 'patient' && doctorProfile && doctorProfile.isVerified !== true) {
+        return res.status(400).json({ success: false, code: 'DOCTOR_NOT_VERIFIED', message: 'Este médico aún no recibe citas en CitaMed.' });
+      }
+
       const appointment = await appointmentService.createAppointment({
         patientId,
         doctorId: targetDoctorId,

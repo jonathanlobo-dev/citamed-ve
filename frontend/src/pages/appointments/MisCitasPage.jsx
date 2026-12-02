@@ -181,11 +181,7 @@ const MisCitasPage = () => {
 
     if (queueStatus && !isInactiveStatus) {
       const queueConfigs = {
-        scheduled: {
-          label: '📋 En Cola',
-          color: 'bg-blue-100 text-blue-800 border border-blue-300',
-          icon: Users
-        },
+        // 'scheduled' (aún no llega) no se muestra como cola: se ve el estado real (Pendiente / Confirmada)
         waiting: {
           label: '⏳ En Espera',
           color: 'bg-amber-100 text-amber-800 border border-amber-300',

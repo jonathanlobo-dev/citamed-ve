@@ -225,7 +225,7 @@ function VerificationCard({
           >
             <Loader2 className="w-12 h-12 text-primary animate-spin mx-auto mb-4" />
             <p className="text-gray-600">
-              {type === 'email' ? 'Enviando correo...' : 'Enviando SMS...'}
+              {type === 'email' ? 'Enviando el correo...' : 'Enviando SMS...'}
             </p>
           </motion.div>
         )}

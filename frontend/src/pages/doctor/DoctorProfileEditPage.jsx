@@ -495,7 +495,7 @@ const LocationEditor = ({ profile, onSave, saving }) => {
     'Amazonas', 'Anzoátegui', 'Apure', 'Aragua', 'Barinas', 'Bolívar',
     'Carabobo', 'Cojedes', 'Delta Amacuro', 'Distrito Capital', 'Falcón',
     'Guárico', 'Lara', 'Mérida', 'Miranda', 'Monagas', 'Nueva Esparta',
-    'Portuguesa', 'Sucre', 'Táchira', 'Trujillo', 'Vargas', 'Yaracuy', 'Zulia'
+    'Portuguesa', 'Sucre', 'Táchira', 'Trujillo', 'La Guaira', 'Yaracuy', 'Zulia'
   ];
 
   const handleSubmit = () => {
@@ -1194,7 +1194,7 @@ const DoctorProfileEditPage = () => {
 
       {/* Hero Header - Similar al perfil público pero con opciones de edición */}
       <div className="relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-teal-600 via-teal-500 to-cyan-500">
+        <div className="absolute inset-0 bg-[#0D304B]">
           <svg className="absolute inset-0 w-full h-full opacity-10" xmlns="http://www.w3.org/2000/svg">
             <defs>
               <pattern id="heroPattern" x="0" y="0" width="40" height="40" patternUnits="userSpaceOnUse">
@@ -1204,7 +1204,7 @@ const DoctorProfileEditPage = () => {
             <rect width="100%" height="100%" fill="url(#heroPattern)" />
           </svg>
           <div className="absolute -top-24 -right-24 w-96 h-96 bg-white/10 rounded-full blur-3xl" />
-          <div className="absolute -bottom-24 -left-24 w-96 h-96 bg-cyan-400/20 rounded-full blur-3xl" />
+          <div className="absolute -bottom-24 -left-24 w-96 h-96 bg-[#00B9A5]/15 rounded-full blur-3xl" />
         </div>
 
         <div className="relative max-w-6xl mx-auto px-4 py-8 lg:py-12">
@@ -1217,10 +1217,10 @@ const DoctorProfileEditPage = () => {
             >
               <Link to="/medico/dashboard" className="hover:text-white transition-colors flex items-center gap-1">
                 <ArrowLeft className="w-4 h-4" />
-                Dashboard
+                Mi consultorio
               </Link>
               <ChevronRight className="w-4 h-4" />
-              <span className="text-white">Editar Mi Perfil</span>
+              <span className="text-white">Perfil médico</span>
             </motion.div>
 
             <Link

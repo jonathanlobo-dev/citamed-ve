@@ -53,6 +53,7 @@ app.use(cors(corsOptions));
 
 // 4. Body parsing con límites
 app.use(express.json({ limit: '10mb' }));
+app.use(require('./middleware/hideServerErrors').hideServerErrors);
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
 // 4.5 Servir archivos estáticos (uploads)

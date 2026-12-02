@@ -33,7 +33,7 @@ describe('Prepara tu consultorio', () => {
   });
 
   test('cada tarea pendiente lleva a una ruta existente o a una acción', () => {
-    const rutas = ['/medico/verificacion', '/medico/perfil/editar', '/medico/agenda'];
+    const rutas = ['/medico/verificacion', '/medico/cobros', '/medico/perfil/editar', '/medico/agenda'];
     buildSetupTasks({}, { onSharePublicPage: () => {} }).forEach((task) => {
       if (task.to) expect(rutas.some((r) => task.to.startsWith(r))).toBe(true);
       else expect(typeof task.onClick).toBe('function');

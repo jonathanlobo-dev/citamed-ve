@@ -40,22 +40,12 @@ function PatientStep3Medical({ formData, updateField, errors, setFieldErrors, on
   const validateStep = () => {
     const newErrors = {};
 
-    // Tipo de sangre
-    if (!formData.bloodType) {
-      newErrors.bloodType = 'Tipo de sangre es requerido';
-    }
-
-    // Contacto de emergencia - Nombre
-    if (!formData.emergencyContactName?.trim()) {
-      newErrors.emergencyContactName = 'Nombre del contacto es requerido';
-    } else if (formData.emergencyContactName.trim().length < 2) {
+    // Tipo de sangre y contacto de emergencia son opcionales (se completan después en Mi cuenta).
+    // Solo se valida lo que el paciente escribió.
+    if (formData.emergencyContactName?.trim() && formData.emergencyContactName.trim().length < 2) {
       newErrors.emergencyContactName = 'Nombre debe tener al menos 2 caracteres';
     }
-
-    // Contacto de emergencia - Teléfono
-    if (!formData.emergencyContactPhone?.trim()) {
-      newErrors.emergencyContactPhone = 'Teléfono del contacto es requerido';
-    } else if (phoneError(formData.emergencyContactPhone, { allowLandline: true })) {
+    if (formData.emergencyContactPhone?.trim() && phoneError(formData.emergencyContactPhone, { allowLandline: true })) {
       newErrors.emergencyContactPhone = phoneError(formData.emergencyContactPhone, { allowLandline: true });
     }
 
@@ -165,7 +155,7 @@ function PatientStep3Medical({ formData, updateField, errors, setFieldErrors, on
         <label className="block text-sm font-medium text-gray-700 mb-1">
           <span className="flex items-center gap-2">
             <Droplet className="h-4 w-4 text-red-600" />
-            Tipo de sangre
+            Tipo de sangre <span className="text-gray-400 font-normal">(opcional)</span>
           </span>
         </label>
         <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
@@ -199,7 +189,7 @@ function PatientStep3Medical({ formData, updateField, errors, setFieldErrors, on
       <div className="bg-gray-50 p-4 rounded-lg space-y-4">
         <h3 className="font-medium text-gray-800 flex items-center gap-2">
           <Phone className="h-5 w-5 text-primary" />
-          Contacto de emergencia
+          Contacto de emergencia <span className="text-gray-400 font-normal text-sm">(opcional)</span>
         </h3>
         <p className="text-sm text-gray-600">
           Persona a contactar en caso de emergencia médica

@@ -229,6 +229,7 @@ function PatientStep2Personal({ formData, updateField, errors, setFieldErrors, o
           <DocumentInput
             value={formData.identificationNumber || ''}
             onChange={handleCedulaChange}
+            types={['V', 'E']}
             status={errors.identificationNumber ? 'error' : cedulaAvailable === true ? 'success' : undefined}
           />
           <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
@@ -248,7 +249,7 @@ function PatientStep2Personal({ formData, updateField, errors, setFieldErrors, o
           </p>
         )}
         <p className="mt-1 text-xs text-gray-500">
-          V: Venezolano · E: Extranjero · J: Jurídico (RIF). Ingresa solo el número (6 a 9 dígitos).
+          V: Venezolano · E: Extranjero. Ingresa solo el número (6 a 9 dígitos).
         </p>
       </div>
 
@@ -343,7 +344,7 @@ function PatientStep2Personal({ formData, updateField, errors, setFieldErrors, o
           </p>
         )}
         <p className="mt-1 text-xs text-gray-500">
-          Formato: 0412, 0414, 0416, 0424 o 0426 + 7 dígitos
+          Formato: 0412, 0414, 0416, 0422, 0424 o 0426 + 7 dígitos
         </p>
       </div>
 

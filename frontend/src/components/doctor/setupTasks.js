@@ -37,6 +37,13 @@ export function buildSetupTasks(profile, { onSharePublicPage } = {}) {
       to: '/medico/perfil/editar?tab=services'
     },
     {
+      id: 'payments',
+      label: 'Indica cómo te pagan',
+      hint: 'Pago Móvil, transferencia, Zelle o efectivo. Se muestra al paciente al pagar.',
+      done: Object.values(profile.paymentSettings || {}).some((m) => m && m.enabled),
+      to: '/medico/cobros'
+    },
+    {
       id: 'photo',
       label: 'Sube tu foto de perfil',
       hint: 'Los perfiles con foto inspiran más confianza.',

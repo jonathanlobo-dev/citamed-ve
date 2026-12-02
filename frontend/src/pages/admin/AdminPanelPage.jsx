@@ -70,7 +70,8 @@ function normalizeOverview(data) {
       total: (doctors.active || 0) + (doctors.suspended || 0),
       byVerification: {
         verified: verification.approved || 0,
-        pending: (verification.pending || 0) + (verification.documents_incomplete || 0)
+        // Todo médico que no está aprobado ni rechazado, para que verificados + pendientes cuadre con el total
+        pending: Math.max(0, (doctors.active || 0) + (doctors.suspended || 0) - (verification.approved || 0) - (verification.rejected || 0))
       }
     },
     ai: {

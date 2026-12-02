@@ -98,7 +98,7 @@ function DashboardMedico() {
           <section className="bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col md:flex-row">
             <div className="flex-1 p-6 md:p-7">
               <p className="text-[11px] font-semibold tracking-wider" style={{ color: TEAL }}>BIENVENIDO A TU ESPACIO MÉDICO</p>
-              <h1 className="mt-2 text-2xl md:text-3xl font-bold" style={{ color: NAVY }}>Hola, Dr. {fullName}</h1>
+              <h1 className="mt-2 text-2xl md:text-3xl font-bold" style={{ color: NAVY }}>Hola, {fullName}</h1>
               <p className="mt-2 text-sm text-slate-600">
                 {pendingTasks > 0 ? 'Prepara tu consultorio para empezar.' : 'Tu consultorio está listo para recibir pacientes.'}
                 <br />Organiza tu consultorio desde un solo lugar.

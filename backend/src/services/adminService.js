@@ -97,7 +97,8 @@ class AdminService {
         verification[r.verificationStatus] = parseInt(r.count, 10);
       }
     });
-    verification.pending = pendingRequests;
+    // Solicitudes abiertas en la cola (puede haber más de una por médico): va aparte para que las cifras de médicos cuadren
+    verification.inQueue = pendingRequests;
 
     const doctors = {
       active: activeDoctors,

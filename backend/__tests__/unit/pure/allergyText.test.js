@@ -1,4 +1,4 @@
-const { parseAllergens } = require('../allergyText');
+const { parseAllergens } = require('../../../src/utils/allergyText');
 
 describe('parseAllergens', () => {
   it('separa por comas y quita espacios', () => {

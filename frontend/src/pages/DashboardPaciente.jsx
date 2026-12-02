@@ -106,7 +106,7 @@ function DashboardPaciente() {
             Hola, {firstName}
           </h1>
           <p className="text-gray-600 text-lg">
-            Bienvenido a tu panel de paciente
+            Te damos la bienvenida a tu panel
           </p>
         </motion.div>
 

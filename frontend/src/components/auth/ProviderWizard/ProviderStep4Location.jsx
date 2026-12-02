@@ -16,7 +16,7 @@ const VENEZUELAN_STATES = [
   'Amazonas', 'Anzoátegui', 'Apure', 'Aragua', 'Barinas', 'Bolívar', 'Carabobo',
   'Cojedes', 'Delta Amacuro', 'Distrito Capital', 'Falcón', 'Guárico', 'Lara',
   'Mérida', 'Miranda', 'Monagas', 'Nueva Esparta', 'Portuguesa', 'Sucre',
-  'Táchira', 'Trujillo', 'Vargas', 'Yaracuy', 'Zulia'
+  'Táchira', 'Trujillo', 'La Guaira', 'Yaracuy', 'Zulia'
 ];
 
 function ProviderStep4Location({ formData, updateField, errors, setFieldErrors, onNext, onPrev }) {
