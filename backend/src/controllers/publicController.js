@@ -40,7 +40,7 @@ async function getDoctorBySlug(req, res) {
         {
           model: User,
           as: 'user',
-          attributes: ['id', 'firstName', 'lastName', 'isActive', 'role']
+          attributes: ['id', 'firstName', 'lastName', 'isActive', 'role', 'gender']
         },
         {
           model: Specialty,
@@ -77,6 +77,7 @@ async function getDoctorBySlug(req, res) {
       name: `${doctorTitle(profile.user?.gender)} ${profile.firstName} ${profile.lastName}`,
       firstName: profile.firstName,
       lastName: profile.lastName,
+      gender: ['masculino', 'femenino'].includes(profile.user?.gender) ? profile.user.gender : null,
       profilePhoto: profile.profilePhoto || null,
       specialty: profile.specialty ? { id: profile.specialty.id, name: profile.specialty.name } : null,
       subSpecialty: profile.subSpecialty || null,
