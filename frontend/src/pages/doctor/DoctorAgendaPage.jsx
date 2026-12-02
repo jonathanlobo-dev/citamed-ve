@@ -171,25 +171,22 @@ function DayRow({ day, onToggle, onAddBlock, onRemoveBlock, onUpdateBlock }) {
             </p>
           )}
           {day.blocks.map((block, index) => (
-            <div key={index} className="flex items-center gap-2">
-              <span className="w-16 text-sm font-medium text-gray-600">{partOfTime(block.startTime).label}</span>
-              <div className="flex items-center gap-2 bg-white border border-gray-300 rounded-lg px-3 py-2">
-                <Clock className="h-4 w-4 text-gray-400 flex-shrink-0" />
-                <input
-                  type="time"
-                  value={block.startTime}
-                  onChange={(e) => onUpdateBlock(index, 'startTime', e.target.value)}
-                  className="text-sm text-gray-800 focus:outline-none"
-                  aria-label="Hora de inicio"
-                />
-                <span className="text-gray-400">–</span>
-                <input
-                  type="time"
-                  value={block.endTime}
-                  onChange={(e) => onUpdateBlock(index, 'endTime', e.target.value)}
-                  className="text-sm text-gray-800 focus:outline-none"
-                  aria-label="Hora de fin"
-                />
+            <div key={index} className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              {/* En el celular la etiqueta va arriba y las horas usan todo el ancho (antes se salían de la tarjeta) */}
+              <span className="w-full sm:w-16 text-sm font-medium text-gray-600">{partOfTime(block.startTime).label}</span>
+              <div className="flex-1 min-w-0 grid grid-cols-1 min-[480px]:grid-cols-2 gap-2">
+                {[['startTime', 'Desde', 'Hora de inicio'], ['endTime', 'Hasta', 'Hora de fin']].map(([field, label, aria]) => (
+                  <label key={field} className="flex items-center gap-2 bg-white border border-gray-300 rounded-lg px-3 py-2 min-w-0">
+                    <span className="text-xs text-gray-500 w-10 flex-shrink-0">{label}</span>
+                    <input
+                      type="time"
+                      value={block[field]}
+                      onChange={(e) => onUpdateBlock(index, field, e.target.value)}
+                      className="flex-1 min-w-0 text-sm text-gray-800 bg-transparent focus:outline-none"
+                      aria-label={aria}
+                    />
+                  </label>
+                ))}
               </div>
               <button
                 type="button"
