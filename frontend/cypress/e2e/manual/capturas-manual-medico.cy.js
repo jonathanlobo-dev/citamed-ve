@@ -6,7 +6,7 @@ let session;
 const shot = (name) => { cy.wait(2500); cy.document().then((d) => d.querySelectorAll('[aria-label="Avisos de tu cuenta"]').forEach((e) => e.remove())); cy.screenshot(name, { capture: 'viewport', overwrite: true }); };
 const visitAs = (path) => cy.visit(path, {
   onBeforeLoad(win) {
-    if (!session) return;
+    if (!session) { win.localStorage.clear(); return; }
     win.localStorage.setItem('citamed_token', session.token);
     win.localStorage.setItem('citamed_user', JSON.stringify(session.user));
   }
