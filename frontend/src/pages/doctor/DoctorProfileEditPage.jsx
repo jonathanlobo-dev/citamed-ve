@@ -249,31 +249,26 @@ const BasicInfoEditor = ({ profile, onSave, saving }) => {
 
   return (
     <div className="space-y-6">
-      {/* Enlace público / Slug */}
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
-          Enlace público de tu perfil
-        </label>
-        <p className="text-xs text-gray-500 mb-2">
-          Personaliza tu enlace directo en CitaMed. Solo letras, números y guiones (3 a 60 caracteres).
-        </p>
-        <div className="flex items-center rounded-xl border border-gray-300 overflow-hidden focus-within:ring-2 focus-within:ring-teal-500 focus-within:border-transparent">
-          <span className="text-xs font-semibold text-gray-500 bg-gray-100 px-3 py-3 border-r border-gray-200 select-none">
-            citamed.ve/dr/
-          </span>
-          <input
-            type="text"
-            value={formData.publicSlug}
-            onChange={(e) => {
-              const val = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '');
-              setFormData(prev => ({ ...prev, publicSlug: val }));
-            }}
-            placeholder="tu-nombre-apellido"
-            maxLength={60}
-            className="flex-1 px-3 py-2.5 text-sm outline-none text-gray-800"
-          />
+      <h4 className="pt-2 text-xs font-bold tracking-wider text-[#0D304B] uppercase border-b border-gray-100 pb-2">Cómo te presentas</h4>
+
+      {/* Trato: Dr. o Dra. Si no elige, se muestra Dr(a). */}
+      <fieldset>
+        <legend className="block text-sm font-medium text-gray-700 mb-1">¿Cómo quieres que te llamen?</legend>
+        <p className="text-xs text-gray-500 mb-3">Así apareces en tu página, en el directorio, en las citas y en tus récipes.</p>
+        <div className="grid grid-cols-2 gap-3 max-w-xs">
+          {[['dr', 'Dr.'], ['dra', 'Dra.']].map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={formData.title === value}
+              onClick={() => setFormData(prev => ({ ...prev, title: value }))}
+              className={`py-2.5 border-2 rounded-xl text-sm font-semibold transition-colors ${formData.title === value ? 'border-teal-500 bg-teal-50 text-[#0D304B]' : 'border-gray-200 text-gray-700 hover:border-gray-300'}`}
+            >
+              {label}
+            </button>
+          ))}
         </div>
-      </div>
+      </fieldset>
 
       {/* Biografía */}
       <div>
@@ -290,11 +285,13 @@ const BasicInfoEditor = ({ profile, onSave, saving }) => {
         <p className="text-xs text-gray-500 mt-1">{formData.bio?.length || 0}/500 caracteres</p>
       </div>
 
+      <h4 className="pt-2 text-xs font-bold tracking-wider text-[#0D304B] uppercase border-b border-gray-100 pb-2">Consulta y tarifas</h4>
+
       {/* Experiencia y duración */}
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">Años de experiencia</label>
-          <input
+          <label htmlFor="perfil-aos-de-experiencia" className="block text-sm font-medium text-gray-700 mb-2">Años de experiencia</label>
+          <input id="perfil-aos-de-experiencia"
             type="number"
             value={formData.experienceYears}
             onChange={(e) => setFormData(prev => ({ ...prev, experienceYears: parseInt(e.target.value) || 0 }))}
@@ -304,17 +301,17 @@ const BasicInfoEditor = ({ profile, onSave, saving }) => {
           />
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">Duración consulta</label>
-          <select
+          <label htmlFor="perfil-duracin-consulta" className="block text-sm font-medium text-gray-700 mb-2">Duración consulta</label>
+          <select id="perfil-duracin-consulta"
             value={formData.consultationDuration}
             onChange={(e) => setFormData(prev => ({ ...prev, consultationDuration: parseInt(e.target.value) }))}
             className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-teal-500"
           >
-            <option value={15}>15 minutos</option>
-            <option value={30}>30 minutos</option>
-            <option value={45}>45 minutos</option>
-            <option value={60}>60 minutos</option>
-            <option value={90}>90 minutos</option>
+            {/* Mismas duraciones que la agenda (Configurar disponibilidad) */}
+            {[15, 20, 30, 45, 60].map((m) => <option key={m} value={m}>{m} minutos</option>)}
+            {![15, 20, 30, 45, 60].includes(Number(formData.consultationDuration)) && (
+              <option value={formData.consultationDuration}>{formData.consultationDuration} minutos</option>
+            )}
           </select>
         </div>
       </div>
@@ -324,10 +321,10 @@ const BasicInfoEditor = ({ profile, onSave, saving }) => {
         <label className="block text-sm font-medium text-gray-700 mb-3">Tarifas (USD)</label>
         <div className="grid grid-cols-3 gap-4">
           <div>
-            <label className="block text-xs text-gray-500 mb-1">Presencial</label>
+            <label htmlFor="perfil-presencial" className="block text-xs text-gray-500 mb-1">Presencial</label>
             <div className="relative">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">$</span>
-              <input
+              <input id="perfil-presencial"
                 type="text"
                 inputMode="decimal"
                 value={formData.consultationFee}
@@ -337,10 +334,10 @@ const BasicInfoEditor = ({ profile, onSave, saving }) => {
             </div>
           </div>
           <div>
-            <label className="block text-xs text-gray-500 mb-1">Teleconsulta</label>
+            <label htmlFor="perfil-teleconsulta" className="block text-xs text-gray-500 mb-1">Teleconsulta</label>
             <div className="relative">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">$</span>
-              <input
+              <input id="perfil-teleconsulta"
                 type="text"
                 inputMode="decimal"
                 value={formData.priceTeleconsultation}
@@ -350,10 +347,10 @@ const BasicInfoEditor = ({ profile, onSave, saving }) => {
             </div>
           </div>
           <div>
-            <label className="block text-xs text-gray-500 mb-1">Domicilio</label>
+            <label htmlFor="perfil-domicilio" className="block text-xs text-gray-500 mb-1">Domicilio</label>
             <div className="relative">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">$</span>
-              <input
+              <input id="perfil-domicilio"
                 type="text"
                 inputMode="decimal"
                 value={formData.priceHomeVisit}
@@ -362,34 +359,6 @@ const BasicInfoEditor = ({ profile, onSave, saving }) => {
               />
             </div>
           </div>
-        </div>
-      </div>
-
-      {/* Idiomas */}
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">Idiomas</label>
-        <div className="flex flex-wrap gap-2 mb-3">
-          {formData.languages.map((lang, idx) => (
-            <span key={idx} className="inline-flex items-center gap-1 px-3 py-1.5 bg-indigo-50 text-indigo-700 rounded-lg text-sm font-medium">
-              {lang}
-              <button onClick={() => removeLanguage(lang)} className="hover:text-indigo-900">
-                <X className="w-3 h-3" />
-              </button>
-            </span>
-          ))}
-        </div>
-        <div className="flex gap-2">
-          <input
-            type="text"
-            value={newLanguage}
-            onChange={(e) => setNewLanguage(e.target.value)}
-            placeholder="Agregar idioma..."
-            className="flex-1 px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-teal-500"
-            onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addLanguage())}
-          />
-          <button onClick={addLanguage} className="px-4 py-2 bg-indigo-100 text-indigo-700 rounded-xl hover:bg-indigo-200">
-            <Plus className="w-5 h-5" />
-          </button>
         </div>
       </div>
 
@@ -431,24 +400,63 @@ const BasicInfoEditor = ({ profile, onSave, saving }) => {
         </div>
       </div>
 
-      {/* Trato: Dr. o Dra. Si no elige, se muestra Dr(a). */}
-      <fieldset>
-        <legend className="block text-sm font-medium text-gray-700 mb-1">¿Cómo quieres que te llamen?</legend>
-        <p className="text-xs text-gray-500 mb-3">Así apareces en tu página, en el directorio, en las citas y en tus récipes.</p>
-        <div className="grid grid-cols-2 gap-3 max-w-xs">
-          {[['dr', 'Dr.'], ['dra', 'Dra.']].map(([value, label]) => (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={formData.title === value}
-              onClick={() => setFormData(prev => ({ ...prev, title: value }))}
-              className={`py-2.5 border-2 rounded-xl text-sm font-semibold transition-colors ${formData.title === value ? 'border-teal-500 bg-teal-50 text-[#0D304B]' : 'border-gray-200 text-gray-700 hover:border-gray-300'}`}
-            >
-              {label}
-            </button>
+      <h4 className="pt-2 text-xs font-bold tracking-wider text-[#0D304B] uppercase border-b border-gray-100 pb-2">Idiomas</h4>
+
+      {/* Idiomas */}
+      <div>
+        <label className="block text-sm font-medium text-gray-700 mb-2">Idiomas</label>
+        <div className="flex flex-wrap gap-2 mb-3">
+          {formData.languages.map((lang, idx) => (
+            <span key={idx} className="inline-flex items-center gap-1 px-3 py-1.5 bg-indigo-50 text-indigo-700 rounded-lg text-sm font-medium">
+              {lang}
+              <button onClick={() => removeLanguage(lang)} className="hover:text-indigo-900">
+                <X className="w-3 h-3" />
+              </button>
+            </span>
           ))}
         </div>
-      </fieldset>
+        <div className="flex gap-2">
+          <input
+            type="text"
+            value={newLanguage}
+            onChange={(e) => setNewLanguage(e.target.value)}
+            placeholder="Agregar idioma..."
+            className="flex-1 px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-teal-500"
+            onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addLanguage())}
+          />
+          <button onClick={addLanguage} className="px-4 py-2 bg-indigo-100 text-indigo-700 rounded-xl hover:bg-indigo-200">
+            <Plus className="w-5 h-5" />
+          </button>
+        </div>
+      </div>
+
+      <h4 className="pt-2 text-xs font-bold tracking-wider text-[#0D304B] uppercase border-b border-gray-100 pb-2">Tu página pública</h4>
+
+      {/* Enlace público / Slug */}
+      <div>
+        <label className="block text-sm font-medium text-gray-700 mb-1">
+          Enlace público de tu perfil
+        </label>
+        <p className="text-xs text-gray-500 mb-2">
+          Personaliza tu enlace directo en CitaMed. Solo letras, números y guiones (3 a 60 caracteres).
+        </p>
+        <div className="flex items-center rounded-xl border border-gray-300 overflow-hidden focus-within:ring-2 focus-within:ring-teal-500 focus-within:border-transparent">
+          <span className="text-xs font-semibold text-gray-500 bg-gray-100 px-3 py-3 border-r border-gray-200 select-none">
+            citamed.ve/dr/
+          </span>
+          <input
+            type="text"
+            value={formData.publicSlug}
+            onChange={(e) => {
+              const val = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '');
+              setFormData(prev => ({ ...prev, publicSlug: val }));
+            }}
+            placeholder="tu-nombre-apellido"
+            maxLength={60}
+            className="flex-1 px-3 py-2.5 text-sm outline-none text-gray-800"
+          />
+        </div>
+      </div>
 
       {/* Estilo de la página pública: tres opciones fijas */}
       <div>
@@ -542,8 +550,8 @@ const LocationEditor = ({ profile, onSave, saving }) => {
       {/* Estado y Ciudad */}
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">Estado</label>
-          <select
+          <label htmlFor="perfil-estado" className="block text-sm font-medium text-gray-700 mb-2">Estado</label>
+          <select id="perfil-estado"
             value={formData.state}
             onChange={(e) => setFormData(prev => ({ ...prev, state: e.target.value }))}
             className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-teal-500"
@@ -553,8 +561,8 @@ const LocationEditor = ({ profile, onSave, saving }) => {
           </select>
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">Ciudad</label>
-          <input
+          <label htmlFor="perfil-ciudad" className="block text-sm font-medium text-gray-700 mb-2">Ciudad</label>
+          <input id="perfil-ciudad"
             type="text"
             value={formData.city}
             onChange={(e) => setFormData(prev => ({ ...prev, city: e.target.value }))}
@@ -566,8 +574,8 @@ const LocationEditor = ({ profile, onSave, saving }) => {
 
       {/* Dirección */}
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">Dirección completa</label>
-        <input
+        <label htmlFor="perfil-direccin-completa" className="block text-sm font-medium text-gray-700 mb-2">Dirección completa</label>
+        <input id="perfil-direccin-completa"
           type="text"
           value={formData.clinicAddress}
           onChange={(e) => setFormData(prev => ({ ...prev, clinicAddress: e.target.value }))}
@@ -580,8 +588,8 @@ const LocationEditor = ({ profile, onSave, saving }) => {
       {/* Teléfonos: el personal no se publica; el del consultorio es el que ven los pacientes */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">Tu teléfono (no se publica)</label>
-          <input
+          <label htmlFor="perfil-tu-telfono-no-se-publica" className="block text-sm font-medium text-gray-700 mb-2">Tu teléfono (no se publica)</label>
+          <input id="perfil-tu-telfono-no-se-publica"
             type="tel"
             value={formData.phoneNumber}
             onChange={(e) => setFormData(prev => ({ ...prev, phoneNumber: e.target.value }))}
@@ -593,8 +601,8 @@ const LocationEditor = ({ profile, onSave, saving }) => {
           </p>
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">WhatsApp del consultorio (público, opcional)</label>
-          <input
+          <label htmlFor="perfil-whatsapp-del-consultorio-pblico-opcional" className="block text-sm font-medium text-gray-700 mb-2">WhatsApp del consultorio (público, opcional)</label>
+          <input id="perfil-whatsapp-del-consultorio-pblico-opcional"
             type="tel"
             value={formData.whatsappNumber}
             onChange={(e) => setFormData(prev => ({ ...prev, whatsappNumber: e.target.value }))}
@@ -924,8 +932,8 @@ const ExperienceEditor = ({ experience = [], onAdd, onUpdate, onDelete, saving }
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs text-gray-500 mb-1">Fecha inicio</label>
-              <input
+              <label htmlFor="perfil-fecha-inicio" className="block text-xs text-gray-500 mb-1">Fecha inicio</label>
+              <input id="perfil-fecha-inicio"
                 type="date"
                 value={formData.startDate}
                 onChange={(e) => setFormData(prev => ({ ...prev, startDate: e.target.value }))}
@@ -933,8 +941,8 @@ const ExperienceEditor = ({ experience = [], onAdd, onUpdate, onDelete, saving }
               />
             </div>
             <div>
-              <label className="block text-xs text-gray-500 mb-1">Fecha fin</label>
-              <input
+              <label htmlFor="perfil-fecha-fin" className="block text-xs text-gray-500 mb-1">Fecha fin</label>
+              <input id="perfil-fecha-fin"
                 type="date"
                 value={formData.endDate}
                 disabled={formData.isCurrent}

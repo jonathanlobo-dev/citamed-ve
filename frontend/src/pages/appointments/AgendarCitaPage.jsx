@@ -25,6 +25,7 @@ import { buildWhatsAppUrl } from '../../utils/whatsapp';
 import toast from 'react-hot-toast';
 import './AgendarCitaPage.css';
 import { doctorTitle, genderOf } from '../../utils/doctorTitle';
+import { formatTime12 } from '../../utils/appointmentLabels';
 
 const AgendarCitaPage = () => {
   const { doctorId } = useParams();
@@ -381,7 +382,7 @@ const AgendarCitaPage = () => {
                 weekday: 'long',
                 day: 'numeric',
                 month: 'long'
-              })} a las {selectedSlot}
+              })} a las {formatTime12(selectedSlot) || selectedSlot}
             </p>
 
             {(doctor?.clinicName || doctor?.clinicAddress) && (
@@ -524,7 +525,7 @@ const AgendarCitaPage = () => {
         <GuestBookingDrawer
           open={guestDrawerOpen}
           onClose={() => setGuestDrawerOpen(false)}
-          summary={selectedDate && selectedSlot ? `${selectedDate.toLocaleDateString('es-VE', { weekday: 'long', day: 'numeric', month: 'long' })} a las ${selectedSlot}` : ''}
+          summary={selectedDate && selectedSlot ? `${selectedDate.toLocaleDateString('es-VE', { weekday: 'long', day: 'numeric', month: 'long' })} a las ${formatTime12(selectedSlot) || selectedSlot}` : ''}
           booking={{
             doctorProfileId: doctor?.id || parseInt(doctorId),
             appointmentDate: formatLocalDate(selectedDate),
@@ -712,7 +713,7 @@ const AgendarCitaPage = () => {
                           : 'bg-gray-100 hover:bg-primary/10'}
                       `}
                     >
-                      {slot}
+                      {formatTime12(slot) || slot}
                     </button>
                   ))}
                 </div>

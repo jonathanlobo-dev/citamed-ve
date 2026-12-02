@@ -423,6 +423,7 @@ export default function AiSoapReviewDrawer({
                             [systemKey]: e.target.checked
                           }))
                         }
+                        aria-label={`Aplicar ${label}`}
                         className="rounded text-indigo-600 focus:ring-indigo-500 h-4 w-4 mt-0.5"
                       />
                       <div className="text-xs flex-1">

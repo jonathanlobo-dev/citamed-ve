@@ -2546,7 +2546,7 @@ export default function EspacioClinicoPage() {
                     <span>TA Sistólica</span>
                     <span className="text-slate-400">mmHg</span>
                   </span>
-                  <input
+                  <input aria-label="TA Sistólica (mmHg)"
                     type="text"
                     inputMode="decimal"
                     value={vitalSigns.systolic}
@@ -2574,7 +2574,7 @@ export default function EspacioClinicoPage() {
                     <span>TA Diastólica</span>
                     <span className="text-slate-400">mmHg</span>
                   </span>
-                  <input
+                  <input aria-label="TA Diastólica (mmHg)"
                     type="text"
                     inputMode="decimal"
                     value={vitalSigns.diastolic}
@@ -2600,7 +2600,7 @@ export default function EspacioClinicoPage() {
                     <span>FC</span>
                     <span className="text-slate-400">lpm</span>
                   </span>
-                  <input
+                  <input aria-label="FC (lpm)"
                     type="text"
                     inputMode="decimal"
                     value={vitalSigns.heartRate}
@@ -2624,7 +2624,7 @@ export default function EspacioClinicoPage() {
                     <span>FR</span>
                     <span className="text-slate-400">rpm</span>
                   </span>
-                  <input
+                  <input aria-label="FR (rpm)"
                     type="text"
                     inputMode="decimal"
                     value={vitalSigns.respiratoryRate}
@@ -2650,7 +2650,7 @@ export default function EspacioClinicoPage() {
                     <span>Temperatura</span>
                     <span className="text-slate-400">°C</span>
                   </span>
-                  <input
+                  <input aria-label="Temperatura (°C)"
                     type="text"
                     inputMode="decimal"
                     step="0.1"
@@ -2675,7 +2675,7 @@ export default function EspacioClinicoPage() {
                     <span>Saturación O₂</span>
                     <span className="text-slate-400">%</span>
                   </span>
-                  <input
+                  <input aria-label="Saturación O₂ (%)"
                     type="text"
                     inputMode="decimal"
                     value={vitalSigns.oxygenSaturation}
@@ -2697,7 +2697,7 @@ export default function EspacioClinicoPage() {
                     <span>Peso</span>
                     <span className="text-slate-400">kg</span>
                   </span>
-                  <input
+                  <input aria-label="Peso (kg)"
                     type="text"
                     inputMode="decimal"
                     step="0.1"
@@ -2715,7 +2715,7 @@ export default function EspacioClinicoPage() {
                     <span>Talla</span>
                     <span className="text-slate-400">cm</span>
                   </span>
-                  <input
+                  <input aria-label="Talla (cm)"
                     type="text"
                     inputMode="decimal"
                     value={vitalSigns.heightCm}
@@ -2732,7 +2732,7 @@ export default function EspacioClinicoPage() {
                     <span>Glucemia</span>
                     <span className="text-slate-400">mg/dL</span>
                   </span>
-                  <input
+                  <input aria-label="Glucemia (mg/dL)"
                     type="text"
                     inputMode="decimal"
                     value={vitalSigns.glucose}
