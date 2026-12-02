@@ -9,6 +9,9 @@ import usePwaInstall from '../../../hooks/usePwaInstall';
 import searchService from '../../../services/searchService';
 import { goToApp, goToHome } from '../../../config/appUrl';
 import { ArrowLeft } from 'lucide-react';
+import DoctorShell from '../../doctor/DoctorShell';
+import { usesDoctorShell } from '../../../utils/doctorShell';
+import BrandLogo from '../BrandLogo';
 import { showBackButton, homePathFor, hasPreviousScreen } from '../../../utils/backNavigation';
 
 function Navbar() {
@@ -103,6 +106,9 @@ function Navbar() {
     { label: 'FAQ', action: () => scrollToSection('faq'), icon: <HelpCircle className="w-4 h-4" />, type: 'scroll', unbuilt: true },
   ].filter((item) => SHOW_UNBUILT_SECTIONS || !item.unbuilt);
 
+  // El médico ve el mismo marco (menú lateral) en todas sus pantallas
+  if (usesDoctorShell(location.pathname, user?.role)) return <DoctorShell />;
+
   return (
     <nav className="bg-white/90 backdrop-blur border-b border-slate-200 sticky z-50" style={{ top: 'var(--patient-top-h, 0px)' }}>
       <div className="container mx-auto px-4 lg:px-8">
@@ -112,8 +118,8 @@ function Navbar() {
             onClick={() => goToHome(navigate)}
             className="flex items-center cursor-pointer hover:opacity-80 transition-opacity"
           >
-            <h1 className="text-2xl font-extrabold text-primary flex items-baseline">
-              CITAMED<span className="text-accent">.VE</span>
+<h1 className="flex items-baseline">
+              <BrandLogo />
               <span
                 className="ml-2 text-[10px] font-mono font-medium text-gray-400 opacity-60 hover:opacity-100 transition-opacity cursor-default tracking-wider select-none"
                 title={`CitaMed v${typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '0.4.0'} · Commit #${typeof __COMMIT_HASH__ !== 'undefined' ? __COMMIT_HASH__ : 'f7ab5f4'}`}

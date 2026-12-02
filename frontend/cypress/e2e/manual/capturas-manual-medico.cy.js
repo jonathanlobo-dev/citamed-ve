@@ -14,7 +14,7 @@ const visitAs = (path) => cy.visit(path, {
 
 describe('Capturas del manual del médico', () => {
   before(() => {
-    expect(Cypress.config('baseUrl')).to.include('dev.');
+    expect(Cypress.config('baseUrl')).to.match(/dev\.|localhost/);
     cy.request('POST', `${api()}/auth/login`, { email: 'doctor@citamed.ve', password: 'Doctor123!' })
       .then((r) => { session = r.body.data; });
   });

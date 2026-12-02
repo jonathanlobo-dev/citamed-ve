@@ -88,3 +88,9 @@ body.has-patient-nav {
     background: #008c78;
   }
 }
+/* Espacio del médico: en computadora el contenido va a la derecha del menú lateral fijo (DoctorShell) */
+@media (min-width: 1024px) {
+  body.doctor-shell .app { padding-left: 14rem; }
+  body.doctor-shell .doctor-topbar,
+  body.doctor-shell [aria-label="Avisos de tu cuenta"] { margin-left: -14rem; }
+}

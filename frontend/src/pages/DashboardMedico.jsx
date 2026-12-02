@@ -5,8 +5,8 @@
  * ordenadas, con agenda, cobros y perfil a la derecha.
  * Colores de la marca: azul #0D304B, turquesa #00B9A5, naranja #FF8A00, gris #F2F6F8.
  */
-import { useEffect, useState } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import {
   LayoutGrid, CalendarDays, Wallet, User, Search, Home, LogOut, ShieldCheck, ArrowRight,
@@ -17,27 +17,11 @@ import {
 import { useAuth } from '../context/AuthContext';
 import useDoctorProfile from '../hooks/useDoctorProfile';
 import { FEATURES } from '../config/features';
-import { goToHome } from '../config/appUrl';
+import DoctorShell from '../components/doctor/DoctorShell';
 import { buildSetupTasks } from '../components/doctor/setupTasks';
 
 const NAVY = '#0D304B';
 const TEAL = '#00B9A5';
-
-const MY_SPACE = [
-  { to: '/medico/dashboard', label: 'Mi consultorio', icon: LayoutGrid },
-  { to: '/medico/consulta/nueva', label: 'Nueva consulta', icon: Plus },
-  { to: '/medico/agenda', label: 'Mi agenda', icon: CalendarDays },
-  { to: '/medico/sala-espera', label: 'Sala de espera', icon: Armchair },
-  { to: '/medico/pacientes', label: 'Mis pacientes', icon: Users },
-  { to: '/medico/cobros', label: 'Cobros', icon: Wallet },
-  ...(FEATURES.doctorReports ? [{ to: '/medico/reportes', label: 'Reportes', icon: BarChart3 }] : [])
-];
-
-const MY_ACCOUNT = [
-  { to: '/medico/perfil/editar', label: 'Perfil médico', icon: User },
-  ...(FEATURES.assistant ? [{ to: '/medico/asistentes', label: 'Mi asistente', icon: UserCheck }] : []),
-  { to: '/directorio', label: 'Directorio médico', icon: Search }
-];
 
 // Estado de la verificación, con el perfil recién consultado (no con la sesión guardada)
 const VERIFICATION = {
@@ -56,51 +40,9 @@ const TASK_UI = {
   share: { title: 'Tu página pública', hint: 'Comparte tu enlace por WhatsApp.', action: null, icon: Link2 }
 };
 
-function SideLink({ item, onClick }) {
-  const Icon = item.icon;
-  return (
-    <NavLink
-      to={item.to}
-      end
-      onClick={onClick}
-      className={({ isActive }) => `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${isActive ? 'bg-white/10 text-white font-semibold' : 'text-slate-300 hover:bg-white/5 hover:text-white'}`}
-    >
-      {({ isActive }) => (
-        <>
-          <Icon className="w-[18px] h-[18px] shrink-0" style={{ color: isActive ? TEAL : undefined }} />
-          {item.label}
-        </>
-      )}
-    </NavLink>
-  );
-}
-
-function Sidebar({ onNavigate, onLogout }) {
-  return (
-    <div className="flex flex-col h-full px-3 py-6" style={{ backgroundColor: NAVY }}>
-      <p className="px-3 mb-2 text-[11px] font-semibold tracking-wider text-slate-400">MI ESPACIO</p>
-      <nav className="space-y-1">{MY_SPACE.map((i) => <SideLink key={i.to} item={i} onClick={onNavigate} />)}</nav>
-      <div className="my-5 mx-3 border-t border-white/10" />
-      <p className="px-3 mb-2 text-[11px] font-semibold tracking-wider text-slate-400">MI CUENTA</p>
-      <nav className="space-y-1">{MY_ACCOUNT.map((i) => <SideLink key={i.to} item={i} onClick={onNavigate} />)}</nav>
-      <div className="mt-auto pt-6 space-y-1">
-        <button type="button" onClick={goToHome} className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:bg-white/5 hover:text-white">
-          <Home className="w-[18px] h-[18px]" /> Inicio público
-        </button>
-        <button type="button" onClick={onLogout} className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:bg-white/5 hover:text-white">
-          <LogOut className="w-[18px] h-[18px]" /> Salir
-        </button>
-      </div>
-    </div>
-  );
-}
-
 function DashboardMedico() {
-  const navigate = useNavigate();
-  const { user, logout, refreshUser } = useAuth();
+  const { user, refreshUser } = useAuth();
   const { profile, completeness, fetchMyProfile, fetchCompleteness } = useDoctorProfile();
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [query, setQuery] = useState('');
 
   useEffect(() => {
     fetchMyProfile();
@@ -129,21 +71,9 @@ function DashboardMedico() {
     toast.success('Enlace a tu página pública copiado');
   };
 
-  const handleLogout = () => {
-    logout();
-    navigate('/login');
-  };
-
-  const handleSearch = (e) => {
-    e.preventDefault();
-    const q = query.trim();
-    navigate(q ? `/directorio?q=${encodeURIComponent(q)}` : '/directorio');
-  };
-
   const firstName = profile?.firstName || user?.profile?.firstName || user?.firstName || '';
   const lastName = profile?.lastName || user?.profile?.lastName || user?.lastName || '';
   const fullName = `${firstName} ${lastName}`.trim() || 'Doctor';
-  const initials = `${firstName[0] || ''}${lastName[0] || ''}`.toUpperCase() || 'DR';
   // La especialidad puede venir como texto (sesión) o como objeto { name } (perfil)
   const specialtyOf = (s) => (s && typeof s === 'object' ? s.name : s);
   const specialty = specialtyOf(profile?.specialty) || specialtyOf(user?.profile?.specialty) || 'Medicina general';
@@ -160,58 +90,8 @@ function DashboardMedico() {
 
   return (
     <div className="min-h-screen" style={{ backgroundColor: '#F2F6F8' }}>
-      {/* Barra superior */}
-      <header className="sticky top-0 z-30 bg-white border-b border-slate-200">
-        <div className="flex items-center gap-4 px-4 lg:px-6 h-16">
-          <button type="button" className="lg:hidden p-2 -ml-2 text-slate-600" onClick={() => setMenuOpen(true)} aria-label="Abrir menú">
-            <Menu className="w-6 h-6" />
-          </button>
-          <Link to="/medico/dashboard" className="flex items-center gap-2 shrink-0">
-            <img src="/icons/icon-192.png" alt="" className="w-8 h-8 rounded-lg" />
-            <span className="text-xl font-extrabold tracking-tight" style={{ color: NAVY }}>
-              CITAMED<span style={{ color: '#FF8A00' }}>.VE</span>
-            </span>
-          </Link>
-          <span className="hidden md:block h-7 w-px bg-slate-200" />
-          <span className="hidden md:block text-sm font-medium text-slate-600">Espacio médico</span>
-
-          <form onSubmit={handleSearch} className="hidden md:flex items-center gap-2 ml-auto w-64 px-3 h-10 rounded-lg bg-slate-50 border border-slate-200">
-            <Search className="w-4 h-4 text-slate-400" />
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar médicos" className="flex-1 bg-transparent text-sm outline-none" />
-          </form>
-
-          <Link to="/cuenta" className="flex items-center gap-3 ml-auto md:ml-4">
-            {profile?.profilePhoto
-              ? <img src={profile.profilePhoto} alt="" className="w-9 h-9 rounded-full object-cover" />
-              : <span className="w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold" style={{ backgroundColor: '#E0F5F2', color: NAVY }}>{initials}</span>}
-            <span className="hidden sm:block leading-tight">
-              <span className="block text-sm font-semibold" style={{ color: NAVY }}>Dr. {fullName}</span>
-              <span className="block text-xs text-slate-500">{specialty}</span>
-            </span>
-          </Link>
-        </div>
-      </header>
-
-      <div className="flex">
-        {/* Menú lateral fijo en computadora */}
-        <aside className="hidden lg:block w-56 shrink-0 sticky top-16 h-[calc(100vh-4rem)]">
-          <Sidebar onLogout={handleLogout} />
-        </aside>
-
-        {/* Menú lateral en el teléfono (panel que se desliza) */}
-        {menuOpen && (
-          <div className="lg:hidden fixed inset-0 z-40">
-            <div className="absolute inset-0 bg-black/40" onClick={() => setMenuOpen(false)} />
-            <div className="absolute inset-y-0 left-0 w-64 shadow-xl">
-              <button type="button" className="absolute top-3 right-3 p-2 text-white/80 z-10" onClick={() => setMenuOpen(false)} aria-label="Cerrar menú">
-                <X className="w-5 h-5" />
-              </button>
-              <Sidebar onNavigate={() => setMenuOpen(false)} onLogout={handleLogout} />
-            </div>
-          </div>
-        )}
-
-        <main className="flex-1 min-w-0 px-4 lg:px-6 py-5 space-y-4">
+      <DoctorShell profile={profile} />
+        <main className="min-w-0 px-4 lg:px-6 py-5 space-y-4">
           <p className="text-xs text-slate-500">Mi consultorio <span className="mx-1.5">/</span> Inicio</p>
 
           {/* Bienvenida */}
@@ -355,7 +235,6 @@ function DashboardMedico() {
             </div>
           </div>
         </main>
-      </div>
     </div>
   );
 }

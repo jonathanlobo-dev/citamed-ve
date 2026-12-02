@@ -5,6 +5,7 @@
  * Solo se muestra lo que ya existe en la plataforma.
  */
 
+import BrandLogo from '../components/common/BrandLogo';
 import { useState, useEffect } from 'react';
 import {
   CalendarDays, Armchair, Stethoscope, FileCheck2, Wallet, Globe, UserCog,
@@ -163,9 +164,7 @@ function LandingPage() {
       {/* Cabecera */}
       <header className="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-slate-200">
         <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
-          <a href="#inicio" className="text-2xl font-extrabold text-primary">
-            CITAMED<span className="text-accent">.VE</span>
-          </a>
+          <a href="#inicio" aria-label="CitaMed, inicio"><BrandLogo textClassName="text-2xl" /></a>
           <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
             {nav.map((n) => <a key={n.href} href={n.href} className="hover:text-teal-600">{n.label}</a>)}
           </nav>
