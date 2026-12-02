@@ -50,6 +50,7 @@ import Navbar from '../../components/common/Navbar/Navbar';
 import SignatureSealCard from '../../components/doctor/SignatureSealCard';
 import useDoctorProfile from '../../hooks/useDoctorProfile';
 import specialtiesService from '../../services/specialtiesService';
+import { PUBLIC_THEMES } from '../../config/publicThemes';
 
 // ═══════════════════════════════════════════════════════════════
 // COMPONENTES REUTILIZABLES
@@ -212,7 +213,8 @@ const BasicInfoEditor = ({ profile, onSave, saving }) => {
     homeVisitsEnabled: profile?.homeVisitsEnabled || false,
     availableForEmergencies: profile?.availableForEmergencies || false,
     acceptingNewPatients: profile?.acceptingNewPatients ?? true,
-    languages: profile?.languages || ['Español']
+    languages: profile?.languages || ['Español'],
+    publicTheme: profile?.publicTheme || 'citamed'
   });
 
   const [newLanguage, setNewLanguage] = useState('');
@@ -422,6 +424,37 @@ const BasicInfoEditor = ({ profile, onSave, saving }) => {
                 </span>
                 {formData[opt.key] && <CheckCircle className="w-4 h-4 text-teal-500 ml-auto" />}
               </label>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Estilo de la página pública: tres opciones fijas */}
+      <div>
+        <label className="block text-sm font-medium text-gray-700 mb-1">Estilo de tu página pública</label>
+        <p className="text-xs text-gray-500 mb-3">Así la ven tus pacientes cuando abren tu enlace.</p>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {Object.entries(PUBLIC_THEMES).map(([key, theme]) => {
+            const selected = formData.publicTheme === key;
+            return (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setFormData(prev => ({ ...prev, publicTheme: key }))}
+                aria-pressed={selected}
+                className={`text-left p-3 rounded-xl border-2 transition-colors ${selected ? 'border-teal-500 bg-teal-50/40' : 'border-gray-200 hover:border-gray-300'}`}
+              >
+                <div className="flex gap-1.5 mb-2">
+                  {['--pt-primary', '--pt-accent', '--pt-soft', '--pt-page'].map((v) => (
+                    <span key={v} className="w-6 h-6 rounded-md border border-gray-200" style={{ background: theme.vars[v] }} />
+                  ))}
+                </div>
+                <p className="text-sm font-semibold text-gray-800 flex items-center gap-1">
+                  {theme.label}
+                  {selected && <CheckCircle className="w-4 h-4 text-teal-500" />}
+                </p>
+                <p className="text-xs text-gray-500">{theme.description}</p>
+              </button>
             );
           })}
         </div>

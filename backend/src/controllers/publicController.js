@@ -10,6 +10,7 @@
  */
 
 const { DoctorProfile, User, Specialty, DoctorSpecialty, Appointment } = require('../models');
+const { normalizePublicTheme } = require('../utils/publicTheme');
 const appointmentService = require('../services/appointmentService');
 const doctorProfileService = require('../services/doctorProfileService');
 const sharedDocumentService = require('../services/sharedDocumentService');
@@ -71,6 +72,7 @@ async function getDoctorBySlug(req, res) {
       doctorId: profile.userId,
       doctorProfileId: profile.id,
       publicSlug: profile.publicSlug,
+      publicTheme: normalizePublicTheme(profile.publicTheme),
       name: `Dr(a). ${profile.firstName} ${profile.lastName}`,
       firstName: profile.firstName,
       lastName: profile.lastName,

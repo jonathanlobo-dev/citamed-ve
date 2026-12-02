@@ -6,6 +6,7 @@
  */
 
 const { uniquePublicSlug } = require('../utils/publicSlug');
+const { PUBLIC_THEMES } = require('../utils/publicTheme');
 const { Op } = require('sequelize');
 const db = require('../models');
 
@@ -145,11 +146,16 @@ async function updateBasicInfo(doctorProfileId, data) {
     'averageWaitTime', 'websiteUrl', 'socialMediaLinks'
   ];
 
+
   const updateData = {};
   for (const field of allowedFields) {
     if (data[field] !== undefined) {
       updateData[field] = data[field];
     }
+  }
+  // Estilo de la página pública: solo uno de los tres fijos
+  if (PUBLIC_THEMES.includes(data.publicTheme)) {
+    updateData.publicTheme = data.publicTheme;
   }
 
   // B1: Manejo y validación de publicSlug (3 a 60 caracteres, solo letras, números y guiones)

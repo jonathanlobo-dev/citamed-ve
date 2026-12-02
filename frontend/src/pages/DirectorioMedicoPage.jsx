@@ -27,23 +27,23 @@ const DoctorCard = ({ doctor, index, onViewProfile, onSchedule }) => {
       className="group relative bg-white rounded-3xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-500"
     >
       {/* Gradient overlay superior */}
-      <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-br from-teal-500 via-cyan-500 to-blue-500" />
+      <div className="absolute inset-x-0 top-0 h-16 bg-[#0D304B]" />
 
       {/* Badge verificado */}
       {doctor.is_verified && (
         <div className="absolute top-4 right-4 z-10">
           <div className="flex items-center gap-1.5 bg-white/95 backdrop-blur-sm rounded-full px-3 py-1.5 shadow-lg">
-            <Shield className="w-4 h-4 text-teal-600" />
-            <span className="text-xs font-bold text-teal-700">Verificado</span>
+            <Shield className="w-4 h-4 text-[#00A38F]" />
+            <span className="text-xs font-bold text-[#0B5E4F]">Verificado</span>
           </div>
         </div>
       )}
 
       {/* Contenido principal */}
-      <div className="relative pt-16 px-6 pb-6">
+      <div className="relative pt-24 px-6 pb-6">
         {/* Foto de perfil */}
         <div className="relative mx-auto w-28 h-28 -mt-24 mb-4">
-          <div className="absolute inset-0 bg-gradient-to-br from-teal-400 to-cyan-400 rounded-full animate-pulse opacity-20" />
+          <div className="absolute inset-0 bg-[#E3F4EF] rounded-full opacity-60" />
           {hasPhoto ? (
             <img
               src={doctor.profile_photo}
@@ -56,9 +56,9 @@ const DoctorCard = ({ doctor, index, onViewProfile, onSchedule }) => {
             />
           ) : null}
           <div
-            className={`w-full h-full rounded-full bg-gradient-to-br from-teal-500 to-cyan-600 border-4 border-white shadow-xl flex items-center justify-center ${hasPhoto ? 'hidden' : ''}`}
+            className={`w-full h-full rounded-full bg-[#E3F4EF] border-4 border-white shadow-xl flex items-center justify-center ${hasPhoto ? 'hidden' : ''}`}
           >
-            <span className="text-3xl font-bold text-white">
+            <span className="text-3xl font-bold text-[#0B5E4F]">
               {doctor.full_name?.charAt(0)?.toUpperCase() || 'D'}
             </span>
           </div>
@@ -73,12 +73,12 @@ const DoctorCard = ({ doctor, index, onViewProfile, onSchedule }) => {
 
         {/* Nombre y especialidad */}
         <div className="text-center mb-4">
-          <h3 className="text-xl font-bold text-gray-900 mb-1 group-hover:text-teal-600 transition-colors">
+          <h3 className="text-xl font-bold text-gray-900 mb-1 group-hover:text-[#00A38F] transition-colors">
             Dr(a). {doctor.full_name}
           </h3>
           <div className="flex items-center justify-center gap-2">
-            <Stethoscope className="w-4 h-4 text-teal-500" />
-            <p className="text-teal-600 font-medium">{primarySpecialty}</p>
+            <Stethoscope className="w-4 h-4 text-[#00A38F]" />
+            <p className="text-[#3E7F73] font-medium">{primarySpecialty}</p>
           </div>
         </div>
 
@@ -98,7 +98,7 @@ const DoctorCard = ({ doctor, index, onViewProfile, onSchedule }) => {
         ) : (
           <div className="flex items-center justify-center gap-2 mb-4 text-gray-400">
             <Sparkles className="w-4 h-4" />
-            <span className="text-sm">Nuevo en CITAMED</span>
+            <span className="text-sm">Nuevo en CitaMed</span>
           </div>
         )}
 
@@ -106,8 +106,8 @@ const DoctorCard = ({ doctor, index, onViewProfile, onSchedule }) => {
         <div className="space-y-3 mb-5">
           {/* Ubicación */}
           <div className="flex items-center gap-2 text-gray-600">
-            <div className="w-8 h-8 rounded-lg bg-red-50 flex items-center justify-center flex-shrink-0">
-              <MapPin className="w-4 h-4 text-red-500" />
+            <div className="w-8 h-8 rounded-lg bg-[#F5F8F9] flex items-center justify-center flex-shrink-0">
+              <MapPin className="w-4 h-4 text-[#0D304B]" />
             </div>
             <span className="text-sm font-medium truncate">
               {doctor.city ? `${doctor.city}${doctor.state ? `, ${doctor.state}` : ''}` : 'Ubicación no especificada'}
@@ -145,17 +145,17 @@ const DoctorCard = ({ doctor, index, onViewProfile, onSchedule }) => {
           {/* Precios */}
           <div className="flex items-center gap-3 pt-1">
             {parseFloat(doctor.consultation_price_in_person) > 0 && (
-              <div className="flex items-center gap-1.5 bg-blue-50 border border-blue-100 px-3 py-1.5 rounded-lg">
-                <Building2 className="w-4 h-4 text-blue-500" />
-                <span className="text-sm font-bold text-blue-700">
+              <div className="flex items-center gap-1.5 bg-[#E3F4EF] border border-[#CBEAE1] px-3 py-1.5 rounded-lg">
+                <Building2 className="w-4 h-4 text-[#00A38F]" />
+                <span className="text-sm font-bold text-[#0B5E4F]">
                   ${parseFloat(doctor.consultation_price_in_person).toFixed(0)}
                 </span>
               </div>
             )}
             {parseFloat(doctor.consultation_price_online) > 0 && (
-              <div className="flex items-center gap-1.5 bg-purple-50 border border-purple-100 px-3 py-1.5 rounded-lg">
-                <Video className="w-4 h-4 text-purple-500" />
-                <span className="text-sm font-bold text-purple-700">
+              <div className="flex items-center gap-1.5 bg-[#F5F8F9] border border-[#E1E8EC] px-3 py-1.5 rounded-lg">
+                <Video className="w-4 h-4 text-[#0D304B]" />
+                <span className="text-sm font-bold text-[#0D304B]">
                   ${parseFloat(doctor.consultation_price_online).toFixed(0)}
                 </span>
               </div>
@@ -188,7 +188,7 @@ const DoctorCard = ({ doctor, index, onViewProfile, onSchedule }) => {
           ) : (
             <button
               onClick={() => onSchedule(doctor.doctor_profile_id || doctor.doctor_id)}
-              className="flex-1 py-3 px-4 bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-white font-semibold rounded-xl transition-all duration-200 flex items-center justify-center gap-2 shadow-lg shadow-teal-500/25"
+              className="flex-1 py-3 px-4 bg-[#0D304B] hover:bg-[#123F62] text-white font-semibold rounded-xl transition-all duration-200 flex items-center justify-center gap-2"
             >
               <Calendar className="w-4 h-4" />
               Agendar
@@ -223,7 +223,7 @@ const EmptyState = ({ hasFilters, onClearFilters, totalDoctors }) => (
     {hasFilters && (
       <button
         onClick={onClearFilters}
-        className="inline-flex items-center gap-2 px-6 py-3 bg-teal-500 hover:bg-teal-600 text-white font-semibold rounded-xl transition-all"
+        className="inline-flex items-center gap-2 px-6 py-3 bg-[#0D304B] hover:bg-[#123F62] text-white font-semibold rounded-xl transition-all"
       >
         <X className="w-5 h-5" />
         Limpiar filtros
@@ -361,13 +361,13 @@ function DirectorioMedicoPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-teal-50/30">
+      <div className="min-h-screen bg-[#F5F8F9]">
         <Navbar />
         <div className="flex items-center justify-center min-h-[70vh]">
           <div className="text-center">
             <div className="relative w-20 h-20 mx-auto mb-6">
-              <div className="absolute inset-0 bg-teal-500 rounded-full animate-ping opacity-20" />
-              <div className="relative w-full h-full bg-gradient-to-br from-teal-500 to-cyan-500 rounded-full flex items-center justify-center">
+              <div className="absolute inset-0 bg-[#00A38F] rounded-full animate-ping opacity-20" />
+              <div className="relative w-full h-full bg-[#0D304B] rounded-full flex items-center justify-center">
                 <Stethoscope className="w-10 h-10 text-white animate-pulse" />
               </div>
             </div>
@@ -379,13 +379,13 @@ function DirectorioMedicoPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-teal-50/30">
+    <div className="min-h-screen bg-[#F5F8F9]">
       <Navbar />
 
       {/* HERO SECTION PREMIUM */}
       <section className="relative overflow-hidden">
         {/* Background con patrón */}
-        <div className="absolute inset-0 bg-gradient-to-br from-teal-600 via-cyan-600 to-blue-600" />
+        <div className="absolute inset-0 bg-[#0D304B]" />
         <div className="absolute inset-0 opacity-10">
           <div className="absolute inset-0" style={{
             backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.4'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
@@ -421,12 +421,12 @@ function DirectorioMedicoPage() {
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder="Nombre, especialidad o ciudad"
-                      className="w-full pl-14 pr-4 py-5 text-lg rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 bg-transparent"
+                      className="w-full pl-14 pr-4 py-5 text-lg rounded-xl focus:outline-none focus:ring-2 focus:ring-[#00A38F] bg-transparent"
                     />
                   </div>
                   <button
                     onClick={() => navigate('/buscar')}
-                    className="hidden md:flex items-center gap-2 px-6 py-4 mr-2 bg-gradient-to-r from-teal-500 to-cyan-500 text-white font-bold rounded-xl hover:from-teal-600 hover:to-cyan-600 transition-all shadow-lg"
+                    className="hidden md:flex items-center gap-2 px-6 py-4 mr-2 bg-[#00A38F] text-white font-bold rounded-xl hover:bg-[#008F7D] transition-all"
                   >
                     <SlidersHorizontal className="w-5 h-5" />
                     Avanzada
@@ -505,8 +505,8 @@ function DirectorioMedicoPage() {
             />
             <defs>
               <linearGradient id="gradient" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#f9fafb" stopOpacity="0.1" />
-                <stop offset="100%" stopColor="#f9fafb" />
+                <stop offset="0%" stopColor="#F5F8F9" stopOpacity="0.1" />
+                <stop offset="100%" stopColor="#F5F8F9" />
               </linearGradient>
             </defs>
           </svg>
@@ -540,17 +540,17 @@ function DirectorioMedicoPage() {
 
       {/* Footer CTA */}
       {filteredDoctors.length > 0 && (
-        <section className="py-16 bg-gradient-to-r from-teal-600 to-cyan-600">
+        <section className="py-16 bg-[#0D304B]">
           <div className="container mx-auto px-4 text-center">
             <h2 className="text-3xl font-bold text-white mb-4">
               ¿Eres profesional de la salud?
             </h2>
             <p className="text-white/90 mb-8 max-w-xl mx-auto">
-              Únete a CITAMED y conecta con miles de pacientes que buscan atención médica de calidad.
+              Únete a CitaMed y conecta con miles de pacientes que buscan atención médica de calidad.
             </p>
             <button
               onClick={() => navigate('/registro?role=doctor')}
-              className="inline-flex items-center gap-2 px-8 py-4 bg-white text-teal-600 font-bold rounded-xl hover:bg-gray-100 transition-all shadow-xl"
+              className="inline-flex items-center gap-2 px-8 py-4 bg-white text-[#0D304B] font-bold rounded-xl hover:bg-gray-100 transition-all shadow-xl"
             >
               Registrarme como Médico
               <ChevronRight className="w-5 h-5" />

@@ -269,6 +269,12 @@ module.exports = (sequelize) => {
       unique: true,
       comment: 'Slug amigable para perfil público (/dr/:slug)'
     },
+    publicTheme: {
+      type: DataTypes.STRING(20),
+      allowNull: false,
+      defaultValue: 'citamed',
+      comment: 'Estilo de la página pública: citamed, lila o sobrio'
+    },
     bio: {
       type: DataTypes.TEXT,
       allowNull: true,

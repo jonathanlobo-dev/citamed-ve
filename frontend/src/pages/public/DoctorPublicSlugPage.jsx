@@ -15,6 +15,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { goToHome } from '../../config/appUrl';
 import { buildWhatsAppUrl } from '../../utils/whatsapp';
 import { buildMapsUrl } from '../../utils/maps';
+import { publicThemeVars } from '../../config/publicThemes';
 import {
   Stethoscope,
   MapPin,
@@ -154,7 +155,7 @@ export default function DoctorPublicSlugPage() {
   const noSchedule = doctor.hasSchedule === false;
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 via-white to-slate-50 text-slate-900">
+    <div className="min-h-screen bg-[var(--pt-page)] text-slate-900" style={publicThemeVars(doctor.publicTheme)}>
       {/* Barra superior de marca minimalista */}
       <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-100">
         <div className="max-w-2xl mx-auto px-4 h-14 flex items-center justify-between">
@@ -180,7 +181,7 @@ export default function DoctorPublicSlugPage() {
       <main className="max-w-2xl mx-auto px-4 py-6 space-y-5 pb-28">
         {/* Tarjeta de presentación / Hero */}
         <section className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm text-center sm:text-left sm:flex sm:items-center sm:gap-5">
-          <div className="relative mx-auto sm:mx-0 w-24 h-24 rounded-full overflow-hidden bg-slate-100 border-2 border-primary/20 flex-shrink-0 shadow-inner flex items-center justify-center">
+          <div className="relative mx-auto sm:mx-0 w-24 h-24 rounded-full overflow-hidden bg-slate-100 border-2 border-[var(--pt-accent-border)] flex-shrink-0 shadow-inner flex items-center justify-center">
             {doctor.profilePhoto ? (
               <img
                 src={doctor.profilePhoto}
@@ -188,7 +189,7 @@ export default function DoctorPublicSlugPage() {
                 className="w-full h-full object-cover"
               />
             ) : (
-              <div className="w-full h-full flex items-center justify-center bg-primary/10 text-primary font-bold text-2xl">
+              <div className="w-full h-full flex items-center justify-center bg-[var(--pt-soft)] text-[var(--pt-primary)] font-bold text-2xl">
                 {doctor.firstName?.[0]}
                 {doctor.lastName?.[0]}
               </div>
@@ -198,8 +199,8 @@ export default function DoctorPublicSlugPage() {
           <div className="mt-3 sm:mt-0 flex-1 min-w-0">
             <div className="flex flex-wrap items-center justify-center sm:justify-start gap-1.5 mb-1">
               {doctor.isVerified && (
-                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-full border border-teal-200/60">
-                  <CheckCircle className="w-3 h-3 text-teal-600" />
+                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--pt-accent-text)] bg-[var(--pt-accent-bg)] px-2 py-0.5 rounded-full border border-[var(--pt-accent-border)]">
+                  <CheckCircle className="w-3 h-3 text-[var(--pt-accent)]" />
                   Verificado
                 </span>
               )}
@@ -219,7 +220,7 @@ export default function DoctorPublicSlugPage() {
               {doctor.name}
             </h1>
 
-            <p className="text-sm font-semibold text-primary mt-0.5">
+            <p className="text-sm font-semibold text-[var(--pt-primary)] mt-0.5">
               {doctor.specialty?.name || 'Especialista Médico'}
               {doctor.subSpecialty ? ` · ${doctor.subSpecialty}` : ''}
             </p>
@@ -268,8 +269,8 @@ export default function DoctorPublicSlugPage() {
               Modalidades
             </span>
             <div className="space-y-1 mt-1 text-xs font-semibold text-slate-700">
-              <div className="flex items-center gap-1.5 text-teal-700">
-                <Building className="w-3.5 h-3.5 text-teal-600" />
+              <div className="flex items-center gap-1.5 text-[var(--pt-accent-text)]">
+                <Building className="w-3.5 h-3.5 text-[var(--pt-accent)]" />
                 <span>Consultorio</span>
               </div>
               {doctor.telemedicineEnabled && (
@@ -285,7 +286,7 @@ export default function DoctorPublicSlugPage() {
         {/* Ubicación del Consultorio */}
         <section className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-3">
           <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-            <MapPin className="w-4 h-4 text-primary" />
+            <MapPin className="w-4 h-4 text-[var(--pt-primary)]" />
             Lugar de atención
           </h2>
           <div className="bg-slate-50 rounded-xl p-3.5 border border-slate-100 text-xs space-y-1">
@@ -306,7 +307,7 @@ export default function DoctorPublicSlugPage() {
               href={buildMapsUrl({ clinicName: doctor.clinicName, address: doctor.clinicAddress, city: doctor.city, state: doctor.state })}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full py-2.5 px-4 bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-100 font-semibold text-sm rounded-xl flex items-center justify-center gap-2 transition"
+              className="w-full py-2.5 px-4 bg-[var(--pt-accent-bg)] hover:brightness-95 text-[var(--pt-accent-text)] border border-[var(--pt-accent-border)] font-semibold text-sm rounded-xl flex items-center justify-center gap-2 transition"
             >
               <MapPin className="w-4 h-4" />
               Cómo llegar
@@ -318,7 +319,7 @@ export default function DoctorPublicSlugPage() {
         {doctor.bio && (
           <section className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-2">
             <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-              <Stethoscope className="w-4 h-4 text-primary" />
+              <Stethoscope className="w-4 h-4 text-[var(--pt-primary)]" />
               Acerca del especialista
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed whitespace-pre-line">
@@ -366,8 +367,8 @@ export default function DoctorPublicSlugPage() {
         )}
 
         {/* Mensaje de confianza / Garantía */}
-        <div className="p-4 bg-teal-50/70 border border-teal-200/60 rounded-xl text-xs text-teal-800 flex items-start gap-2.5">
-          <ShieldCheck className="w-4 h-4 text-teal-600 flex-shrink-0 mt-0.5" />
+        <div className="p-4 bg-[var(--pt-accent-bg)] border border-[var(--pt-accent-border)] rounded-xl text-xs text-[var(--pt-accent-text)] flex items-start gap-2.5">
+          <ShieldCheck className="w-4 h-4 text-[var(--pt-accent)] flex-shrink-0 mt-0.5" />
           <p>
             Tu información y cita están respaldadas por la plataforma médica <strong>CitaMed</strong>.
             Podrás gestionar confirmaciones y recordatorios sin costo adicional.
@@ -409,7 +410,7 @@ export default function DoctorPublicSlugPage() {
           <button
             type="button"
             onClick={handleBookAppointment}
-            className="flex-1 py-3 px-5 bg-primary hover:bg-primary/95 text-white font-bold text-sm rounded-xl flex items-center justify-center gap-2 shadow-md transition"
+            className="flex-1 py-3 px-5 bg-[var(--pt-primary)] hover:bg-[var(--pt-primary-hover)] text-white font-bold text-sm rounded-xl flex items-center justify-center gap-2 shadow-md transition"
           >
             <Calendar className="w-4 h-4" />
             <span>Agendar cita con {doctor.name.split(' ')[1] || 'el médico'}</span>

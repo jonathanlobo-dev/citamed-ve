@@ -4,6 +4,7 @@
  */
 
 const { body, param, query, validationResult } = require('express-validator');
+const { PUBLIC_THEMES } = require('../utils/publicTheme');
 
 /**
  * Middleware para manejar errores de validación
@@ -130,6 +131,10 @@ const validateUpdateProfile = [
     .optional()
     .isURL()
     .withMessage('URL del sitio web inválida'),
+  body('publicTheme')
+    .optional()
+    .isIn(PUBLIC_THEMES)
+    .withMessage('Estilo de página no válido'),
   handleValidationErrors
 ];
 
