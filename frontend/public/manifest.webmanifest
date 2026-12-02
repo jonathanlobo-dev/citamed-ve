@@ -9,7 +9,7 @@
   "id": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#ffffff",
+  "background_color": "#0B2D4A",
   "theme_color": "#0B2D4A",
   "categories": ["medical", "health"],
   "icons": [
