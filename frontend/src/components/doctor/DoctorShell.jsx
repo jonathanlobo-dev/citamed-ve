@@ -13,6 +13,7 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { FEATURES } from '../../config/features';
 import BrandLogo from '../common/BrandLogo';
+import useDoctorProfile from '../../hooks/useDoctorProfile';
 
 const NAVY = '#0D304B';
 const TEAL = '#00B9A5';
@@ -80,12 +81,19 @@ export default function DoctorShell({ profile }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [query, setQuery] = useState('');
 
+  // La sesión guardada no trae la especialidad ni la foto: si la pantalla no pasó el perfil, se pide
+  const { profile: ownProfile, fetchMyProfile } = useDoctorProfile();
+  useEffect(() => {
+    if (!profile) fetchMyProfile();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   useEffect(() => {
     document.body.classList.add('doctor-shell');
     return () => document.body.classList.remove('doctor-shell');
   }, []);
 
-  const p = profile || user?.profile || {};
+  const p = profile || ownProfile || user?.profile || {};
   const firstName = p.firstName || user?.firstName || '';
   const lastName = p.lastName || user?.lastName || '';
   const fullName = `${firstName} ${lastName}`.trim() || 'Doctor';

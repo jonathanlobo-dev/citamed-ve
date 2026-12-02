@@ -13,6 +13,7 @@ const { tokenPayload } = require('../utils/tokenFingerprint');
 const {
   User,
   PatientProfile,
+  PatientAllergy,
   DoctorProfile,
   ProviderProfile,
   VerificationRequest,
@@ -23,6 +24,8 @@ const {
   sequelize
 } = require('../models');
 const { uniquePublicSlug } = require('../utils/publicSlug');
+const { todayCaracas } = require('../utils/dateCaracas');
+const { parseAllergens } = require('../utils/allergyText');
 
 /**
  * Genera token JWT para un usuario
@@ -158,6 +161,19 @@ const createPatient = async (data) => {
       profileStatus: 'active',
       consentForDataSharing: true
     }, { transaction });
+
+    // Las alergias declaradas al registrarse van también a la tabla que leen la consulta, el récipe
+    // (alerta de alergia) y Mi historia. Antes solo quedaban en el perfil y el médico no las veía.
+    for (const allergen of parseAllergens(allergiesArray)) {
+      await PatientAllergy.create({
+        patientProfileId: profile.id,
+        allergyType: 'other',
+        allergen,
+        severity: 'moderate',
+        diagnosedDate: todayCaracas(),
+        notes: 'Declarada por el paciente al registrarse'
+      }, { transaction });
+    }
 
     await transaction.commit();
 
