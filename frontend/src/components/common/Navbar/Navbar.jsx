@@ -104,7 +104,7 @@ function Navbar() {
   ].filter((item) => SHOW_UNBUILT_SECTIONS || !item.unbuilt);
 
   return (
-    <nav className="bg-white shadow-md sticky z-50" style={{ top: 'var(--patient-top-h, 0px)' }}>
+    <nav className="bg-white/90 backdrop-blur border-b border-slate-200 sticky z-50" style={{ top: 'var(--patient-top-h, 0px)' }}>
       <div className="container mx-auto px-4 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* LOGO */}
@@ -328,21 +328,21 @@ function Navbar() {
               </>
             ) : (
               <>
-                <Button
-                  variant="outline"
-                  size="sm"
+                {/* Mismo estilo que la portada, para que no parezcan dos sitios distintos */}
+                <button
+                  type="button"
                   onClick={() => goToApp(navigate, '/login')}
+                  className="text-sm font-semibold px-4 py-2 rounded-xl border border-slate-300 text-slate-900 hover:border-teal-500"
                 >
-                  Iniciar Sesión
-                </Button>
-                <Button
-                  variant="primary"
-                  size="md"
+                  Iniciar sesión
+                </button>
+                <button
+                  type="button"
                   onClick={() => goToApp(navigate, '/registro')}
-                  className="shadow-lg hover:shadow-xl transition-shadow"
+                  className="text-sm font-semibold px-4 py-2 rounded-xl bg-primary text-white hover:opacity-90"
                 >
-                  Crear Cuenta
-                </Button>
+                  Crear cuenta
+                </button>
               </>
             )}
           </div>
@@ -475,28 +475,22 @@ function Navbar() {
                 </>
               ) : (
                 <>
-                  <Button
-                    variant="ghost"
-                    size="md"
-                    onClick={() => {
-                      goToApp(navigate, '/login');
-                      setMobileMenuOpen(false);
-                    }}
-                    className="w-full"
-                  >
-                    Iniciar Sesión
-                  </Button>
-                  <Button
-                    variant="primary"
-                    size="md"
-                    onClick={() => {
-                      goToApp(navigate, '/registro');
-                      setMobileMenuOpen(false);
-                    }}
-                    className="w-full shadow-lg"
-                  >
-                    Crear Cuenta
-                  </Button>
+                  <div className="grid grid-cols-2 gap-2 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => { goToApp(navigate, '/login'); setMobileMenuOpen(false); }}
+                      className="text-center text-sm font-semibold px-4 py-2.5 rounded-xl border border-slate-300 text-slate-900"
+                    >
+                      Iniciar sesión
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => { goToApp(navigate, '/registro'); setMobileMenuOpen(false); }}
+                      className="text-center text-sm font-semibold px-4 py-2.5 rounded-xl bg-primary text-white"
+                    >
+                      Crear cuenta
+                    </button>
+                  </div>
                 </>
               )}
             </div>
