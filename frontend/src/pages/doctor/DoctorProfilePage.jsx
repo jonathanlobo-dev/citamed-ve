@@ -829,23 +829,6 @@ const DoctorProfilePage = () => {
                       )}
                     </div>
 
-                    {/* Mapa placeholder */}
-                    <div className="h-64 lg:h-auto bg-gradient-to-br from-gray-100 to-gray-200 rounded-xl flex items-center justify-center">
-                      {(profile.officeLatitude || profile.coordinates?.lat) ? (
-                        <div className="text-center text-gray-500">
-                          <MapPin className="w-12 h-12 mx-auto mb-3 text-gray-400" />
-                          <p className="font-medium">Mapa interactivo próximamente</p>
-                          <p className="text-sm text-gray-400 mt-1">
-                            {profile.officeLatitude || profile.coordinates?.lat}, {profile.officeLongitude || profile.coordinates?.lng}
-                          </p>
-                        </div>
-                      ) : (
-                        <div className="text-center text-gray-400">
-                          <MapPin className="w-12 h-12 mx-auto mb-3" />
-                          <p>Ubicación no especificada</p>
-                        </div>
-                      )}
-                    </div>
                   </div>
                 ) : (
                   <div className="text-center py-12">

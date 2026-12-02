@@ -457,7 +457,6 @@ const LocationEditor = ({ profile, onSave, saving }) => {
     officeLongitude: profile?.officeLongitude || null
   });
 
-  const [gettingLocation, setGettingLocation] = useState(false);
 
   const venezuelaStates = [
     'Amazonas', 'Anzoátegui', 'Apure', 'Aragua', 'Barinas', 'Bolívar',
@@ -465,31 +464,6 @@ const LocationEditor = ({ profile, onSave, saving }) => {
     'Guárico', 'Lara', 'Mérida', 'Miranda', 'Monagas', 'Nueva Esparta',
     'Portuguesa', 'Sucre', 'Táchira', 'Trujillo', 'Vargas', 'Yaracuy', 'Zulia'
   ];
-
-  const getCurrentLocation = () => {
-    if (!navigator.geolocation) {
-      toast.error('Geolocalización no disponible en este navegador');
-      return;
-    }
-
-    setGettingLocation(true);
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        setFormData(prev => ({
-          ...prev,
-          officeLatitude: position.coords.latitude,
-          officeLongitude: position.coords.longitude
-        }));
-        toast.success('Ubicación obtenida correctamente');
-        setGettingLocation(false);
-      },
-      (error) => {
-        toast.error('No se pudo obtener la ubicación');
-        setGettingLocation(false);
-      },
-      { enableHighAccuracy: true }
-    );
-  };
 
   const handleSubmit = () => {
     onSave(formData);
@@ -548,50 +522,6 @@ const LocationEditor = ({ profile, onSave, saving }) => {
         />
       </div>
 
-      {/* GPS */}
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">
-          Ubicación GPS del consultorio
-        </label>
-        <div className="flex gap-4">
-          <div className="flex-1 grid grid-cols-2 gap-2">
-            <input
-              type="number"
-              step="any"
-              value={formData.officeLatitude || ''}
-              onChange={(e) => setFormData(prev => ({ ...prev, officeLatitude: parseFloat(e.target.value) || null }))}
-              placeholder="Latitud"
-              className="px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-teal-500"
-            />
-            <input
-              type="number"
-              step="any"
-              value={formData.officeLongitude || ''}
-              onChange={(e) => setFormData(prev => ({ ...prev, officeLongitude: parseFloat(e.target.value) || null }))}
-              placeholder="Longitud"
-              className="px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-teal-500"
-            />
-          </div>
-          <button
-            onClick={getCurrentLocation}
-            disabled={gettingLocation}
-            className="px-4 py-3 bg-blue-100 text-blue-700 rounded-xl hover:bg-blue-200 transition-colors flex items-center gap-2"
-          >
-            {gettingLocation ? (
-              <Loader2 className="w-5 h-5 animate-spin" />
-            ) : (
-              <MapPin className="w-5 h-5" />
-            )}
-            {gettingLocation ? 'Obteniendo...' : 'Usar mi ubicación'}
-          </button>
-        </div>
-        {formData.officeLatitude && formData.officeLongitude && (
-          <p className="text-xs text-green-600 mt-2 flex items-center gap-1">
-            <CheckCircle className="w-4 h-4" />
-            Coordenadas guardadas: {formData.officeLatitude.toFixed(6)}, {formData.officeLongitude.toFixed(6)}
-          </p>
-        )}
-      </div>
 
       {/* Teléfonos: el personal no se publica; el del consultorio es el que ven los pacientes */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1830,28 +1760,6 @@ const DoctorProfileEditPage = () => {
                       )}
                     </div>
 
-                    <div className="h-64 lg:h-auto bg-gradient-to-br from-gray-100 to-gray-200 rounded-xl flex items-center justify-center">
-                      {profile?.officeLatitude && profile?.officeLongitude ? (
-                        <div className="text-center text-gray-600">
-                          <MapPin className="w-12 h-12 mx-auto mb-3 text-teal-500" />
-                          <p className="font-medium">Ubicación GPS guardada</p>
-                          <p className="text-sm text-gray-400 mt-1">
-                            {profile.officeLatitude.toFixed(4)}, {profile.officeLongitude.toFixed(4)}
-                          </p>
-                        </div>
-                      ) : (
-                        <div className="text-center text-gray-400">
-                          <MapPin className="w-12 h-12 mx-auto mb-3" />
-                          <p>Ubicación GPS no configurada</p>
-                          <button
-                            onClick={() => setEditingSection('location')}
-                            className="mt-2 text-teal-600 hover:underline text-sm"
-                          >
-                            + Agregar ubicación
-                          </button>
-                        </div>
-                      )}
-                    </div>
                   </div>
                 ) : (
                   <div className="text-center py-12">
@@ -1860,7 +1768,7 @@ const DoctorProfileEditPage = () => {
                     </div>
                     <h3 className="text-xl font-bold text-gray-900 mb-2">Agrega la ubicación de tu consultorio</h3>
                     <p className="text-gray-500 max-w-md mx-auto mb-6">
-                      Los pacientes podrán encontrarte más fácilmente si agregas tu dirección y ubicación GPS.
+                      Los pacientes sabrán cómo llegar si agregas la dirección de tu consultorio.
                     </p>
                     <button
                       onClick={() => setEditingSection('location')}
