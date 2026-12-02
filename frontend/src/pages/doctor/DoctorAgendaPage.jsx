@@ -109,6 +109,7 @@ const getMonthCalendarDays = (dateStr) => {
 const buildInitialDays = () =>
   DISPLAY_DAYS.map((dayOfWeek) => ({
     dayOfWeek,
+    dayName: doctorService.getDayName(dayOfWeek),
     enabled: false,
     blocks: []
   }));
@@ -261,6 +262,9 @@ function DoctorAgendaPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(null);
+  // Si el horario no cargó, no se muestra el formulario: guardarlo vacío borraría el horario real
+  const [loadError, setLoadError] = useState(null);
+  const [reloadKey, setReloadKey] = useState(0);
 
   // Estado de Citas
   const [selectedDate, setSelectedDate] = useState(() => formatLocalDate(new Date()));
@@ -273,6 +277,7 @@ function DoctorAgendaPage() {
     const loadAgenda = async () => {
       try {
         setLoadingAvailability(true);
+        setLoadError(null);
         const profileRes = await doctorService.getMyProfile();
         const profile = profileRes?.data || profileRes;
         if (!profile || !profile.id) {
@@ -307,14 +312,14 @@ function DoctorAgendaPage() {
         }
       } catch (err) {
         console.error('Error cargando agenda:', err);
-        setError(err.response?.data?.message || err.message || 'Error al cargar tu agenda. Intenta nuevamente.');
+        setLoadError(err.response?.data?.message || 'No pudimos cargar tu horario. Revisa tu conexión e intenta de nuevo.');
       } finally {
         setLoadingAvailability(false);
       }
     };
 
     loadAgenda();
-  }, []);
+  }, [reloadKey]);
 
   // Modo de visualización: 'day' (Día) | 'week' (Semana) | 'month' (Mes)
   const [viewMode, setViewMode] = useState('day');
@@ -640,6 +645,7 @@ function DoctorAgendaPage() {
   };
 
   const handleSaveAvailability = async () => {
+    if (loadError) return;
     setError(null);
     setSuccess(null);
 
@@ -1415,6 +1421,19 @@ function DoctorAgendaPage() {
               <div className="bg-white rounded-xl shadow-lg p-12 text-center">
                 <Loader2 className="h-10 w-10 text-primary animate-spin mx-auto mb-3" />
                 <p className="text-gray-600">Cargando configuración de horarios...</p>
+              </div>
+            ) : loadError ? (
+              <div className="bg-white rounded-xl shadow-lg p-8 text-center">
+                <AlertCircle className="h-10 w-10 text-red-500 mx-auto mb-3" />
+                <p className="text-gray-800 font-medium mb-1">No pudimos cargar tu horario</p>
+                <p className="text-sm text-gray-500 mb-5">{loadError}</p>
+                <button
+                  type="button"
+                  onClick={() => setReloadKey((k) => k + 1)}
+                  className="px-5 py-2.5 bg-primary text-white rounded-xl font-medium hover:opacity-90"
+                >
+                  Reintentar
+                </button>
               </div>
             ) : (
               <>

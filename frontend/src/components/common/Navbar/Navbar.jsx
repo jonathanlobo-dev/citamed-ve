@@ -8,6 +8,8 @@ import { LogOut, User, Calendar, Menu, X, Home, Grid, Stethoscope, Building2, Sh
 import usePwaInstall from '../../../hooks/usePwaInstall';
 import searchService from '../../../services/searchService';
 import { goToApp, goToHome } from '../../../config/appUrl';
+import { ArrowLeft } from 'lucide-react';
+import { showBackButton, homePathFor, hasPreviousScreen } from '../../../utils/backNavigation';
 
 function Navbar() {
   const navigate = useNavigate();
@@ -501,6 +503,25 @@ function Navbar() {
           </div>
         )}
       </div>
+
+      {/* Volver: en el celular no hay otra forma visible de regresar a la pantalla anterior */}
+      {showBackButton(location.pathname, user) && (
+        <div className="border-t border-gray-100 bg-white">
+          <div className="container mx-auto px-4 lg:px-8">
+            <button
+              type="button"
+              onClick={() => {
+                if (hasPreviousScreen(window.history.state)) navigate(-1);
+                else navigate(homePathFor(user.role));
+              }}
+              className="inline-flex items-center gap-1.5 py-2 text-sm font-medium text-gray-600 hover:text-primary transition-colors"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              Volver
+            </button>
+          </div>
+        </div>
+      )}
     </nav>
   );
 }

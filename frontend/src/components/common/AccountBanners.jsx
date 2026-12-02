@@ -38,9 +38,11 @@ export default function AccountBanners() {
         return (
           <div key={b.key} className={`border-b px-4 py-2.5 ${TONES[b.tone]}`} data-testid={`banner-${b.key}`}>
             <div className="container mx-auto flex flex-wrap items-center justify-between gap-2 text-sm">
-              <span className="flex items-center gap-2">
-                <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
-                {b.text}
+              <span className="flex items-start gap-2 min-w-0">
+                <Icon className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                {/* El texto va en su propio span: el iPhone convierte el correo en enlace y, suelto
+                    dentro del flex, lo partía en tres columnas */}
+                <span className="min-w-0 break-words">{b.text}</span>
               </span>
               <Link to={b.to} className="inline-flex items-center min-h-[40px] px-2 -mx-2 font-semibold underline underline-offset-2 whitespace-nowrap">
                 {b.actionLabel}

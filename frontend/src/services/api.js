@@ -6,6 +6,7 @@
 import axios from 'axios';
 import toast from 'react-hot-toast';
 import { withTurnstileHeader, afterProtectedRequest } from '../utils/turnstile';
+import { shouldRetryRequest, isNetworkFailure, NETWORK_ERROR_MESSAGE } from '../utils/networkRetry';
 
 // URL del backend (configurable por entorno, puerto 5000 en desarrollo)
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
@@ -16,7 +17,8 @@ const api = axios.create({
   headers: {
     'Content-Type': 'application/json',
   },
-  timeout: 10000, // 10 segundos
+  // Con datos móviles una respuesta puede tardar: 20 s antes de darla por perdida
+  timeout: 20000,
 });
 
 // Médico activo de la asistente: si aún no hay uno guardado (primera entrada), se toma el primer
@@ -84,8 +86,18 @@ api.interceptors.response.use(
     afterProtectedRequest(response.config);
     return response;
   },
-  (error) => {
+  async (error) => {
     afterProtectedRequest(error.config);
+    // Lectura cortada por la conexión: se reintenta una sola vez antes de avisar
+    if (shouldRetryRequest(error)) {
+      error.config.__citamedRetried = true;
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+      return api(error.config);
+    }
+    // Sin respuesta del servidor: mensaje claro en vez de "timeout of 20000ms exceeded"
+    if (isNetworkFailure(error)) {
+      error.message = NETWORK_ERROR_MESSAGE;
+    }
     // "Error de validación" no dice qué falló: se reemplaza por el mensaje del primer campo (QA)
     const data = error.response?.data;
     if (error.response?.status === 400 && data && /^Error de validaci[oó]n/i.test(data.message || '')) {
