@@ -104,7 +104,7 @@ const DoctorQueueDashboard = ({
               disabled={actionLoading}
             >
               <span className="status-dot"></span>
-              {isOnline ? 'Online - Atendiendo' : 'Offline'}
+              {isOnline ? 'Atendiendo pacientes' : 'No estoy atendiendo'}
             </button>
           )}
         </div>

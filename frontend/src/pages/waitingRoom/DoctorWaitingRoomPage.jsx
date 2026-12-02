@@ -291,7 +291,7 @@ const DoctorWaitingRoomPage = () => {
         <div className="header-center">
           <div
             className={`connection-status ${connected ? 'connected' : reconnecting ? 'reconnecting' : 'disconnected'}`}
-            title="Conexión de la sala con el servidor. Tu estado para recibir pacientes (Online/Offline) se cambia abajo."
+            title="Conexión de la sala con el servidor. Tu estado para recibir pacientes se cambia abajo."
           >
             <span className="status-dot"></span>
             <span className="status-text">{connected ? 'Sala en tiempo real' : reconnecting ? 'Reconectando...' : 'Sin conexión'}</span>
