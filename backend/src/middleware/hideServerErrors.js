@@ -5,13 +5,14 @@
  * técnico se cambia por uno genérico (el detalle sigue en los registros del servidor).
  */
 const GENERIC = 'Ocurrió un error en el servidor. Intenta de nuevo en un momento.';
-const TECHNICAL = /(sequelize|relation "|column "|violates|syntax error|duplicate key|null value in|SQL|ECONN|timeout|undefined|Cannot read|is not a function)/i;
+const TECHNICAL = /(sequelize|relation "|column "|violates|syntax|invalid input|does not exist|duplicate key|null value in|SQL|ECONN|timeout|undefined|Cannot read|is not a function)/i;
 
 function cleanBody(status, body) {
   if (status < 500 || !body || typeof body !== 'object') return body;
   const out = { ...body };
   if (typeof out.message === 'string' && TECHNICAL.test(out.message)) out.message = GENERIC;
-  if (typeof out.error === 'string' && TECHNICAL.test(out.error)) out.error = GENERIC;
+  // En un 5xx el campo error siempre trae el detalle técnico del fallo
+  if (out.error !== undefined) delete out.error;
   delete out.stack;
   return out;
 }
