@@ -42,6 +42,7 @@ import { shareRecipe, prefetchRecipePdf } from '../../utils/shareRecipe';
 import toast from 'react-hot-toast';
 import './MisCitasPage.css';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
+import { doctorTitle } from '../../utils/doctorTitle';
 
 // La posición en la cola solo tiene sentido el día de la cita (QA PAC-UX-005)
 const isTodayCaracas = (ymd) => {
@@ -349,7 +350,7 @@ const MisCitasPage = () => {
       return;
     }
     const doctor = appointment.doctor || {};
-    const doctorName = `Dr(a). ${doctor.firstName || ''} ${doctor.lastName || ''}`.trim();
+    const doctorName = `${doctorTitle(doctor.gender)} ${doctor.firstName || ''} ${doctor.lastName || ''}`.trim();
     shareRecipe({
       prescriptionId: prescription.id,
       verificationCode: prescription.verificationCode,
@@ -538,7 +539,7 @@ const MisCitasPage = () => {
                       </div>
                       <div>
                         <h3 className="text-lg font-bold text-gray-800">
-                          Dr. {appointment.doctor?.firstName} {appointment.doctor?.lastName}
+                          {doctorTitle(appointment.doctor?.gender)} {appointment.doctor?.firstName} {appointment.doctor?.lastName}
                         </h3>
                         <p className="text-sm text-gray-500">
                           {appointment.doctorProfile?.specialty?.name || 'Medicina General'}

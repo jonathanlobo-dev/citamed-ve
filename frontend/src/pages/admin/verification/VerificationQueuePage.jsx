@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { useVerificationQueue } from '../../../hooks/useKYCVerification';
 import * as kycService from '../../../services/kycVerificationService';
+import { doctorTitle, genderOf } from '../../../utils/doctorTitle';
 
 // Colores por estado de solicitud
 const requestStatusColors = {
@@ -294,7 +295,7 @@ export default function VerificationQueuePage() {
                         </div>
                         <div>
                           <p className="font-medium text-gray-900">
-                            Dr. {request.doctorProfile?.firstName} {request.doctorProfile?.lastName}
+                            {doctorTitle(genderOf(request.doctorProfile))} {request.doctorProfile?.firstName} {request.doctorProfile?.lastName}
                           </p>
                           <p className="text-sm text-gray-500">
                             MPPS: {request.doctorProfile?.mppsNumber || 'N/A'}
@@ -414,7 +415,7 @@ export default function VerificationQueuePage() {
                     )}
                     <div>
                       <h3 className="text-xl font-semibold text-gray-900">
-                        Dr. {requestDetails.request.doctorProfile?.firstName} {requestDetails.request.doctorProfile?.lastName}
+                        {doctorTitle(genderOf(requestDetails.request.doctorProfile))} {requestDetails.request.doctorProfile?.firstName} {requestDetails.request.doctorProfile?.lastName}
                       </h3>
                       <p className="text-gray-500">
                         MPPS: {requestDetails.request.doctorProfile?.mppsNumber || 'N/A'}

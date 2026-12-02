@@ -36,6 +36,7 @@ const DISPLAY_DAYS = [1, 2, 3, 4, 5, 6, 0];
 const SLOT_DURATION_OPTIONS = [15, 20, 30, 45, 60];
 
 import { CONSULTATION_TYPE_OPTIONS, typesToValue, valueToTypes } from '../../utils/consultationTypes';
+import { doctorTitle } from '../../utils/doctorTitle';
 
 const formatLocalDate = (date) => {
   if (!date) return '';
@@ -497,7 +498,7 @@ function DoctorAgendaPage() {
         shareKey: prescription.shareKey,
         patientName,
         patientPhone: patient.phone || '',
-        doctorName: `Dr(a). ${user?.firstName || ''} ${user?.lastName || ''}`.trim(),
+        doctorName: `${doctorTitle(user?.gender)} ${user?.firstName || ''} ${user?.lastName || ''}`.trim(),
         date: new Intl.DateTimeFormat('es-VE', { timeZone: 'America/Caracas', day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date()),
         isPatientSharing: false
       });

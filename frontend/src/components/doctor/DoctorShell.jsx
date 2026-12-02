@@ -14,6 +14,7 @@ import { useAuth } from '../../context/AuthContext';
 import { FEATURES } from '../../config/features';
 import BrandLogo from '../common/BrandLogo';
 import useDoctorProfile from '../../hooks/useDoctorProfile';
+import { doctorTitle, genderOf } from '../../utils/doctorTitle';
 
 const NAVY = '#0D304B';
 const TEAL = '#00B9A5';
@@ -133,7 +134,7 @@ export default function DoctorShell({ profile }) {
               ? <img src={p.profilePhoto} alt="" className="w-9 h-9 rounded-full object-cover shrink-0" />
               : <span className="w-9 h-9 shrink-0 rounded-full flex items-center justify-center text-xs font-bold" style={{ backgroundColor: '#E0F5F2', color: NAVY }}>{initials}</span>}
             <span className="hidden sm:block leading-tight min-w-0">
-              <span className="block text-sm font-semibold truncate" style={{ color: NAVY }}>Dr. {fullName}</span>
+              <span className="block text-sm font-semibold truncate" style={{ color: NAVY }}>{doctorTitle(genderOf(p) || user?.gender)} {fullName}</span>
               <span className="block text-xs text-slate-500 truncate">{specialty}</span>
             </span>
           </Link>

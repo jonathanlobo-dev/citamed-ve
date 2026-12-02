@@ -39,6 +39,7 @@ import {
   FaBed,
   FaDoorOpen
 } from 'react-icons/fa';
+import { doctorTitle } from '../../utils/doctorTitle';
 
 const ClinicProfilePage = () => {
   const { clinicId } = useParams();
@@ -511,7 +512,7 @@ const ClinicProfilePage = () => {
                           {assignment.doctor?.doctorProfile?.profilePhoto ? (
                             <img
                               src={assignment.doctor.doctorProfile.profilePhoto}
-                              alt={`Dr. ${assignment.doctor.firstName}`}
+                              alt={`${doctorTitle(assignment.doctor.gender)} ${assignment.doctor.firstName}`}
                               className="w-16 h-16 rounded-full object-cover"
                             />
                           ) : (
@@ -521,7 +522,7 @@ const ClinicProfilePage = () => {
                           )}
                           <div>
                             <h3 className="font-medium text-gray-900">
-                              Dr. {assignment.doctor?.firstName} {assignment.doctor?.lastName}
+                              {doctorTitle(assignment.doctor?.gender)} {assignment.doctor?.firstName} {assignment.doctor?.lastName}
                             </h3>
                             <p className="text-sm text-gray-600">
                               {assignment.doctor?.doctorProfile?.specialty || 'Medicina General'}

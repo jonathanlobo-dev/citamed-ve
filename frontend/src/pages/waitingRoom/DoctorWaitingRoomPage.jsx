@@ -17,6 +17,7 @@ import prescriptionAPI from '../../services/prescriptionService';
 import api from '../../services/api';
 import toast from 'react-hot-toast';
 import './DoctorWaitingRoomPage.css';
+import { doctorTitle } from '../../utils/doctorTitle';
 
 const DoctorWaitingRoomPage = () => {
   const navigate = useNavigate();
@@ -331,7 +332,7 @@ const DoctorWaitingRoomPage = () => {
             <span className="user-name">
               {user?.role === 'assistant'
                 ? `${user?.firstName || 'Asistente'} (Asistente)`
-                : `Dr. ${user?.firstName || ''}`}
+                : `${doctorTitle(user?.gender)} ${user?.firstName || ''}`}
             </span>
             <button onClick={handleLogout} className="btn-logout" title="Cerrar sesión">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" width="20" height="20">

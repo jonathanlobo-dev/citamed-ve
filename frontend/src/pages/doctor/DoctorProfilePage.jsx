@@ -42,6 +42,7 @@ import {
 import Navbar from '../../components/common/Navbar/Navbar';
 import useDoctorProfile from '../../hooks/useDoctorProfile';
 import { buildWhatsAppUrl } from '../../utils/whatsapp';
+import { doctorTitle, genderOf } from '../../utils/doctorTitle';
 
 // Componente de estadísticas destacadas
 const StatCard = ({ icon: Icon, value, label, color }) => (
@@ -331,7 +332,7 @@ const DoctorProfilePage = () => {
             <ChevronRight className="w-4 h-4" />
             <Link to="/directorio" className="hover:text-white transition-colors">Directorio Médico</Link>
             <ChevronRight className="w-4 h-4" />
-            <span className="text-white">Dr. {profile.firstName} {profile.lastName}</span>
+            <span className="text-white">{doctorTitle(genderOf(profile))} {profile.firstName} {profile.lastName}</span>
           </motion.div>
 
           <div className="flex flex-col lg:flex-row gap-8 items-start">
@@ -348,7 +349,7 @@ const DoctorProfilePage = () => {
                     {profile.profilePhoto ? (
                       <img
                         src={profile.profilePhoto}
-                        alt={`Dr. ${profile.firstName}`}
+                        alt={`${doctorTitle(genderOf(profile))} ${profile.firstName}`}
                         className="w-full h-full object-cover"
                       />
                     ) : (
@@ -389,7 +390,7 @@ const DoctorProfilePage = () => {
 
               {/* Nombre */}
               <h1 className="text-3xl lg:text-4xl font-extrabold text-white mb-3">
-                Dr. {profile.firstName} {profile.lastName}
+                {doctorTitle(genderOf(profile))} {profile.firstName} {profile.lastName}
               </h1>
 
               {/* Especialidades */}

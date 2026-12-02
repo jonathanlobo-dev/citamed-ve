@@ -62,6 +62,25 @@ function DoctorStep2Professional({
         <p className="text-gray-600 mt-2">Con esto verificamos que eres médico</p>
       </div>
 
+      {/* Trato: Dr. o Dra. */}
+      <fieldset>
+        <legend className="block text-sm font-medium text-gray-700 mb-1">¿Cómo quieres que te llamen?</legend>
+        <div className="grid grid-cols-2 gap-2">
+          {[['dr', 'Dr.'], ['dra', 'Dra.']].map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={formData.title === value}
+              onClick={() => updateField('title', value)}
+              className={`py-2.5 border rounded-lg text-sm font-semibold transition-colors ${formData.title === value ? 'border-[#00B9A5] bg-[#E0F5F2] text-[#0D304B]' : 'border-gray-300 text-gray-700 hover:border-gray-400'}`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <p className="mt-1 text-xs text-gray-500">Así aparecerás en tu página, en el directorio y en tus récipes.</p>
+      </fieldset>
+
       {/* Número MPPS */}
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-1">

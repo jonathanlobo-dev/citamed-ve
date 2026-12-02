@@ -174,7 +174,14 @@ const useDoctorProfile = (options = {}) => {
     try {
       const response = await doctorService.updateProfile(data);
       if (response.success) {
-        setProfile(prev => ({ ...prev, ...response.data }));
+        setProfile(prev => {
+          const next = { ...prev, ...response.data };
+          // El trato elegido se guarda en el usuario: se refleja aquí sin volver a pedir el perfil
+          if (data?.title === 'dr' || data?.title === 'dra') {
+            next.user = { ...(prev?.user || {}), gender: data.title === 'dra' ? 'femenino' : 'masculino' };
+          }
+          return next;
+        });
         toast.success('Perfil actualizado exitosamente');
         await fetchCompleteness();
       } else {

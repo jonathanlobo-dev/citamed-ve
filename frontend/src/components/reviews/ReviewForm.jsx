@@ -16,6 +16,7 @@ import {
   Loader2
 } from 'lucide-react';
 import StarRating from './StarRating';
+import { doctorTitle, genderOf } from '../../utils/doctorTitle';
 
 /**
  * Formulario de review
@@ -163,7 +164,7 @@ const ReviewForm = ({
             </h3>
             {doctor && (
               <p className="text-sm text-gray-600 mt-1">
-                Dr. {doctor.firstName} {doctor.lastName}
+                {doctorTitle(genderOf(doctor))} {doctor.firstName} {doctor.lastName}
                 {appointment && ` - Cita del ${new Date(appointment.appointmentDate).toLocaleDateString()}`}
               </p>
             )}

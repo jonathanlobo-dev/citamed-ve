@@ -26,6 +26,7 @@ const {
 const { uniquePublicSlug } = require('../utils/publicSlug');
 const { todayCaracas } = require('../utils/dateCaracas');
 const { parseAllergens } = require('../utils/allergyText');
+const { doctorTitle } = require('../utils/doctorTitle');
 
 /**
  * Genera token JWT para un usuario
@@ -236,7 +237,7 @@ const createDoctor = async (data) => {
     }, { transaction });
 
     // Crear perfil de médico
-    const clinicName = data.clinicName || `Consultorio Dr. ${data.firstName} ${data.lastName}`;
+    const clinicName = data.clinicName || `Consultorio ${doctorTitle(mapGender(data.gender))} ${data.firstName} ${data.lastName}`;
     const profile = await DoctorProfile.create({
       userId: user.id,
       firstName: data.firstName,
@@ -289,7 +290,7 @@ const createDoctor = async (data) => {
         email: data.email.toLowerCase(),
         phone: null, // el teléfono del registro es personal: no se publica
         adminUserId: user.id,
-        description: `Consultorio privado del Dr. ${data.firstName} ${data.lastName}`,
+        description: `Consultorio privado de ${doctorTitle(mapGender(data.gender))} ${data.firstName} ${data.lastName}`,
         isActive: true,
         isVerified: false
       }, { transaction });
@@ -352,7 +353,7 @@ const createDoctor = async (data) => {
         email: user.email,
         firstName: user.firstName,
         lastName: user.lastName,
-        name: `Dr. ${user.firstName} ${user.lastName}`,
+        name: `${doctorTitle(user.gender)} ${user.firstName} ${user.lastName}`,
         phone: user.phone,
         role: user.role
       },

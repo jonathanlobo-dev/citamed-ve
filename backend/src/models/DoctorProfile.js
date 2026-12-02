@@ -527,7 +527,7 @@ module.exports = (sequelize) => {
   };
   
   DoctorProfile.prototype.getFullName = function() {
-    return `Dr. ${this.firstName} ${this.lastName}`;
+    return `${require('../utils/doctorTitle').doctorTitle(this.user?.gender)} ${this.firstName} ${this.lastName}`;
   };
 
   DoctorProfile.prototype.calculateProfileCompleteness = function() {

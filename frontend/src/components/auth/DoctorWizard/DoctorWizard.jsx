@@ -104,7 +104,9 @@ function DoctorWizard() {
         confirmPassword: formData.confirmPassword,
         acceptTerms: formData.acceptTerms,
         mppsNumber: formData.mppsNumber.trim(),
-        specialtyId: parseInt(formData.specialtyId, 10)
+        specialtyId: parseInt(formData.specialtyId, 10),
+        // Trato elegido: Dr. o Dra. (si no elige, se muestra Dr(a).)
+        ...(formData.title ? { gender: formData.title === 'dra' ? 'female' : 'male' } : {})
       };
 
       const response = await authService.registerDoctor(registrationData);

@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import assistantService from '../../services/assistantService';
 import { useAuth } from '../../context/AuthContext';
+import { doctorTitle } from '../../utils/doctorTitle';
 
 export default function AssistantDoctorBanner() {
   const { user } = useAuth();
@@ -168,7 +169,7 @@ export default function AssistantDoctorBanner() {
             <div className="flex items-center gap-2 font-semibold text-slate-100">
               <Stethoscope className="w-4 h-4 text-primary" />
               <span>
-                Dr(a). {currentDoctor?.firstName} {currentDoctor?.lastName}
+                {doctorTitle(currentDoctor?.gender)} {currentDoctor?.firstName} {currentDoctor?.lastName}
               </span>
               {currentSpecialty && (
                 <span className="text-slate-400 font-normal hidden sm:inline">
@@ -186,7 +187,7 @@ export default function AssistantDoctorBanner() {
               >
                 {activeDoctors.map((l) => (
                   <option key={l.doctorId} value={String(l.doctorId)}>
-                    Dr(a). {l.doctor?.firstName} {l.doctor?.lastName}
+                    {doctorTitle(l.doctor?.gender)} {l.doctor?.firstName} {l.doctor?.lastName}
                     {l.doctor?.doctorProfile?.specialty?.name ? ` (${l.doctor.doctorProfile.specialty.name})` : ''}
                   </option>
                 ))}

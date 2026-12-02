@@ -7,6 +7,7 @@ const appointmentService = require('../services/appointmentService');
 const reminderService = require('../services/reminderService');
 const auditService = require('../services/auditService');
 const db = require('../models');
+const { doctorTitle } = require('../utils/doctorTitle');
 
 const { Appointment, DoctorProfile } = db;
 
@@ -321,7 +322,7 @@ class AppointmentController {
       const appointment = await Appointment.findByPk(id, {
         include: [
           { model: db.User, as: 'patient', attributes: ['id', 'firstName', 'lastName', 'email', 'phone'] },
-          { model: db.User, as: 'doctor', attributes: ['id', 'firstName', 'lastName', 'email'] },
+          { model: db.User, as: 'doctor', attributes: ['id', 'firstName', 'lastName', 'gender', 'email'] },
           {
             model: db.DoctorProfile,
             as: 'doctorProfile',
@@ -622,7 +623,7 @@ class AppointmentController {
           {
             model: User,
             as: 'doctor',
-            attributes: ['id', 'firstName', 'lastName']
+            attributes: ['id', 'firstName', 'lastName', 'gender']
           },
           {
             model: DoctorProfile,
@@ -669,7 +670,7 @@ class AppointmentController {
       const clientOrigin = process.env.FRONTEND_URL || req.headers.origin || 'http://localhost:5175';
       const confirmLink = `${clientOrigin}/cita/${appointment.confirmationToken}`;
       const clinicStr = appointment.doctorProfile?.clinicName ? ` en ${appointment.doctorProfile.clinicName}` : '';
-      const doctorStr = appointment.doctor ? `Dr(a). ${appointment.doctor.firstName} ${appointment.doctor.lastName}` : 'tu médico';
+      const doctorStr = appointment.doctor ? `${doctorTitle(appointment.doctor.gender)} ${appointment.doctor.firstName} ${appointment.doctor.lastName}` : 'tu médico';
       const patientStr = appointment.patient ? `Hola ${appointment.patient.firstName}, ` : 'Hola, ';
 
       const timeStr = appointment.appointmentTime ? appointment.appointmentTime.slice(0, 5) : '';

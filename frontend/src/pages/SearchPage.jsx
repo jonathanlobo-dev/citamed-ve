@@ -26,6 +26,7 @@ import { useSearch, useQuickSearch } from '../hooks/useSearch';
 import { SearchFilters, DoctorSearchCard } from '../components/search';
 import searchService from '../services/searchService';
 import Navbar from '../components/common/Navbar/Navbar';
+import { doctorTitle } from '../utils/doctorTitle';
 
 const SearchPage = () => {
   const navigate = useNavigate();
@@ -205,7 +206,7 @@ const SearchPage = () => {
                               </div>
                             )}
                             <div>
-                              <div className="font-medium text-gray-800">Dr(a). {doc.full_name}</div>
+                              <div className="font-medium text-gray-800">{doctorTitle(doc.gender)} {doc.full_name}</div>
                               <div className="text-sm text-gray-500">{doc.specialties_text?.join(', ')}</div>
                             </div>
                           </button>

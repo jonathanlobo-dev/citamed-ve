@@ -16,6 +16,13 @@ export function buildSetupTasks(profile, { onSharePublicPage } = {}) {
       to: '/medico/verificacion'
     },
     {
+      id: 'title',
+      label: 'Elige cómo quieres que te llamen',
+      hint: 'Dr. o Dra. Mientras no elijas, aparecerás como Dr(a).',
+      done: ['masculino', 'femenino'].includes(profile.user?.gender || profile.gender),
+      to: '/medico/perfil/editar?tab=info'
+    },
+    {
       id: 'location',
       label: 'Agrega la dirección de tu consultorio',
       hint: 'Para que tus pacientes sepan a dónde ir.',

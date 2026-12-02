@@ -787,7 +787,7 @@ class AppointmentService {
         {
           model: User,
           as: 'doctor',
-          attributes: ['id', 'firstName', 'lastName', 'email']
+          attributes: ['id', 'firstName', 'lastName', 'gender', 'email']
         },
         {
           model: DoctorProfile,
@@ -839,7 +839,7 @@ class AppointmentService {
         {
           model: User,
           as: 'doctor',
-          attributes: ['id', 'firstName', 'lastName']
+          attributes: ['id', 'firstName', 'lastName', 'gender']
         },
         {
           model: DoctorProfile,
@@ -895,7 +895,7 @@ class AppointmentService {
         {
           model: User,
           as: 'doctor',
-          attributes: ['id', 'firstName', 'lastName']
+          attributes: ['id', 'firstName', 'lastName', 'gender']
         },
         {
           model: DoctorProfile,

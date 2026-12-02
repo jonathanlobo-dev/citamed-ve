@@ -76,7 +76,7 @@ async function createReview(appointmentId, patientId, reviewData) {
     const fullReview = await Review.findByPk(review.id, {
       include: [
         { model: User, as: 'patient', attributes: ['id', 'firstName', 'lastName'] },
-        { model: DoctorProfile, as: 'doctor', attributes: ['id', 'firstName', 'lastName'] }
+        { model: DoctorProfile, as: 'doctor', attributes: ['id', 'firstName', 'lastName', 'gender'] }
       ]
     });
 
@@ -532,7 +532,7 @@ async function getFlaggedReviews(pagination = {}) {
     where: { isFlagged: true, isHidden: false },
     include: [
       { model: User, as: 'patient', attributes: ['id', 'firstName', 'lastName'] },
-      { model: DoctorProfile, as: 'doctor', attributes: ['id', 'firstName', 'lastName'] }
+      { model: DoctorProfile, as: 'doctor', attributes: ['id', 'firstName', 'lastName', 'gender'] }
     ],
     order: [['created_at', 'DESC']],
     limit: parseInt(limit),
@@ -779,7 +779,7 @@ async function getPatientReviews(patientId, pagination = {}) {
       {
         model: DoctorProfile,
         as: 'doctor',
-        attributes: ['id', 'firstName', 'lastName', 'subSpecialty', 'profilePhoto']
+        attributes: ['id', 'firstName', 'lastName', 'gender', 'subSpecialty', 'profilePhoto']
       }
     ],
     order: [['created_at', 'DESC']],

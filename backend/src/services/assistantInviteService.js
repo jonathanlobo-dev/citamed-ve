@@ -12,6 +12,7 @@ const { DoctorAssistant, User, sequelize } = require('../models');
 const emailService = require('./emailService');
 const auditService = require('./auditService');
 const passwordRecoveryService = require('./passwordRecoveryService');
+const { doctorTitle } = require('../utils/doctorTitle');
 
 const INVITE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const FRONTEND = () => (process.env.FRONTEND_URL || 'https://app.citamedve.app').replace(/\/$/, '');
@@ -35,7 +36,7 @@ async function issueInvite(link, assistantUser, doctorUser) {
     inviteUrl = `${FRONTEND()}/activar-asistente/${token}`;
   }
 
-  const doctorName = `Dr(a). ${doctorUser.firstName || ''} ${doctorUser.lastName || ''}`.trim();
+  const doctorName = `${doctorTitle(doctorUser.gender)} ${doctorUser.firstName || ''} ${doctorUser.lastName || ''}`.trim();
   const html = `
     <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; color: #0f172a;">
       <h2 style="color: #0B2D4A;">Te invitaron a CitaMed</h2>
@@ -65,7 +66,7 @@ async function findLinkByToken(token) {
   return DoctorAssistant.findOne({
     where: { inviteTokenHash: hashToken(token) },
     include: [
-      { model: User, as: 'doctor', attributes: ['id', 'firstName', 'lastName'] },
+      { model: User, as: 'doctor', attributes: ['id', 'firstName', 'lastName', 'gender'] },
       { model: User, as: 'assistant', attributes: ['id', 'firstName', 'lastName', 'email', 'accountClaimed', 'role'] }
     ]
   });
@@ -89,7 +90,7 @@ async function getInviteInfo(token) {
     throw err;
   }
   return {
-    doctorName: `Dr(a). ${link.doctor.firstName || ''} ${link.doctor.lastName || ''}`.trim(),
+    doctorName: `${doctorTitle(link.doctor.gender)} ${link.doctor.firstName || ''} ${link.doctor.lastName || ''}`.trim(),
     assistantFirstName: link.assistant.firstName,
     email: link.assistant.email
   };

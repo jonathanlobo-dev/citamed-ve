@@ -15,6 +15,7 @@ const db = require('../models');
 const emailService = require('./emailService');
 const { logger } = require('../config/logger');
 const { todayCaracas } = require('../utils/dateCaracas');
+const { doctorTitle } = require('../utils/doctorTitle');
 const {
   isDeliverableEmail, appointmentInstant, inReminderWindow, buildEmail, emailsEnabled
 } = require('../utils/appointmentEmails');
@@ -23,7 +24,7 @@ const { Appointment, User, DoctorProfile, Specialty } = db;
 
 const INCLUDE = [
   { model: User, as: 'patient', attributes: ['id', 'firstName', 'lastName', 'email', 'isActive', 'accountClaimed'] },
-  { model: User, as: 'doctor', attributes: ['id', 'firstName', 'lastName'] },
+  { model: User, as: 'doctor', attributes: ['id', 'firstName', 'lastName', 'gender'] },
   {
     model: DoctorProfile,
     as: 'doctorProfile',
@@ -49,7 +50,7 @@ function emailData(appointment, extra = {}) {
   const { patient, doctor, doctorProfile } = appointment;
   return {
     patientName: patient?.firstName || '',
-    doctorName: doctor ? `Dr(a). ${doctor.firstName} ${doctor.lastName}` : 'tu médico',
+    doctorName: doctor ? `${doctorTitle(doctor.gender)} ${doctor.firstName} ${doctor.lastName}` : 'tu médico',
     specialty: doctorProfile?.specialty?.name || '',
     date: appointment.appointmentDate,
     time: appointment.appointmentTime,

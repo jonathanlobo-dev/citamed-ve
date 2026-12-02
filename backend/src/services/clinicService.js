@@ -126,7 +126,7 @@ class ClinicService {
                 {
                   model: User,
                   as: 'doctor',
-                  attributes: ['id', 'firstName', 'lastName', 'email'],
+                  attributes: ['id', 'firstName', 'lastName', 'gender', 'email'],
                   include: [{
                     model: DoctorProfile,
                     as: 'doctorProfile',
@@ -416,7 +416,7 @@ class ClinicService {
         {
           model: User,
           as: 'doctor',
-          attributes: ['id', 'firstName', 'lastName', 'email'],
+          attributes: ['id', 'firstName', 'lastName', 'gender', 'email'],
           include: [
             {
               model: DoctorProfile,

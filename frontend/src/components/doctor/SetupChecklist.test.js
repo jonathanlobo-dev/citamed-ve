@@ -6,7 +6,7 @@ const byId = (tasks) => Object.fromEntries(tasks.map((t) => [t.id, t.done]));
 describe('Prepara tu consultorio', () => {
   test('un médico recién registrado tiene todo pendiente', () => {
     const t = byId(buildSetupTasks({ verificationStatus: 'unverified', availability: [], consultationFee: 0 }));
-    expect(t).toMatchObject({ documents: false, location: false, schedule: false, price: false, photo: false });
+    expect(t).toMatchObject({ documents: false, location: false, schedule: false, price: false, photo: false, title: false, payments: false });
   });
 
   test('marca como listo lo que ya está configurado', () => {
@@ -15,9 +15,11 @@ describe('Prepara tu consultorio', () => {
       clinicAddress: 'Av. Principal, Caracas',
       availability: [{ isActive: true }],
       consultationFee: '40.00',
-      profilePhoto: 'https://x/foto.jpg'
+      profilePhoto: 'https://x/foto.jpg',
+      user: { gender: 'femenino' },
+      paymentSettings: { pagoMovil: { enabled: true } }
     }));
-    expect(t).toMatchObject({ documents: true, location: true, schedule: true, price: true, photo: true });
+    expect(t).toMatchObject({ documents: true, location: true, schedule: true, price: true, photo: true, title: true, payments: true });
   });
 
   test('horarios inactivos no cuentan', () => {

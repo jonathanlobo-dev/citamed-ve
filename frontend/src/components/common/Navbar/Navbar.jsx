@@ -13,6 +13,7 @@ import DoctorShell from '../../doctor/DoctorShell';
 import { usesDoctorShell } from '../../../utils/doctorShell';
 import BrandLogo from '../BrandLogo';
 import { showBackButton, homePathFor, hasPreviousScreen } from '../../../utils/backNavigation';
+import { doctorTitle } from '../../../utils/doctorTitle';
 
 function Navbar() {
   const navigate = useNavigate();
@@ -170,7 +171,7 @@ function Navbar() {
                             {doctor.full_name?.charAt(0) || 'D'}
                           </div>
                           <div className="flex-1 min-w-0">
-                            <p className="font-medium text-gray-900 truncate">Dr(a). {doctor.full_name}</p>
+                            <p className="font-medium text-gray-900 truncate">{doctorTitle(doctor.gender)} {doctor.full_name}</p>
                             <p className="text-xs text-gray-500 truncate">
                               {doctor.specialties_text?.[0] || 'Medicina General'}
                               {doctor.city && ` • ${doctor.city}`}
@@ -270,7 +271,7 @@ function Navbar() {
                   <User className="w-5 h-5 text-primary" />
                   <div className="flex flex-col">
                     <span className="text-sm font-bold text-gray-900">
-                      {user.role === 'doctor' ? 'Dr. ' : ''}
+                      {user.role === 'doctor' ? `${doctorTitle(user.gender)} ` : ''}
                       {user.name?.split(' ')[0]}
                     </span>
                     <span className="text-xs text-gray-500 capitalize">
@@ -403,7 +404,7 @@ function Navbar() {
                     <div className="flex items-center gap-2 mb-1">
                       <User className="w-5 h-5 text-primary" />
                       <span className="text-sm font-bold text-gray-900">
-                        {user.role === 'doctor' ? 'Dr. ' : ''}
+                        {user.role === 'doctor' ? `${doctorTitle(user.gender)} ` : ''}
                         {user.name?.split(' ')[0]} {user.name?.split(' ')[1]}
                       </span>
                     </div>

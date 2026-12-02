@@ -23,6 +23,7 @@ import {
   Crown
 } from 'lucide-react';
 import searchService from '../../services/searchService';
+import { doctorTitle } from '../../utils/doctorTitle';
 
 /**
  * Icono de nivel de reputación
@@ -56,6 +57,7 @@ const DoctorSearchCard = ({ doctor, showDistance = false }) => {
     doctor_id,
     doctor_profile_id,
     full_name,
+    gender,
     specialties_text,
     city,
     state,
@@ -118,7 +120,7 @@ const DoctorSearchCard = ({ doctor, showDistance = false }) => {
             <div className="flex items-start justify-between gap-2">
               <div>
                 <h3 className="font-semibold text-gray-800 text-lg truncate">
-                  Dr(a). {full_name}
+                  {doctorTitle(gender)} {full_name}
                 </h3>
                 <div className="flex items-center gap-2 mt-0.5">
                   {is_verified && (

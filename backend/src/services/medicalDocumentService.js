@@ -42,7 +42,7 @@ async function getMedicalDocumentWithDetails(id) {
       {
         model: User,
         as: 'doctor',
-        attributes: ['id', 'firstName', 'lastName', 'email', 'phone', 'gender'],
+        attributes: ['id', 'firstName', 'lastName', 'gender', 'email', 'phone', 'gender'],
         include: [
           {
             model: DoctorProfile,

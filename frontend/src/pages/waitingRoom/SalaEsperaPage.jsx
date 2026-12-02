@@ -25,6 +25,7 @@ import appointmentService from '../../services/appointmentService';
 import { todayCaracas } from '../../utils/financeLabels';
 import { formatTime12 } from '../../utils/appointmentLabels';
 import ChairIcon from '../../components/waitingRoom/ChairIcon';
+import { doctorTitle } from '../../utils/doctorTitle';
 
 const SalaEsperaPage = () => {
   const navigate = useNavigate();
@@ -210,7 +211,7 @@ const SalaEsperaPage = () => {
                           </div>
                           <div>
                             <h3 className="text-lg font-bold text-gray-800">
-                              Dr. {appointment.doctor?.firstName} {appointment.doctor?.lastName}
+                              {doctorTitle(appointment.doctor?.gender)} {appointment.doctor?.firstName} {appointment.doctor?.lastName}
                             </h3>
                             <p className="text-gray-500">
                               {appointment.doctorProfile?.specialty?.name || 'Medicina General'}

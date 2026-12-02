@@ -11,6 +11,7 @@ import {
 import Navbar from '../components/common/Navbar/Navbar';
 import searchService from '../services/searchService';
 import toast from 'react-hot-toast';
+import { doctorTitle } from '../utils/doctorTitle';
 
 // Componente de tarjeta de doctor premium
 const DoctorCard = ({ doctor, index, onViewProfile, onSchedule }) => {
@@ -47,7 +48,7 @@ const DoctorCard = ({ doctor, index, onViewProfile, onSchedule }) => {
           {hasPhoto ? (
             <img
               src={doctor.profile_photo}
-              alt={`Dr(a). ${doctor.full_name}`}
+              alt={`${doctorTitle(doctor.gender)} ${doctor.full_name}`}
               className="w-full h-full rounded-full object-cover border-4 border-white shadow-xl"
               onError={(e) => {
                 e.target.style.display = 'none';
@@ -74,7 +75,7 @@ const DoctorCard = ({ doctor, index, onViewProfile, onSchedule }) => {
         {/* Nombre y especialidad */}
         <div className="text-center mb-4">
           <h3 className="text-xl font-bold text-gray-900 mb-1 group-hover:text-[#00A38F] transition-colors">
-            Dr(a). {doctor.full_name}
+            {doctorTitle(doctor.gender)} {doctor.full_name}
           </h3>
           <div className="flex items-center justify-center gap-2">
             <Stethoscope className="w-4 h-4 text-[#00A38F]" />

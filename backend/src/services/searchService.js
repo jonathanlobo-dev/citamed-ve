@@ -285,6 +285,7 @@ const searchDoctors = async (filters = {}) => {
       doctor_id,
       doctor_profile_id,
       full_name,
+      (SELECT u.gender FROM users u WHERE u.id = doctor_id) AS gender,
       specialties_text,
       specialty_ids,
       city,
@@ -637,7 +638,7 @@ const quickSearch = async (query, limit = 5) => {
   try {
     // Buscar médicos
     const doctors = await sequelize.query(`
-      SELECT doctor_id, doctor_profile_id, full_name, specialties_text, city, profile_photo
+      SELECT doctor_id, doctor_profile_id, full_name, specialties_text, city, profile_photo, (SELECT u.gender FROM users u WHERE u.id = doctor_id) AS gender
       FROM doctor_search_cache
       WHERE LOWER(full_name) LIKE LOWER(:query) AND is_verified = true
       ORDER BY average_rating DESC

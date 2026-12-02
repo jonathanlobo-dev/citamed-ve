@@ -10,6 +10,7 @@ const exchangeRateService = require('./exchangeRateService');
 const auditService = require('./auditService');
 const { validatePaymentSettings } = require('../utils/paymentSettingsValidator');
 const { todayCaracas } = require('../utils/dateCaracas');
+const { doctorTitle } = require('../utils/doctorTitle');
 
 const {
   Payment,
@@ -100,7 +101,7 @@ async function getAppointmentSummary(appointmentId, user) {
       {
         model: User,
         as: 'doctor',
-        attributes: ['id', 'firstName', 'lastName'],
+        attributes: ['id', 'firstName', 'lastName', 'gender'],
         include: [
           {
             model: DoctorProfile,
@@ -188,7 +189,7 @@ async function getAppointmentSummary(appointmentId, user) {
       isWalkIn: appointment.isWalkIn,
       doctor: {
         id: appointment.doctor?.id,
-        name: `Dr. ${appointment.doctor?.firstName || ''} ${appointment.doctor?.lastName || ''}`.trim(),
+        name: `${doctorTitle(appointment.doctor?.gender)} ${appointment.doctor?.firstName || ''} ${appointment.doctor?.lastName || ''}`.trim(),
         specialty: docProfile.specialty?.name || 'Medicina General'
       },
       patient: {
@@ -928,7 +929,7 @@ async function listMine(user) {
       {
         model: User,
         as: 'doctor',
-        attributes: ['id', 'firstName', 'lastName'],
+        attributes: ['id', 'firstName', 'lastName', 'gender'],
         include: [
           {
             model: DoctorProfile,

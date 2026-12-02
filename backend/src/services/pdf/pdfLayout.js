@@ -49,14 +49,7 @@ function formatCaracasDateOnly(date) {
   }
 }
 
-/**
- * Título de cortesía según género
- */
-function doctorTitle(gender) {
-  if (gender === 'femenino' || gender === 'female') return 'Dra.';
-  if (gender === 'masculino' || gender === 'male') return 'Dr.';
-  return 'Dr(a).';
-}
+const { doctorTitle } = require('../../utils/doctorTitle');
 
 /**
  * Calcula la edad a partir de la fecha de nacimiento

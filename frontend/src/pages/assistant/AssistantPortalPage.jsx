@@ -27,6 +27,7 @@ import Navbar from '../../components/common/Navbar/Navbar';
 import AssistantDoctorBanner from '../../components/assistant/AssistantDoctorBanner';
 import assistantService from '../../services/assistantService';
 import toast from 'react-hot-toast';
+import { doctorTitle } from '../../utils/doctorTitle';
 
 export default function AssistantPortalPage() {
   const navigate = useNavigate();
@@ -171,7 +172,7 @@ export default function AssistantPortalPage() {
                           <div className="flex items-start justify-between gap-2">
                             <div>
                               <h3 className="font-bold text-slate-900 text-sm">
-                                Dr(a). {doc.firstName} {doc.lastName}
+                                {doctorTitle(doc.gender)} {doc.firstName} {doc.lastName}
                               </h3>
                               {specialty && (
                                 <p className="text-xs text-primary font-medium mt-0.5">
@@ -265,7 +266,7 @@ export default function AssistantPortalPage() {
                       <div>
                         <div className="flex items-center gap-2">
                           <h2 className="text-lg font-black text-slate-900">
-                            Dr(a). {currentActiveLink.doctor?.firstName}{' '}
+                            {doctorTitle(currentActiveLink.doctor?.gender)} {currentActiveLink.doctor?.firstName}{' '}
                             {currentActiveLink.doctor?.lastName}
                           </h2>
                           <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">

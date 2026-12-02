@@ -51,6 +51,7 @@ import SignatureSealCard from '../../components/doctor/SignatureSealCard';
 import useDoctorProfile from '../../hooks/useDoctorProfile';
 import specialtiesService from '../../services/specialtiesService';
 import { PUBLIC_THEMES } from '../../config/publicThemes';
+import { doctorTitle, genderOf, titleChoice } from '../../utils/doctorTitle';
 
 // ═══════════════════════════════════════════════════════════════
 // COMPONENTES REUTILIZABLES
@@ -214,7 +215,8 @@ const BasicInfoEditor = ({ profile, onSave, saving }) => {
     availableForEmergencies: profile?.availableForEmergencies || false,
     acceptingNewPatients: profile?.acceptingNewPatients ?? true,
     languages: profile?.languages || ['Español'],
-    publicTheme: profile?.publicTheme || 'citamed'
+    publicTheme: profile?.publicTheme || 'citamed',
+    title: titleChoice(genderOf(profile))
   });
 
   const [newLanguage, setNewLanguage] = useState('');
@@ -428,6 +430,25 @@ const BasicInfoEditor = ({ profile, onSave, saving }) => {
           })}
         </div>
       </div>
+
+      {/* Trato: Dr. o Dra. Si no elige, se muestra Dr(a). */}
+      <fieldset>
+        <legend className="block text-sm font-medium text-gray-700 mb-1">¿Cómo quieres que te llamen?</legend>
+        <p className="text-xs text-gray-500 mb-3">Así apareces en tu página, en el directorio, en las citas y en tus récipes.</p>
+        <div className="grid grid-cols-2 gap-3 max-w-xs">
+          {[['dr', 'Dr.'], ['dra', 'Dra.']].map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={formData.title === value}
+              onClick={() => setFormData(prev => ({ ...prev, title: value }))}
+              className={`py-2.5 border-2 rounded-xl text-sm font-semibold transition-colors ${formData.title === value ? 'border-teal-500 bg-teal-50 text-[#0D304B]' : 'border-gray-200 text-gray-700 hover:border-gray-300'}`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </fieldset>
 
       {/* Estilo de la página pública: tres opciones fijas */}
       <div>
@@ -1249,7 +1270,7 @@ const DoctorProfileEditPage = () => {
                     {profile?.profilePhoto ? (
                       <img
                         src={profile.profilePhoto}
-                        alt={`Dr. ${profile.firstName}`}
+                        alt={`${doctorTitle(genderOf(profile))} ${profile.firstName}`}
                         className="w-full h-full object-cover"
                       />
                     ) : (
@@ -1299,7 +1320,7 @@ const DoctorProfileEditPage = () => {
               </div>
 
               <h1 className="text-3xl lg:text-4xl font-extrabold text-white mb-3">
-                Dr. {profile?.firstName} {profile?.lastName}
+                {doctorTitle(genderOf(profile))} {profile?.firstName} {profile?.lastName}
               </h1>
 
               {/* Especialidades */}

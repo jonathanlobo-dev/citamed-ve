@@ -24,6 +24,7 @@ import api from '../../services/api';
 import { buildWhatsAppUrl } from '../../utils/whatsapp';
 import toast from 'react-hot-toast';
 import './AgendarCitaPage.css';
+import { doctorTitle, genderOf } from '../../utils/doctorTitle';
 
 const AgendarCitaPage = () => {
   const { doctorId } = useParams();
@@ -373,7 +374,7 @@ const AgendarCitaPage = () => {
               Tu horario quedó apartado
             </h2>
             <p className="text-gray-600 mb-1">
-              Dr(a). {doctor?.user?.firstName} {doctor?.user?.lastName}
+              {doctorTitle(genderOf(doctor))} {doctor?.user?.firstName} {doctor?.user?.lastName}
             </p>
             <p className="text-gray-800 font-semibold mb-3">
               {selectedDate?.toLocaleDateString('es-VE', {
@@ -481,7 +482,7 @@ const AgendarCitaPage = () => {
 
   // El médico aún no publicó horarios: no se piden fechas (no hay nada que reservar)
   if (doctor?.hasSchedule === false) {
-    const doctorName = `Dr(a). ${doctor?.user?.firstName || doctor?.firstName || ''} ${doctor?.user?.lastName || doctor?.lastName || ''}`.trim();
+    const doctorName = `${doctorTitle(genderOf(doctor))} ${doctor?.user?.firstName || doctor?.firstName || ''} ${doctor?.user?.lastName || doctor?.lastName || ''}`.trim();
     const officeWaUrl = buildWhatsAppUrl(doctor.whatsappNumber, `Hola ${doctorName}, te escribo desde CitaMed.`);
     return (
       <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
@@ -561,7 +562,7 @@ const AgendarCitaPage = () => {
             </div>
             <div className="min-w-0">
               <h1 className="text-xl sm:text-2xl font-bold text-gray-800">
-                Solicitar Cita con Dr(a). {doctor?.user?.firstName} {doctor?.user?.lastName}
+                Solicitar Cita con {doctorTitle(genderOf(doctor))} {doctor?.user?.firstName} {doctor?.user?.lastName}
               </h1>
               <p className="text-gray-600">{doctor?.specialty?.name || 'Medicina General'}</p>
               <div className="flex items-center gap-4 mt-2">

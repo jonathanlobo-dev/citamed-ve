@@ -36,7 +36,7 @@ async function getCompleteProfile(doctorProfileId) {
         {
           model: User,
           as: 'user',
-          attributes: ['id', 'email', 'firstName', 'lastName', 'role', 'isActive']
+          attributes: ['id', 'email', 'firstName', 'lastName', 'role', 'isActive', 'gender']
         },
         {
           model: Specialty,
@@ -192,6 +192,11 @@ async function updateBasicInfo(doctorProfileId, data) {
   }
 
   await profile.update(updateData);
+
+  // Trato que elige el médico: "Dr." o "Dra." (se guarda como género del usuario; los PDF ya lo usan)
+  if (data.title === 'dr' || data.title === 'dra') {
+    await User.update({ gender: data.title === 'dra' ? 'femenino' : 'masculino' }, { where: { id: profile.userId } });
+  }
 
   // Recalcular completitud
   await updateProfileCompleteness(doctorProfileId);
@@ -781,7 +786,7 @@ async function syncSearchCache(doctorProfileId) {
   try {
     const profile = await DoctorProfile.findByPk(doctorProfileId, {
       include: [
-        { model: User, as: 'user', attributes: ['id', 'firstName', 'lastName', 'email'] },
+        { model: User, as: 'user', attributes: ['id', 'firstName', 'lastName', 'email', 'gender'] },
         {
           model: DoctorSpecialty,
           as: 'doctorSpecialties',

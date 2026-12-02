@@ -16,6 +16,7 @@ const doctorProfileService = require('../services/doctorProfileService');
 const sharedDocumentService = require('../services/sharedDocumentService');
 const doctorSignatureService = require('../services/doctorSignatureService');
 const auditService = require('../services/auditService');
+const { doctorTitle } = require('../utils/doctorTitle');
 
 /**
  * GET /api/public/doctors/:slug
@@ -73,7 +74,7 @@ async function getDoctorBySlug(req, res) {
       doctorProfileId: profile.id,
       publicSlug: profile.publicSlug,
       publicTheme: normalizePublicTheme(profile.publicTheme),
-      name: `Dr(a). ${profile.firstName} ${profile.lastName}`,
+      name: `${doctorTitle(profile.user?.gender)} ${profile.firstName} ${profile.lastName}`,
       firstName: profile.firstName,
       lastName: profile.lastName,
       profilePhoto: profile.profilePhoto || null,
@@ -133,7 +134,7 @@ async function getAppointmentByToken(req, res) {
         {
           model: User,
           as: 'doctor',
-          attributes: ['id', 'firstName', 'lastName']
+          attributes: ['id', 'firstName', 'lastName', 'gender']
         },
         {
           model: DoctorProfile,
@@ -173,7 +174,7 @@ async function getAppointmentByToken(req, res) {
       status: appointment.status,
       confirmedVia: appointment.confirmedVia || null,
       patientFirstName: appointment.patient?.firstName || 'Paciente',
-      doctorName: `Dr(a). ${appointment.doctor?.firstName || ''} ${appointment.doctor?.lastName || ''}`.trim(),
+      doctorName: `${doctorTitle(appointment.doctor?.gender)} ${appointment.doctor?.firstName || ''} ${appointment.doctor?.lastName || ''}`.trim(),
       doctorPhoto: appointment.doctorProfile?.profilePhoto || null,
       doctorSlug: appointment.doctorProfile?.publicSlug || null,
       specialty: appointment.specialty?.name || 'Consulta Médica',

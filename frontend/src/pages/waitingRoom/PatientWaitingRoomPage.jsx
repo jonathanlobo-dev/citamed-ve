@@ -26,6 +26,7 @@ import {
 import useWaitingRoom from '../../hooks/useWaitingRoom';
 import { useAuth } from '../../context/AuthContext';
 import './PatientWaitingRoomPage.css';
+import { doctorTitle } from '../../utils/doctorTitle';
 
 const API_URL = import.meta.env.VITE_SOCKET_URL || (import.meta.env.VITE_API_URL || '').replace(/\/api\/?$/, '') || 'http://localhost:5000';
 
@@ -450,7 +451,7 @@ const PatientWaitingRoomPage = () => {
     );
   }
 
-  const doctorName = `Dr. ${appointment.doctor?.firstName || ''} ${appointment.doctor?.lastName || ''}`.trim();
+  const doctorName = `${doctorTitle(appointment.doctor?.gender)} ${appointment.doctor?.firstName || ''} ${appointment.doctor?.lastName || ''}`.trim();
   const specialty = appointment.doctorProfile?.specialty?.name || 'Medicina General';
   // Usar myQueueEntry primero, luego myPosition del WebSocket
   const position = myQueueEntry?.position || myPosition?.position || 0;

@@ -358,7 +358,7 @@ class AssistantController {
           {
             model: User,
             as: 'doctor',
-            attributes: ['id', 'firstName', 'lastName', 'email', 'phone'],
+            attributes: ['id', 'firstName', 'lastName', 'gender', 'email', 'phone'],
             include: [
               {
                 model: DoctorProfile,

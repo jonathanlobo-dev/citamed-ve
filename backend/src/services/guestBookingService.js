@@ -15,6 +15,7 @@ const { logger } = require('../config/logger');
 const { emailsEnabled } = require('../utils/appointmentEmails');
 const { todayCaracas, nowTimeCaracas } = require('../utils/dateCaracas');
 const guest = require('../utils/guestBooking');
+const { doctorTitle } = require('../utils/doctorTitle');
 
 const { User, PatientProfile, DoctorProfile, Specialty, VerificationToken, sequelize } = db;
 
@@ -67,7 +68,7 @@ async function sendClaimEmail({ user, doctorProfile, appointment }) {
     });
     const built = guest.buildGuestEmail({
       patientName: user.firstName,
-      doctorName: `Dr(a). ${doctorProfile.user.firstName} ${doctorProfile.user.lastName}`,
+      doctorName: `${doctorTitle(doctorProfile.user.gender)} ${doctorProfile.user.firstName} ${doctorProfile.user.lastName}`,
       date: appointment.appointmentDate,
       time: appointment.appointmentTime,
       location: appointment.locationAddress || doctorProfile.clinicAddress || doctorProfile.clinicName || '',
