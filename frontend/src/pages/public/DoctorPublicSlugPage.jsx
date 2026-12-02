@@ -14,6 +14,7 @@ import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { goToHome } from '../../config/appUrl';
 import { buildWhatsAppUrl } from '../../utils/whatsapp';
+import { buildMapsUrl } from '../../utils/maps';
 import {
   Stethoscope,
   MapPin,
@@ -192,14 +193,6 @@ export default function DoctorPublicSlugPage() {
                 {doctor.lastName?.[0]}
               </div>
             )}
-            {doctor.isVerified && (
-              <div
-                className="absolute bottom-0 right-0 p-1 bg-white rounded-full shadow"
-                title="Médico verificado por CitaMed"
-              >
-                <ShieldCheck className="w-5 h-5 text-teal-600" />
-              </div>
-            )}
           </div>
 
           <div className="mt-3 sm:mt-0 flex-1 min-w-0">
@@ -308,6 +301,17 @@ export default function DoctorPublicSlugPage() {
               </p>
             )}
           </div>
+          {buildMapsUrl({ clinicName: doctor.clinicName, address: doctor.clinicAddress, city: doctor.city, state: doctor.state }) && (
+            <a
+              href={buildMapsUrl({ clinicName: doctor.clinicName, address: doctor.clinicAddress, city: doctor.city, state: doctor.state })}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full py-2.5 px-4 bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-100 font-semibold text-sm rounded-xl flex items-center justify-center gap-2 transition"
+            >
+              <MapPin className="w-4 h-4" />
+              Cómo llegar
+            </a>
+          )}
         </section>
 
         {/* Biografía / Acerca de */}

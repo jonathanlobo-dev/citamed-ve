@@ -11,6 +11,7 @@
 
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { buildMapsUrl } from '../../utils/maps';
 import { goToHome } from '../../config/appUrl';
 import {
   Calendar,
@@ -318,6 +319,17 @@ export default function CitaConfirmacionPage() {
             )}
             {appointment.city && (
               <p className="text-[11px] text-slate-500">{appointment.city}</p>
+            )}
+            {buildMapsUrl({ clinicName: appointment.clinicName, address: appointment.clinicAddress, city: appointment.city }) && (
+              <a
+                href={buildMapsUrl({ clinicName: appointment.clinicName, address: appointment.clinicAddress, city: appointment.city })}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 pt-1 text-[11px] font-semibold text-primary hover:underline"
+              >
+                <MapPin className="w-3.5 h-3.5" />
+                Cómo llegar
+              </a>
             )}
           </div>
         </div>
