@@ -605,6 +605,8 @@ const PatientWaitingRoomPage = () => {
               called={isTurnActive}
               arrived={hasPhysicallyArrived || hasArrived || ['checked_in', 'waiting'].includes(currentStatus)}
               patientName={user?.firstName}
+              estimatedTime={getEstimatedEntryTime()}
+              avgMinutes={doctorStatus.avgConsultationTime}
             />
 
             {/* Estado del médico */}
