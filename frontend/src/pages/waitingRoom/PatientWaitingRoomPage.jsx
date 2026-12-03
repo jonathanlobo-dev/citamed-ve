@@ -17,10 +17,10 @@ import { confirmar } from '../../components/common/confirmar';
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import {
-  TrafficLight,
   LocationTracker,
   BreathingExercise,
   VirtualChairs,
+  SeatPlan,
   PatientPositionCard
 } from '../../components/waitingRoom';
 import useWaitingRoom from '../../hooks/useWaitingRoom';
@@ -598,14 +598,17 @@ const PatientWaitingRoomPage = () => {
         ) : (
           /* Vista Post Check-in - En cola */
           <div className="in-queue">
-            {/* Fila superior: Semáforo + Stats del Doctor */}
-            <div className="top-row">
-              <TrafficLight
-                position={position}
-                status={isMyTurn ? 'called' : currentStatus}
-                estimatedMinutes={estimatedMinutes}
-              />
+            {/* Tu turno + plano de sillas (diseño de Nacho, 03/12): tu silla avanza hacia el consultorio */}
+            <SeatPlan
+              position={position}
+              total={getQueueLength()}
+              called={isTurnActive}
+              arrived={hasPhysicallyArrived || hasArrived || ['checked_in', 'waiting'].includes(currentStatus)}
+              patientName={user?.firstName}
+            />
 
+            {/* Estado del médico */}
+            <div className="top-row">
               {/* Panel de estadísticas del doctor */}
               <div className="doctor-stats-panel">
                 <h3>Estado de la Consulta</h3>
@@ -671,14 +674,6 @@ const PatientWaitingRoomPage = () => {
                 </div>
               </div>
             </div>
-
-            {/* Sillitas virtuales - Tu posición resaltada */}
-            <VirtualChairs
-              chairs={buildChairsData()}
-              totalInQueue={getQueueLength()}
-              inConsultation={buildChairsData().some(c => c.patient?.isInConsultation)}
-              myPosition={position}
-            />
 
             {/* Fila inferior: Ubicación + Info de cita */}
             <div className="bottom-row">
