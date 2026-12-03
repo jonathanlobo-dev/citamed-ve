@@ -344,6 +344,13 @@ const createDoctor = async (data) => {
         .catch((err) => console.warn('No se pudo consultar el SACS tras el registro:', err.message));
     });
 
+    // Aviso por correo al equipo para que lo apruebe (no retrasa ni rompe el registro)
+    setImmediate(() => {
+      require('./newDoctorAlertService').notifyNewDoctor({
+        firstName: user.firstName, lastName: user.lastName, email: user.email, mppsNumber: profile.mppsNumber
+      }).catch((err) => console.warn('No se pudo avisar del médico nuevo:', err.message));
+    });
+
     // Generar token
     const token = generateToken(user);
 
