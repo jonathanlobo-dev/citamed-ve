@@ -608,3 +608,8 @@
     grid-template-columns: 1fr;
   }
 }
+
+.patient-my-btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

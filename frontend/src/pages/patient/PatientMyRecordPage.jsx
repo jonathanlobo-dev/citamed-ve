@@ -1453,7 +1453,12 @@ export default function PatientMyRecordPage() {
               type="file"
               className="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-primary/10 file:text-primary"
               accept=".pdf,.png,.jpg,.jpeg,.webp"
-              onChange={(e) => setUploadForm({ ...uploadForm, file: e.target.files?.[0] || null })}
+              onChange={(e) => {
+                const file = e.target.files?.[0] || null;
+                // Si no escribió título, se usa el nombre del archivo (sin la extensión)
+                const title = uploadForm.title.trim() || (file ? file.name.replace(/\.[^.]+$/, '').trim() : "");
+                setUploadForm({ ...uploadForm, file, title });
+              }}
               required
             />
             <span className="text-[11px] text-slate-400 block mt-1">

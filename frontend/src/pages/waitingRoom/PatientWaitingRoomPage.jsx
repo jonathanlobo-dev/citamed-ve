@@ -30,6 +30,12 @@ import { doctorTitle } from '../../utils/doctorTitle';
 
 const API_URL = import.meta.env.VITE_SOCKET_URL || (import.meta.env.VITE_API_URL || '').replace(/\/api\/?$/, '') || 'http://localhost:5000';
 
+// En Safari del iPhone (sin instalar la app) Notification no existe: usarlo sin revisar dejaba la pantalla en blanco
+const canNotify = () => typeof Notification !== 'undefined' && Notification.permission === 'granted';
+const showNotification = (title, options) => {
+  try { new Notification(title, options); } catch { /* Android solo admite avisos desde el service worker */ }
+};
+
 const PatientWaitingRoomPage = () => {
   const { appointmentId } = useParams();
   const navigate = useNavigate();
@@ -302,8 +308,8 @@ const PatientWaitingRoomPage = () => {
 
   // Marcar como "en camino" cuando el paciente sale
   const handleShouldLeave = useCallback(async () => {
-    if (Notification.permission === 'granted') {
-      new Notification('CITAMED - Sala de Espera', {
+    if (canNotify()) {
+      showNotification('CITAMED - Sala de Espera', {
         body: '¡Sal ahora! Llegarás justo a tiempo para tu cita.',
         icon: '/favicon.ico'
       });
@@ -341,8 +347,8 @@ const PatientWaitingRoomPage = () => {
       if (response.ok) {
         setHasArrived(true);
         // Mostrar notificación de éxito
-        if (Notification.permission === 'granted') {
-          new Notification('CITAMED - ¡Llegaste!', {
+        if (canNotify()) {
+          showNotification('CITAMED - ¡Llegaste!', {
             body: 'Tu llegada ha sido registrada. El doctor te llamará pronto.',
             icon: '/favicon.ico'
           });
@@ -360,8 +366,8 @@ const PatientWaitingRoomPage = () => {
 
   // Pedir permiso de notificaciones
   useEffect(() => {
-    if (Notification.permission === 'default') {
-      Notification.requestPermission();
+    if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
+      try { Promise.resolve(Notification.requestPermission()).catch(() => {}); } catch { /* Safari viejo */ }
     }
   }, []);
 
