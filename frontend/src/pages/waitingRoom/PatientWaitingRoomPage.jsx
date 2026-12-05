@@ -220,6 +220,33 @@ const PatientWaitingRoomPage = () => {
     }
   }, [myQueueEntry, appointmentId, getMyPosition]);
 
+  // Refresca mi turno y el estado de la cita sin recargar (QA Nacho 05/12): al iniciar la consulta
+  // la sala pasa a "En consulta" y al finalizar muestra "Consulta finalizada"
+  useEffect(() => {
+    if (!appointmentId || !token) return undefined;
+    const headers = { Authorization: `Bearer ${token}` };
+    const tick = async () => {
+      if (document.visibilityState === 'hidden') return;
+      try {
+        const [p, a] = await Promise.all([
+          fetch(`${API_URL}/api/waiting-room/my-position/${appointmentId}`, { headers }),
+          fetch(`${API_URL}/api/appointments/${appointmentId}`, { headers }),
+        ]);
+        if (p.ok) {
+          const d = await p.json();
+          if (d.data) setMyQueueEntry((prev) => ({ ...prev, ...d.data }));
+        }
+        if (a.ok) {
+          const d = await a.json();
+          if (d.data?.status) setAppointment((prev) => (prev && prev.status !== d.data.status ? { ...prev, status: d.data.status } : prev));
+        }
+      } catch { /* sin red: se reintenta en el próximo ciclo */ }
+    };
+    const id = setInterval(tick, 10000);
+    document.addEventListener('visibilitychange', tick);
+    return () => { clearInterval(id); document.removeEventListener('visibilitychange', tick); };
+  }, [appointmentId, token]);
+
   // Actualizar estado del doctor basado en stats
   useEffect(() => {
     if (stats) {
@@ -609,7 +636,18 @@ const PatientWaitingRoomPage = () => {
           /* Vista Post Check-in - En cola */
           <div className="in-queue">
             {/* Tu turno + plano de sillas (diseño de Nacho, 03/12): tu silla avanza hacia el consultorio */}
+            {appointment?.status === 'completed' ? (
+              <div className="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-center">
+                <p className="text-xl font-bold text-emerald-800">Consulta finalizada</p>
+                <p className="mt-1 text-sm text-slate-700">Gracias por venir. Tus documentos quedan guardados en Mi historia.</p>
+                <div className="mt-4 flex flex-col sm:flex-row gap-2 justify-center">
+                  <Link to="/paciente/mi-historia?tab=documentos" className="rounded-xl bg-[#00B9A5] px-5 py-3 font-bold text-white">Ver mis documentos</Link>
+                  <Link to="/paciente/mis-citas" className="rounded-xl border-2 border-slate-300 bg-white px-5 py-3 font-bold text-[#0D304B]">Calificar en Mis citas</Link>
+                </div>
+              </div>
+            ) : (
             <SeatPlan
+              inConsultation={currentStatus === 'in_consultation'}
               position={position}
               total={getQueueLength()}
               called={isTurnActive}
@@ -619,6 +657,7 @@ const PatientWaitingRoomPage = () => {
               estimatedTime={getEstimatedEntryTime()}
               avgMinutes={doctorStatus.avgConsultationTime}
             />
+            )}
 
             {/* Estado del médico */}
             <div className="top-row">

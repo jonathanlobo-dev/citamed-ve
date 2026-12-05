@@ -79,8 +79,9 @@ function Legend() {
   );
 }
 
-export default function SeatPlan({ position, total, called, arrived, patientName, estimatedTime, avgMinutes, onArrive, appointmentLink = '/paciente/mis-citas' }) {
+export default function SeatPlan({ position, total, called: calledProp, inConsultation, arrived, patientName, estimatedTime, avgMinutes, onArrive, appointmentLink = '/paciente/mis-citas' }) {
   const [sending, setSending] = useState(false);
+  const called = calledProp || inConsultation;
   const arrive = async () => {
     if (!onArrive || sending) return;
     setSending(true);
@@ -93,8 +94,8 @@ export default function SeatPlan({ position, total, called, arrived, patientName
   for (let i = 0; i < seats.length; i += 5) rows.push(seats.slice(i, i + 5));
   const turn = position > 0 ? String(position).padStart(2, '0') : '--';
   const signal = <img src={`/sillitas/${called ? 'llamado' : 'en-espera'}.svg`} alt="" width="56" height="22" />;
-  const statusText = called ? 'Es tu turno' : 'En espera';
-  const aheadText = called ? 'Pasa al consultorio' : ahead === 1 ? '1 persona delante' : `${ahead} personas delante`;
+  const statusText = inConsultation ? 'En consulta' : called ? 'Es tu turno' : 'En espera';
+  const aheadText = inConsultation ? 'Estás en consulta' : called ? 'Pasa al consultorio' : ahead === 1 ? '1 persona delante' : `${ahead} personas delante`;
 
   return (
     <section className="mb-6 space-y-3" aria-label="Tu lugar en la sala de espera">
@@ -106,11 +107,11 @@ export default function SeatPlan({ position, total, called, arrived, patientName
             <span className="h-6 w-px bg-emerald-300 shrink-0" />
           </>
         )}
-        <span className="flex items-center gap-2 text-slate-700"><Bell className="w-4 h-4 shrink-0" /> {called ? (arrived ? 'El médico ya sabe que vas.' : 'El médico te está llamando.') : 'Te avisaremos aquí cuando sea tu turno.'}</span>
+        <span className="flex items-center gap-2 text-slate-700"><Bell className="w-4 h-4 shrink-0" /> {inConsultation ? 'Estás en consulta con el médico.' : called ? (arrived ? 'El médico ya sabe que vas.' : 'El médico te está llamando.') : 'Te avisaremos aquí cuando sea tu turno.'}</span>
       </div>
 
       {/* Avisar al médico desde el teléfono (QA Nacho 05/12) */}
-      {onArrive && !arrived && (
+      {onArrive && !arrived && !inConsultation && (
         <button
           type="button"
           onClick={arrive}

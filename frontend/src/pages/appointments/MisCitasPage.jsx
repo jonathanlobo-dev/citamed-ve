@@ -43,6 +43,7 @@ import toast from 'react-hot-toast';
 import './MisCitasPage.css';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
 import { doctorTitle } from '../../utils/doctorTitle';
+import RateConsultationDrawer from '../../components/appointments/RateConsultationDrawer';
 
 // La posición en la cola solo tiene sentido el día de la cita (QA PAC-UX-005)
 const isTodayCaracas = (ymd) => {
@@ -64,6 +65,8 @@ const MisCitasPage = () => {
   const [selectedAppointmentForPay, setSelectedAppointmentForPay] = useState(null);
   const [payDrawerOpen, setPayDrawerOpen] = useState(false);
   const [instructionsDrawerDoc, setInstructionsDrawerDoc] = useState(null);
+  const [rateAppointment, setRateAppointment] = useState(null);
+  const [ratedIds, setRatedIds] = useState(() => new Set());
   const [loadingInstructionsAptId, setLoadingInstructionsAptId] = useState(null);
 
   useEffect(() => {
@@ -724,9 +727,9 @@ const MisCitasPage = () => {
                     )}
 
                     {/* Calificar cita completada */}
-                    {appointment.status === 'completed' && !appointment.patientRating && (
+                    {appointment.status === 'completed' && !appointment.patientRating && !ratedIds.has(appointment.id) && (
                       <button
-                        onClick={() => navigate(`/calificar/${appointment.id}`)}
+                        onClick={() => setRateAppointment(appointment)}
                         className="flex items-center gap-2 bg-yellow-100 text-yellow-700 border border-yellow-300 px-4 py-2 rounded-lg hover:bg-yellow-200 transition"
                       >
                         <Star className="w-4 h-4" />
@@ -746,6 +749,16 @@ const MisCitasPage = () => {
                           <Sparkles className="w-4 h-4 text-purple-600" />
                           {loadingInstructionsAptId === appointment.id ? 'Cargando...' : 'Ver Indicaciones'}
                         </button>
+                        {/* Informe, constancias y récipes de esta consulta (QA Nacho 05/12) */}
+                        <button
+                          onClick={() => navigate('/paciente/mi-historia?tab=documentos')}
+                          className="flex items-center gap-2 border border-slate-300 text-slate-700 bg-white px-4 py-2 rounded-lg hover:bg-slate-50 transition font-medium text-sm"
+                        >
+                          <FileText className="w-4 h-4" />
+                          Mis documentos
+                        </button>
+                        {/* Récipe: solo si el médico lo emitió */}
+                        {recipesByAppointment[appointment.id] && (<>
                         <button
                           onClick={() => handleDownloadPatientRecipe(appointment)}
                           disabled={recipeLoadingId === appointment.id}
@@ -764,6 +777,7 @@ const MisCitasPage = () => {
                           <Share2 className="w-4 h-4 text-green-600" />
                           Compartir
                         </button>
+                        </>)}
                       </>
                     )}
 
@@ -820,6 +834,12 @@ const MisCitasPage = () => {
           fetchAppointments();
           fetchMyPayments();
         }}
+      />
+
+      <RateConsultationDrawer
+        appointment={rateAppointment}
+        onClose={() => setRateAppointment(null)}
+        onRated={(id) => setRatedIds((prev) => new Set(prev).add(id))}
       />
 
       {/* Panel lateral para ver indicaciones del tratamiento (Bloque D) */}

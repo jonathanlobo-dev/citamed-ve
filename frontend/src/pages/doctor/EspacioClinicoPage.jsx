@@ -770,16 +770,24 @@ export default function EspacioClinicoPage() {
 
   // Pre-llenar informe médico con SOAP actual
   const handleOpenReportDrawer = () => {
+    // Solo lo que se midió o se escribió (QA Nacho 05/12): sin guiones ni hallazgos inventados
+    const v = vitalSigns;
+    const vitals = [
+      v.systolic && v.diastolic && `TA: ${v.systolic}/${v.diastolic} mmHg`,
+      v.heartRate && `FC: ${v.heartRate} lpm`,
+      v.respiratoryRate && `FR: ${v.respiratoryRate} rpm`,
+      v.temperature && `Temp: ${v.temperature} °C`,
+      v.oxygenSaturation && `SpO2: ${v.oxygenSaturation} %`,
+      v.weightKg && `Peso: ${v.weightKg} kg`,
+      v.heightCm && `Talla: ${v.heightCm} cm`,
+      bmiInfo.bmi && `IMC: ${bmiInfo.bmi}${bmiInfo.category ? ` (${bmiInfo.category})` : ''}`,
+    ].filter(Boolean).join(', ');
+    const exam = [soapNote.objective, vitals].filter(Boolean).join('\n') || 'No evaluado';
     const defaultBody = [
       `MOTIVO DE CONSULTA Y ENFERMEDAD ACTUAL:\n${soapNote.subjective || 'No especificado'}\n`,
-      `EXAMEN FÍSICO Y SIGNOS VITALES:\n${soapNote.objective || 'Sin hallazgos adicionales registrados'}\n` +
-        `TA: ${vitalSigns.systolic || '-'}/${vitalSigns.diastolic || '-'} mmHg, ` +
-        `FC: ${vitalSigns.heartRate || '-'} lpm, FR: ${vitalSigns.respiratoryRate || '-'} rpm, ` +
-        `Temp: ${vitalSigns.temperature || '-'} °C, SpO2: ${vitalSigns.oxygenSaturation || '-'} %, ` +
-        `Peso: ${vitalSigns.weightKg || '-'} kg, Talla: ${vitalSigns.heightCm || '-'} cm, ` +
-        `IMC: ${bmiInfo.bmi || '-'} (${bmiInfo.category || 'N/A'})\n`,
+      `EXAMEN FÍSICO Y SIGNOS VITALES:\n${exam}\n`,
       `EVALUACIÓN Y DIAGNÓSTICO:\n${soapNote.assessment || 'En estudio'}\n`,
-      `PLAN DE TRATAMIENTO E INDICACIONES:\n${soapNote.plan || 'Continuar medidas generales'}`
+      `PLAN DE TRATAMIENTO E INDICACIONES:\n${soapNote.plan || 'No especificado'}`
     ].join('\n');
 
     setReportBody(defaultBody);
@@ -4424,7 +4432,7 @@ export default function EspacioClinicoPage() {
                   <div key={doc.id} className="p-2.5 rounded border border-slate-200 bg-white flex justify-between items-center">
                     <div>
                       <span className="font-bold text-slate-800 block">{doc.title}</span>
-                      <span className="text-[10px] text-slate-500 font-mono">Código: {doc.verificationCode}</span>
+                      {doc.verificationCode ? <span className="text-[10px] text-slate-500 font-mono">Código: {doc.verificationCode}</span> : doc.type === 'attachment' && <span className="text-[10px] text-slate-500">Archivo adjunto</span>}
                     </div>
                     {doc.type !== 'attachment' && (
                       <div className="flex items-center gap-2">

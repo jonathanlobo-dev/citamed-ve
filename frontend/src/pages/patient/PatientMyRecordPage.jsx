@@ -44,7 +44,10 @@ export default function PatientMyRecordPage() {
   const [record, setRecord] = useState(null);
 
   // Tabs de navegación
-  const [activeTab, setActiveTab] = useState('consultas'); // consultas | documentos | archivos | datos_medicos
+  const [activeTab, setActiveTab] = useState(() => {
+    const t = new URLSearchParams(window.location.search).get('tab');
+    return ['consultas', 'documentos', 'archivos', 'datos_medicos'].includes(t) ? t : 'consultas';
+  }); // consultas | documentos | archivos | datos_medicos
 
   // SideDrawers
   const [selectedConsultation, setSelectedConsultation] = useState(null);
