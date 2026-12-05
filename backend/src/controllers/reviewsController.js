@@ -6,7 +6,7 @@
  */
 
 const reputationService = require('../services/reputationService');
-const logger = require('../config/logger');
+const { logger } = require('../config/logger');
 
 // ═══════════════════════════════════════════════════════════════════════════
 // ENDPOINTS PARA PACIENTES
