@@ -125,7 +125,7 @@ export default function InstallAppBanner() {
           <div className="flex-1 min-w-0">
             <p className="text-sm font-semibold text-gray-900">Instala CitaMed</p>
             <p className="text-xs text-gray-500">
-              {platform === 'ios' ? 'Agrégala a tu pantalla de inicio en 3 pasos' : 'Ábrela directo desde tu teléfono'}
+              {platform === 'ios' ? 'Hazlo tú en Safari siguiendo estos 3 pasos' : 'Ábrela directo desde tu teléfono'}
             </p>
           </div>
           {!showSteps && (
@@ -149,7 +149,7 @@ export default function InstallAppBanner() {
         {showSteps && (
           <ol className="mt-3 space-y-2">
             {steps.map((s, i) => (
-              <li key={i} className="flex items-start gap-2.5 p-2 rounded-lg bg-teal-50/60 text-xs text-gray-700">
+              <li key={i} className="flex items-start gap-2.5 px-1 text-xs text-gray-700">
                 <span className="w-5 h-5 rounded-full bg-teal-600 text-white font-bold flex items-center justify-center shrink-0 text-[11px]">
                   {i + 1}
                 </span>

@@ -5,8 +5,9 @@
  * y el plano como un cuarto con paredes, puertas, leyenda y una matica.
  * No es la forma real del consultorio: representa tu lugar en la fila.
  */
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle2, Bell, Clock, Hourglass, Armchair, CalendarDays } from 'lucide-react';
+import { CheckCircle2, Bell, Clock, Hourglass, Armchair, CalendarDays, MapPin } from 'lucide-react';
 import { buildSeats, shortName, SEATS } from './seatLayout';
 
 const NAVY = '#0D304B';
@@ -78,7 +79,13 @@ function Legend() {
   );
 }
 
-export default function SeatPlan({ position, total, called, arrived, patientName, estimatedTime, avgMinutes, appointmentLink = '/paciente/mis-citas' }) {
+export default function SeatPlan({ position, total, called, arrived, patientName, estimatedTime, avgMinutes, onArrive, appointmentLink = '/paciente/mis-citas' }) {
+  const [sending, setSending] = useState(false);
+  const arrive = async () => {
+    if (!onArrive || sending) return;
+    setSending(true);
+    try { await onArrive(); } finally { setSending(false); }
+  };
   const { seats, hiddenAhead } = buildSeats({ position, total });
   const name = shortName(patientName);
   const ahead = Math.max(0, (Number(position) || 0) - 1);
@@ -99,8 +106,21 @@ export default function SeatPlan({ position, total, called, arrived, patientName
             <span className="h-6 w-px bg-emerald-300 shrink-0" />
           </>
         )}
-        <span className="flex items-center gap-2 text-slate-700"><Bell className="w-4 h-4 shrink-0" /> {called ? 'El médico te está llamando.' : 'Te avisaremos aquí cuando sea tu turno.'}</span>
+        <span className="flex items-center gap-2 text-slate-700"><Bell className="w-4 h-4 shrink-0" /> {called ? (arrived ? 'El médico ya sabe que vas.' : 'El médico te está llamando.') : 'Te avisaremos aquí cuando sea tu turno.'}</span>
       </div>
+
+      {/* Avisar al médico desde el teléfono (QA Nacho 05/12) */}
+      {onArrive && !arrived && (
+        <button
+          type="button"
+          onClick={arrive}
+          disabled={sending}
+          className={`w-full flex items-center justify-center gap-2 rounded-xl py-3.5 text-base font-bold text-white shadow-md disabled:opacity-60 ${called ? 'bg-emerald-600 hover:bg-emerald-700 animate-pulse' : 'bg-[#00B9A5] hover:bg-[#00a593]'}`}
+        >
+          <MapPin className="w-5 h-5" />
+          {sending ? 'Avisando...' : called ? 'Ya voy' : 'Ya estoy en el consultorio'}
+        </button>
+      )}
 
       {/* Turno en el teléfono: barra compacta */}
       <div className="md:hidden grid grid-cols-4 items-center rounded-xl px-3 py-2.5 text-white text-center divide-x divide-white/20" style={{ backgroundColor: NAVY }}>

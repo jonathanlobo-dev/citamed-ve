@@ -333,11 +333,12 @@ const PatientWaitingRoomPage = () => {
 
   // Confirmar llegada física al consultorio (FASE 3)
   const handleConfirmArrival = useCallback(async () => {
-    if (!myPosition?.queueEntryId) return;
+    const queueEntryId = myQueueEntry?.queueEntryId || myPosition?.queueEntryId;
+    if (!queueEntryId) return;
 
     try {
       const response = await fetch(
-        `${API_URL}/api/waiting-room/confirm-arrival/${myPosition.queueEntryId}`,
+        `${API_URL}/api/waiting-room/confirm-arrival/${queueEntryId}`,
         {
           method: 'PUT',
           headers: { Authorization: `Bearer ${token}` }
@@ -346,6 +347,11 @@ const PatientWaitingRoomPage = () => {
 
       if (response.ok) {
         setHasArrived(true);
+        setMyQueueEntry((prev) => (prev ? {
+          ...prev,
+          status: prev.status === 'called' ? 'called' : 'checked_in',
+          checkInTime: new Date().toISOString()
+        } : prev));
         // Mostrar notificación de éxito
         if (canNotify()) {
           showNotification('CITAMED - ¡Llegaste!', {
@@ -353,11 +359,15 @@ const PatientWaitingRoomPage = () => {
             icon: '/favicon.ico'
           });
         }
+      } else {
+        const data = await response.json().catch(() => ({}));
+        alert(data.message || 'No se pudo avisar tu llegada. Intenta de nuevo.');
       }
     } catch (err) {
       console.error('Error confirming arrival:', err);
+      alert('No se pudo avisar tu llegada. Revisa tu conexión.');
     }
-  }, [myPosition, token]);
+  }, [myPosition, myQueueEntry, token]);
 
   // Handler legacy para compatibilidad
   const handleArrived = useCallback(() => {
@@ -603,7 +613,8 @@ const PatientWaitingRoomPage = () => {
               position={position}
               total={getQueueLength()}
               called={isTurnActive}
-              arrived={hasPhysicallyArrived || hasArrived || ['checked_in', 'waiting'].includes(currentStatus)}
+              arrived={hasArrived || currentStatus === 'checked_in' || Boolean(myQueueEntry?.checkInTime)}
+              onArrive={handleConfirmArrival}
               patientName={user?.firstName}
               estimatedTime={getEstimatedEntryTime()}
               avgMinutes={doctorStatus.avgConsultationTime}

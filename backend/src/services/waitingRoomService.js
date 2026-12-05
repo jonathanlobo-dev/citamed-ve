@@ -210,14 +210,17 @@ class WaitingRoomService {
 
     // El médico o la asistente también marcan "Llegó" a quien tiene cita pero no entró a la
     // cola desde su teléfono (llega al consultorio sin abrir la app). QA vio un 400 en ese caso.
-    const allowed = user && user.role !== 'patient' ? ['scheduled', 'waiting', 'en_route'] : ['waiting', 'en_route'];
+    // El paciente también avisa desde su teléfono: "Ya estoy en el consultorio" (aunque aún no haya
+    // entrado a la cola) o "Ya voy" cuando el médico ya lo llamó (QA Nacho 05/12: no tenía cómo avisar).
+    const allowed = ['scheduled', 'waiting', 'en_route', 'called'];
     if (!allowed.includes(entry.status)) {
-      const err = new Error('El paciente debe estar en cola o en camino');
+      const err = new Error('El paciente debe estar en cola, en camino o llamado');
       err.statusCode = 400;
       throw err;
     }
 
-    entry.status = 'checked_in';
+    // Si ya lo llamaron no se le quita el llamado: solo queda registrada la hora en que avisó
+    if (entry.status !== 'called') entry.status = 'checked_in';
     entry.checkInTime = new Date();
     await entry.save();
 
@@ -265,7 +268,8 @@ class WaitingRoomService {
       appointmentTime: entry.appointment.appointmentTime,
       estimatedWaitMinutes: index * (stats.avgConsultationTime || 20),
       joinedAt: entry.joinedQueueAt,
-      isCheckedIn: entry.status === 'checked_in',
+      isCheckedIn: entry.status === 'checked_in' || Boolean(entry.status === 'called' && entry.checkInTime),
+      checkInTime: entry.checkInTime || null,
       notifications: {
         fiveSent: entry.notification5Sent,
         twoSent: entry.notification2Sent,
@@ -316,6 +320,8 @@ class WaitingRoomService {
       peopleAhead,
       estimatedWaitMinutes,
       status: entry.status,
+      queueEntryId: entry.id,
+      checkInTime: entry.checkInTime || null,
       joinedAt: entry.joinedQueueAt,
       appointment: entry.appointment
     };

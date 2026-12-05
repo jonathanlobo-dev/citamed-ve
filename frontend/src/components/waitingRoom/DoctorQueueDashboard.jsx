@@ -259,6 +259,7 @@ const DoctorQueueDashboard = ({
                 <div className="patient-details">
                   <span className="patient-name">{calledPatient.patient.name}</span>
                   <span className="status-called">📢 Paciente llamado al consultorio</span>
+                  {calledPatient.isCheckedIn && <span className="text-sm font-semibold text-emerald-700">✅ El paciente avisó: ya va</span>}
                   <span className="appointment-time">Cita: {calledPatient.appointmentTime}</span>
                 </div>
               </div>

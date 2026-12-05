@@ -71,6 +71,21 @@ const MisCitasPage = () => {
     fetchMyPayments();
   }, []);
 
+  // Se actualiza sola: cada 30 s y al volver a la pantalla, para ver al momento cuando el médico
+  // confirma o llama (QA Nacho 05/12: no cambiaba hasta salir y entrar)
+  useEffect(() => {
+    const refresh = () => { if (document.visibilityState === 'visible') fetchAppointments({ silent: true }); };
+    const timer = setInterval(refresh, 30000);
+    document.addEventListener('visibilitychange', refresh);
+    window.addEventListener('focus', refresh);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', refresh);
+      window.removeEventListener('focus', refresh);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const fetchMyPayments = async () => {
     try {
       const res = await paymentService.listMine();
@@ -152,16 +167,16 @@ const MisCitasPage = () => {
       });
   }, [appointments]);
 
-  const fetchAppointments = async () => {
+  const fetchAppointments = async ({ silent = false } = {}) => {
     try {
-      setLoading(true);
+      if (!silent) setLoading(true);
       setError(null);
       const response = await appointmentService.getMyAppointments({ all: 'true' });
       setAppointments(Array.isArray(response?.data) ? response.data : []);
       fetchMyPayments();
     } catch (err) {
       console.error('Error fetching appointments:', err);
-      setError('No pudimos cargar tus citas. Por favor intenta de nuevo.');
+      if (!silent) setError('No pudimos cargar tus citas. Por favor intenta de nuevo.');
     } finally {
       setLoading(false);
     }

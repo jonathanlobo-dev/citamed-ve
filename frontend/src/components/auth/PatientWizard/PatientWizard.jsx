@@ -22,6 +22,9 @@ import PatientStep4Confirmation from './PatientStep4Confirmation';
 import authService from '../../../services/authService';
 import { useAuth } from '../../../context/AuthContext';
 
+// Sin proveedor de SMS contratado el código nunca llega: el paso de teléfono queda apagado hasta activarlo
+const PHONE_SMS_ENABLED = false;
+
 const TOTAL_STEPS = 4;
 const STEP_LABELS = [
   'Credenciales',
@@ -141,7 +144,8 @@ function PatientWizard() {
           setTimeout(() => {
             // Sin correo ni id en la URL: la página de verificación los toma de la sesión recién iniciada
             const params = new URLSearchParams();
-            if (hasPhone) params.set('verifyPhone', 'true');
+            // La verificación por SMS no está activa (no hay proveedor contratado): no se pide el código
+            if (hasPhone && PHONE_SMS_ENABLED) params.set('verifyPhone', 'true');
             if (returnTo) params.set('returnTo', returnTo);
             const query = params.toString();
             const verifyUrl = `/verificar/email${query ? `?${query}` : ''}`;
