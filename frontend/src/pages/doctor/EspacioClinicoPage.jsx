@@ -308,6 +308,11 @@ export default function EspacioClinicoPage() {
   };
 
   const isReadOnly = !isDraftMode && appointment?.status === 'completed';
+  // Consulta finalizada: las notas quedan cerradas, pero se puede emitir un récipe adicional
+  // (si se olvidó o hace falta otro). Lo ya emitido no se cambia: se anula y se emite otro.
+  const [addingRecipe, setAddingRecipe] = useState(false);
+  const [issuingExtraRecipe, setIssuingExtraRecipe] = useState(false);
+  const recipeLocked = isReadOnly && !addingRecipe;
 
   // --- Estados de Inteligencia Artificial (Bloque D) ---
   const [aiStatus, setAiStatus] = useState(null);
@@ -1315,7 +1320,7 @@ export default function EspacioClinicoPage() {
 
   // Manejadores de récipe
   const handleAddRecipeItem = () => {
-    if (isReadOnly) return;
+    if (recipeLocked) return;
     setRecipeItems((prev) => [
       ...prev,
       { medication: '', presentation: '', dose: '', frequency: '', duration: '', instructions: '' }
@@ -1323,7 +1328,7 @@ export default function EspacioClinicoPage() {
   };
 
   const handleUpdateRecipeItem = (index, field, value) => {
-    if (isReadOnly) return;
+    if (recipeLocked) return;
     setRecipeItems((prev) => {
       const copy = [...prev];
       copy[index] = { ...copy[index], [field]: value };
@@ -1332,7 +1337,7 @@ export default function EspacioClinicoPage() {
   };
 
   const handleRemoveRecipeItem = (index) => {
-    if (isReadOnly) return;
+    if (recipeLocked) return;
     setRecipeItems((prev) => prev.filter((_, i) => i !== index));
   };
 
@@ -1698,6 +1703,41 @@ export default function EspacioClinicoPage() {
     } else {
       setPatientInstructions(approvedText);
       toast.success('Indicaciones listas para el récipe');
+    }
+  };
+
+  const startExtraRecipe = () => {
+    setRecipeItems([{ medication: '', presentation: '', dose: '', frequency: '', duration: '', instructions: '' }]);
+    setRecipeIndications('');
+    setPatientInstructions('');
+    setAddingRecipe(true);
+  };
+
+  const handleIssueExtraRecipe = async () => {
+    const validItems = recipeItems.filter((i) => i.medication && i.medication.trim());
+    if (validItems.length === 0) {
+      toast.error('Agrega al menos un medicamento');
+      return;
+    }
+    setIssuingExtraRecipe(true);
+    try {
+      const prescRes = await prescriptionAPI.create({
+        appointmentId: appointment.id,
+        items: validItems,
+        indications: recipeIndications.trim() || undefined,
+        patientInstructions: patientInstructions.trim() || undefined
+      });
+      const createdPresc = prescRes.data?.data;
+      if (createdPresc?.id) {
+        prefetchDocumentPdf('prescription', createdPresc.id, prescriptionAPI.downloadPdf);
+        setIssuedPrescriptions((prev) => [createdPresc, ...prev]);
+      }
+      setAddingRecipe(false);
+      toast.success('Récipe emitido');
+    } catch (err) {
+      toast.error(err.response?.data?.message || err.response?.data?.error || 'No se pudo emitir el récipe');
+    } finally {
+      setIssuingExtraRecipe(false);
     }
   };
 
@@ -2909,7 +2949,7 @@ export default function EspacioClinicoPage() {
                 </span>
                 <Pill className="w-5 h-5 text-primary" /> Récipe Médico Electrónico
               </h2>
-              {!isReadOnly && (
+              {!recipeLocked && (
                 <div className="flex items-center gap-2 flex-wrap">
                   {aiEnabled && (
                   <>
@@ -3005,10 +3045,24 @@ export default function EspacioClinicoPage() {
               )}
             </div>
 
-            {isReadOnly ? (
-              renderIssuedPrescriptions()
+            {recipeLocked ? (
+              <div className="space-y-3">
+                {renderIssuedPrescriptions()}
+                <button
+                  type="button"
+                  onClick={startExtraRecipe}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-primary bg-primary/10 hover:bg-primary/20 rounded-lg transition"
+                >
+                  <Plus className="w-3.5 h-3.5" /> Emitir récipe adicional
+                </button>
+              </div>
             ) : (
             <div className="space-y-4">
+              {isReadOnly && (
+                <p className="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-lg p-2.5">
+                  Récipe adicional de esta consulta. Sale con su propio código QR y la fecha de hoy; lo ya emitido no cambia.
+                </p>
+              )}
               {recipeItems.map((item, idx) => (
                 <div key={idx} className="p-3.5 bg-slate-50 border border-slate-200 rounded-lg space-y-3">
                   <div className="flex items-center justify-between">
@@ -3035,7 +3089,7 @@ export default function EspacioClinicoPage() {
                         onChange={(e) => handleUpdateRecipeItem(idx, 'medication', e.target.value)}
                         placeholder="Ej. Amoxicilina + Ácido Clavulánico"
                         className="w-full text-sm px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-primary bg-white"
-                        readOnly={isReadOnly}
+                        readOnly={recipeLocked}
                       />
                     </div>
                     <div>
@@ -3046,7 +3100,7 @@ export default function EspacioClinicoPage() {
                         onChange={(e) => handleUpdateRecipeItem(idx, 'presentation', e.target.value)}
                         placeholder="Ej. Comprimidos 875/125 mg"
                         className="w-full text-sm px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-primary bg-white"
-                        readOnly={isReadOnly}
+                        readOnly={recipeLocked}
                       />
                     </div>
                     <div>
@@ -3057,7 +3111,7 @@ export default function EspacioClinicoPage() {
                         onChange={(e) => handleUpdateRecipeItem(idx, 'dose', e.target.value)}
                         placeholder="Ej. 1 comprimido"
                         className="w-full text-sm px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-primary bg-white"
-                        readOnly={isReadOnly}
+                        readOnly={recipeLocked}
                       />
                     </div>
                     <div>
@@ -3068,7 +3122,7 @@ export default function EspacioClinicoPage() {
                         onChange={(e) => handleUpdateRecipeItem(idx, 'frequency', e.target.value)}
                         placeholder="Ej. Cada 12 horas"
                         className="w-full text-sm px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-primary bg-white"
-                        readOnly={isReadOnly}
+                        readOnly={recipeLocked}
                       />
                     </div>
                     <div>
@@ -3079,7 +3133,7 @@ export default function EspacioClinicoPage() {
                         onChange={(e) => handleUpdateRecipeItem(idx, 'duration', e.target.value)}
                         placeholder="Ej. Por 7 días"
                         className="w-full text-sm px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-primary bg-white"
-                        readOnly={isReadOnly}
+                        readOnly={recipeLocked}
                       />
                     </div>
                     <div className="sm:col-span-2">
@@ -3092,7 +3146,7 @@ export default function EspacioClinicoPage() {
                         onChange={(e) => handleUpdateRecipeItem(idx, 'instructions', e.target.value)}
                         placeholder="Ej. Tomar al inicio de una comida principal"
                         className="w-full text-sm px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:border-primary bg-white"
-                        readOnly={isReadOnly}
+                        readOnly={recipeLocked}
                       />
                     </div>
                   </div>
@@ -3129,7 +3183,7 @@ export default function EspacioClinicoPage() {
                         <AlertCircle className="w-4 h-4 text-amber-600 flex-shrink-0" />
                         <span>{s.message}</span>
                       </div>
-                      {!isReadOnly && (
+                      {!recipeLocked && (
                         <div className="flex items-center gap-2 flex-shrink-0">
                           <button
                             type="button"
@@ -3162,7 +3216,7 @@ export default function EspacioClinicoPage() {
                   placeholder="Dieta blanda, abundantes líquidos, evitar exposición solar..."
                   rows={2}
                   className="w-full text-sm p-3 border border-slate-300 rounded-lg focus:outline-none focus:border-primary bg-white"
-                  readOnly={isReadOnly}
+                  readOnly={recipeLocked}
                 />
               </div>
 
@@ -3191,6 +3245,16 @@ export default function EspacioClinicoPage() {
                       Genera una guía clara, cálida y comprensible en español neutro (tú) para que el paciente sepa cómo y cuándo tomar su tratamiento, qué evitar y signos de alarma.
                     </p>
                   )}
+                </div>
+              )}
+              {isReadOnly && (
+                <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                  <button type="button" onClick={() => setAddingRecipe(false)} disabled={issuingExtraRecipe} className="px-4 py-2 text-sm font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50">
+                    Cancelar
+                  </button>
+                  <button type="button" onClick={handleIssueExtraRecipe} disabled={issuingExtraRecipe} className="px-4 py-2 text-sm font-bold text-white bg-primary rounded-lg hover:bg-primary/90 disabled:opacity-60">
+                    {issuingExtraRecipe ? 'Emitiendo...' : 'Emitir récipe'}
+                  </button>
                 </div>
               )}
             </div>
@@ -3486,7 +3550,7 @@ export default function EspacioClinicoPage() {
                             </button>
                           </>
                         )}
-                        {!isVoided && !isReadOnly && (
+                        {!isVoided && (
                           <button
                             type="button"
                             onClick={() => handleVoidDoc(doc.id)}
