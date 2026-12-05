@@ -44,6 +44,7 @@ import './MisCitasPage.css';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
 import { doctorTitle } from '../../utils/doctorTitle';
 import RateConsultationDrawer from '../../components/appointments/RateConsultationDrawer';
+import { getMyReviews } from '../../services/reviewsService';
 
 // La posición en la cola solo tiene sentido el día de la cita (QA PAC-UX-005)
 const isTodayCaracas = (ymd) => {
@@ -67,6 +68,15 @@ const MisCitasPage = () => {
   const [instructionsDrawerDoc, setInstructionsDrawerDoc] = useState(null);
   const [rateAppointment, setRateAppointment] = useState(null);
   const [ratedIds, setRatedIds] = useState(() => new Set());
+  // Consultas ya calificadas: el botón Calificar no vuelve a salir
+  useEffect(() => {
+    getMyReviews({ limit: 50 })
+      .then((res) => {
+        const list = res?.data?.reviews || [];
+        setRatedIds(new Set(list.map((r) => r.appointmentId)));
+      })
+      .catch(() => {});
+  }, []);
   const [loadingInstructionsAptId, setLoadingInstructionsAptId] = useState(null);
 
   useEffect(() => {

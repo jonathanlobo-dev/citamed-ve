@@ -21,7 +21,7 @@ exports.createReview = async (req, res) => {
     const patientId = req.user.id;
     const reviewData = req.body;
 
-    const review = await reputationService.createReview(patientId, reviewData);
+    const review = await reputationService.createReview(Number(reviewData.appointmentId), patientId, reviewData);
 
     logger.info(`Review creado por paciente ${patientId} para cita ${reviewData.appointmentId}`);
 
