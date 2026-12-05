@@ -221,13 +221,14 @@ class WaitingRoomController {
       res.json({
         success: true,
         data: {
-          queueEntryId: position.entry?.id,
+          // getPatientPosition devuelve los campos sueltos (no "entry"): antes salían vacíos
+          queueEntryId: position.queueEntryId,
           position: position.position,
-          status: position.entry?.status,
+          status: position.status,
+          checkInTime: position.checkInTime || null,
           estimatedWaitMinutes: position.estimatedWaitMinutes,
           appointmentsAhead: position.peopleAhead,
-          originalPosition: position.entry?.originalPosition,
-          joinedQueueAt: position.entry?.joinedQueueAt
+          joinedQueueAt: position.joinedAt
         }
       });
     } catch (error) {
