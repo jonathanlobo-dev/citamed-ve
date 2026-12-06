@@ -179,7 +179,7 @@ export default function SeatPlan({ position, total, called: calledProp, inConsul
       </div>
 
       <p className="sr-only" aria-live="polite">
-        {called ? 'Es tu turno, el médico te espera.' : `Silla ${turn}, ${name || 'tu silla'}, en espera. ${aheadText}.`}
+        {inConsultation ? 'Estás en consulta con el médico.' : called ? 'Es tu turno, el médico te espera.' : `Silla ${turn}, ${name || 'tu silla'}, en espera. ${aheadText}.`}
       </p>
 
       <Link
