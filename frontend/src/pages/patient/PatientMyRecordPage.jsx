@@ -23,7 +23,8 @@ import {
   Calendar,
   X,
   AlertCircle,
-  RefreshCw
+  RefreshCw,
+  Search
 } from 'lucide-react';
 import Navbar from '../../components/common/Navbar/Navbar';
 import SideDrawer from '../../components/common/SideDrawer/SideDrawer';
@@ -52,6 +53,9 @@ export default function PatientMyRecordPage() {
   // SideDrawers
   const [selectedConsultation, setSelectedConsultation] = useState(null);
   const [selectedQrDoc, setSelectedQrDoc] = useState(null);
+  // Mis consultas: buscador y cuántas se muestran (QA Nacho 06/12; el "Ver más" viene de NeosVet)
+  const [consultSearch, setConsultSearch] = useState('');
+  const [consultVisible, setConsultVisible] = useState(10);
   const [drawerType, setDrawerType] = useState(null); // 'consultation' | 'qr_modal' | 'new_allergy' | 'new_condition' | 'new_medication' | 'upload_file'
 
   // Confirmaciones cortas
@@ -102,6 +106,15 @@ export default function PatientMyRecordPage() {
       .then((res) => {
         if (res.success && res.data) {
           setRecord(res.data);
+
+          // ?consulta=<id> (botón "Ver esta consulta" de Mis citas): abre esa consulta directo
+          const wanted = new URLSearchParams(window.location.search).get('consulta');
+          const found = wanted && (res.data.consultations || []).find((c) => String(c.id) === wanted);
+          if (found) {
+            setActiveTab('consultas');
+            setSelectedConsultation(found);
+            setDrawerType('consultation');
+          }
 
           // Prefetch de PDFs para compartir instantáneamente por WhatsApp
           const docs = res.data.documents || [];
@@ -370,6 +383,18 @@ export default function PatientMyRecordPage() {
 
   const totalDocuments = documents.length + prescriptions.length;
 
+  // Busca por médico, especialidad, motivo, diagnóstico o fecha (dd/mm/aaaa)
+  const normalize = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const searchTerm = normalize(consultSearch.trim());
+  const filteredConsultations = searchTerm
+    ? consultations.filter((c) =>
+        normalize([
+          c.doctor?.fullName, c.doctor?.specialty, c.doctor?.clinicName,
+          c.reasonForVisit, c.diagnosis, formatDate(c.appointmentDate)
+        ].join(' ')).includes(searchTerm))
+    : consultations;
+  const latestConsultationId = consultations[0]?.id;
+
   return (
     <div className="patient-my-record-page">
       <Navbar />
@@ -396,7 +421,7 @@ export default function PatientMyRecordPage() {
             onClick={() => setActiveTab('consultas')}
           >
             <Stethoscope className="w-4 h-4 mr-1.5" />
-            <span>Consultas</span>
+            <span>Mis consultas</span>
             <span className="badge">{consultations.length}</span>
           </button>
           <button
@@ -431,9 +456,24 @@ export default function PatientMyRecordPage() {
         {activeTab === 'consultas' && (
           <div className="patient-my-record-section">
             <h2 className="sr-only">Mis Consultas Médicas</h2>
+            {consultations.length > 1 && (
+              <div className="relative mb-3">
+                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="search"
+                  value={consultSearch}
+                  onChange={(e) => { setConsultSearch(e.target.value); setConsultVisible(10); }}
+                  placeholder="Buscar por médico, especialidad, motivo o fecha"
+                  className="w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-9 pr-3 text-sm"
+                />
+              </div>
+            )}
+            {consultations.length > 0 && filteredConsultations.length === 0 && (
+              <p className="text-sm text-slate-500 text-center py-6">No hay consultas que coincidan con "{consultSearch}".</p>
+            )}
             {consultations.length > 0 ? (
               <div className="patient-my-consultations-list">
-                {consultations.map((c) => (
+                {filteredConsultations.slice(0, consultVisible).map((c) => (
                   <div
                     key={c.id}
                     className="patient-my-consultation-card"
@@ -458,7 +498,9 @@ export default function PatientMyRecordPage() {
                           {c.doctor?.clinicName && ` · ${c.doctor.clinicName}`}
                         </span>
                       </div>
-                      <span className="patient-my-chip-completed">Atendida</span>
+                      <span className="patient-my-chip-completed">
+                        {c.id === latestConsultationId ? 'Última consulta' : 'Atendida'}
+                      </span>
                     </div>
 
                     <div className="patient-my-consultation-body">
@@ -487,6 +529,15 @@ export default function PatientMyRecordPage() {
                     </div>
                   </div>
                 ))}
+                {filteredConsultations.length > consultVisible && (
+                  <button
+                    type="button"
+                    onClick={() => setConsultVisible((n) => n + 10)}
+                    className="w-full rounded-xl border border-slate-300 bg-white py-2.5 text-sm font-semibold text-[#0D304B]"
+                  >
+                    Ver más ({filteredConsultations.length - consultVisible} sin mostrar)
+                  </button>
+                )}
               </div>
             ) : (
               <div className="patient-my-record-empty-card">
@@ -1081,14 +1132,14 @@ export default function PatientMyRecordPage() {
                   {selectedConsultation.medicalDocuments?.map((d) => (
                     <div key={d.id} className="flex items-center justify-between p-2 bg-teal-50/50 rounded border border-teal-100">
                       <span className="text-xs font-bold text-teal-900">
-                        {d.title || d.type} #{d.verificationCode}
+                        {d.type === 'attachment' ? (d.title || 'Archivo adjunto') : `${d.title || d.type}${d.verificationCode ? ` #${d.verificationCode}` : ''}`}
                       </span>
                       <button
                         type="button"
                         className="text-xs font-semibold text-primary hover:underline"
-                        onClick={() => handleDownloadPdf(d.type, d.id, d.title)}
+                        onClick={() => (d.type === 'attachment' ? handleOpenFile(d.id) : handleDownloadPdf(d.type, d.id, d.title))}
                       >
-                        Descargar
+                        {d.type === 'attachment' ? 'Abrir' : 'Descargar'}
                       </button>
                     </div>
                   ))}

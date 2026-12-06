@@ -53,6 +53,7 @@ const AgendarCitaPage = () => {
   const [bookingSuccess, setBookingSuccess] = useState(false);
   const [newAppointmentId, setNewAppointmentId] = useState(null);
   const [queueInfo, setQueueInfo] = useState(null); // Info de cola virtual
+  const [confirmedNow, setConfirmedNow] = useState(false);
 
   // Nota: ProtectedRoute ya maneja la autenticacion, no necesitamos redirect aquí
 
@@ -327,6 +328,22 @@ const AgendarCitaPage = () => {
 
   const dayNames = ['L', 'Ma', 'Mi', 'J', 'V', 'S', 'D'];
 
+  // Tras reservar, revisa cada 15 s si el consultorio ya confirmó (QA Nacho 06/12).
+  // Solo con sesión: el invitado no puede consultar la cita y sigue por WhatsApp.
+  useEffect(() => {
+    if (!bookingSuccess || !newAppointmentId || !user || guestResult || confirmedNow) return undefined;
+    const check = async () => {
+      if (document.visibilityState === 'hidden') return;
+      try {
+        const res = await appointmentService.getById(newAppointmentId);
+        if (res?.data?.status === 'confirmed') setConfirmedNow(true);
+      } catch { /* se reintenta en el próximo ciclo */ }
+    };
+    const id = setInterval(check, 15000);
+    document.addEventListener('visibilitychange', check);
+    return () => { clearInterval(id); document.removeEventListener('visibilitychange', check); };
+  }, [bookingSuccess, newAppointmentId, user, guestResult, confirmedNow]);
+
   if (loading || authLoading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center">
@@ -363,16 +380,16 @@ const AgendarCitaPage = () => {
             animate={{ scale: 1, opacity: 1 }}
             className="max-w-md mx-auto text-center bg-white rounded-2xl shadow-xl p-8 border border-gray-100"
           >
-            <div className="w-20 h-20 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <Clock className="w-10 h-10 text-amber-600" />
+            <div className={`w-20 h-20 ${confirmedNow ? 'bg-emerald-100' : 'bg-amber-100'} rounded-full flex items-center justify-center mx-auto mb-4`}>
+              {confirmedNow ? <Check className="w-10 h-10 text-emerald-600" /> : <Clock className="w-10 h-10 text-amber-600" />}
             </div>
 
-            <div className="inline-block px-3 py-1 bg-amber-50 border border-amber-200 text-amber-800 rounded-full text-xs font-semibold uppercase tracking-wider mb-3">
-              ⏳ Solicitud enviada
+            <div className={`inline-block px-3 py-1 border rounded-full text-xs font-semibold uppercase tracking-wider mb-3 ${confirmedNow ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-amber-50 border-amber-200 text-amber-800'}`}>
+              {confirmedNow ? '✅ Cita confirmada' : '⏳ Solicitud enviada'}
             </div>
 
             <h2 className="text-2xl font-bold text-gray-800 mb-2">
-              Tu horario quedó apartado
+              {confirmedNow ? 'Tu cita está confirmada' : 'Tu horario quedó apartado'}
             </h2>
             <p className="text-gray-600 mb-1">
               {doctorTitle(genderOf(doctor))} {doctor?.user?.firstName} {doctor?.user?.lastName}
@@ -395,6 +412,15 @@ const AgendarCitaPage = () => {
               </div>
             )}
 
+            {confirmedNow ? (
+            <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-sm text-emerald-900 text-left mb-6">
+              <p className="font-semibold mb-1 flex items-center gap-1.5">
+                <Check className="w-4 h-4 text-emerald-600" />
+                Cita confirmada
+              </p>
+              <p className="text-emerald-700 text-xs leading-relaxed">El consultorio confirmó tu cita. Te esperamos.</p>
+            </div>
+            ) : (
             <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 text-sm text-blue-900 text-left mb-6">
               <p className="font-semibold mb-1 flex items-center gap-1.5">
                 <AlertCircle className="w-4 h-4 text-blue-600" />
@@ -404,6 +430,7 @@ const AgendarCitaPage = () => {
                 Nadie más puede tomar esta hora. El médico o su asistente confirmará tu cita pronto.{guestResult ? '' : <> Puedes seguir el estado en <strong>Mis Citas</strong>.</>}
               </p>
             </div>
+            )}
 
             {/* Info de Cola Virtual */}
             {queueInfo && (

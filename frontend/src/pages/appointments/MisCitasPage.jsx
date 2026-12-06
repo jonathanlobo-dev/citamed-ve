@@ -394,11 +394,17 @@ const MisCitasPage = () => {
     try {
       const res = await prescriptionAPI.getByAppointment(appointment.id);
       const list = res.data?.data || [];
-      if (list.length === 0 || !list[0].patientInstructions) {
-        toast('Esta consulta no tiene indicaciones de tratamiento registradas.');
+      // Junta las indicaciones de todos los récipes de la consulta, incluido el adicional (QA Nacho 06/12)
+      const texts = list.map((p) => (p.patientInstructions || p.indications || '').trim()).filter(Boolean);
+      if (texts.length === 0) {
+        // Sin récipe con indicaciones: abre la consulta, que muestra el plan del médico
+        navigate(`/paciente/mi-historia?consulta=${appointment.id}`);
         return;
       }
-      setInstructionsDrawerDoc(list[0]);
+      setInstructionsDrawerDoc({
+        verificationCode: list.map((p) => p.verificationCode).filter(Boolean).join(', '),
+        patientInstructions: texts.join('\n\n'),
+      });
     } catch (err) {
       console.error('Error al cargar indicaciones:', err);
       toast.error('No se pudieron cargar las indicaciones');
@@ -761,11 +767,11 @@ const MisCitasPage = () => {
                         </button>
                         {/* Informe, constancias y récipes de esta consulta (QA Nacho 05/12) */}
                         <button
-                          onClick={() => navigate('/paciente/mi-historia?tab=documentos')}
+                          onClick={() => navigate(`/paciente/mi-historia?consulta=${appointment.id}`)}
                           className="flex items-center gap-2 border border-slate-300 text-slate-700 bg-white px-4 py-2 rounded-lg hover:bg-slate-50 transition font-medium text-sm"
                         >
                           <FileText className="w-4 h-4" />
-                          Mis documentos
+                          Ver esta consulta
                         </button>
                         {/* Récipe: solo si el médico lo emitió */}
                         {recipesByAppointment[appointment.id] && (<>

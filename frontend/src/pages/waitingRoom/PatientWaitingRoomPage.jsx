@@ -510,7 +510,9 @@ const PatientWaitingRoomPage = () => {
   const isPending = appointment?.status === 'pending';
   // Determinar si el usuario necesita confirmar llegada (está en cola pero no ha hecho check-in físico)
   const needsArrivalConfirmation = myQueueEntry && ['scheduled', 'en_route'].includes(currentStatus) && isToday && isConfirmed;
-  const isTurnActive = isMyTurn || currentStatus === 'called';
+  // Al iniciar o finalizar la consulta ya no es "tu turno" ni se puede cancelar (QA Nacho 06/12)
+  const consultationStarted = ['in_consultation', 'completed'].includes(currentStatus) || appointment?.status === 'completed';
+  const isTurnActive = (isMyTurn || currentStatus === 'called') && !consultationStarted;
 
   return (
     <div className="waiting-room-page enterprise">
@@ -821,9 +823,11 @@ const PatientWaitingRoomPage = () => {
                       Confirmar Llegada
                     </button>
                   )}
-                  <button onClick={handleCancelTurn} className="btn-cancel">
-                    Cancelar turno
-                  </button>
+                  {!consultationStarted && (
+                    <button onClick={handleCancelTurn} className="btn-cancel">
+                      Cancelar turno
+                    </button>
+                  )}
                 </div>
               </div>
             </div>

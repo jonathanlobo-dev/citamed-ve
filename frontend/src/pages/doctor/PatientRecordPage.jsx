@@ -1446,23 +1446,24 @@ export default function PatientRecordPage() {
                   {selectedConsultation.medicalDocuments?.map((d) => (
                     <div key={d.id} className="flex items-center justify-between p-2 bg-slate-50 rounded">
                       <span className="text-xs font-medium">
-                        {d.title || d.type} #{d.verificationCode}
+                        {d.type === 'attachment' ? (d.title || 'Archivo adjunto') : `${d.title || d.type}${d.verificationCode ? ` #${d.verificationCode}` : ''}`}
                       </span>
                       <div className="flex gap-2">
+                        {/* Los adjuntos (PDF o foto subidos) se abren por su enlace; no son documentos generados (QA Nacho 06/12) */}
                         <button
                           type="button"
                           className="text-xs text-primary font-semibold hover:underline"
-                          onClick={() => handleDownloadPdf(d.type, d.id, d.title)}
+                          onClick={() => (d.type === 'attachment' ? handleOpenFile(d.id) : handleDownloadPdf(d.type, d.id, d.title))}
                         >
-                          Descargar
+                          {d.type === 'attachment' ? 'Abrir' : 'Descargar'}
                         </button>
-                        <button
+                        {d.type !== 'attachment' && <button
                           type="button"
                           className="text-xs text-teal-600 font-semibold hover:underline"
                           onClick={() => handleShare(d.type, d)}
                         >
                           WhatsApp
-                        </button>
+                        </button>}
                       </div>
                     </div>
                   ))}
