@@ -503,6 +503,7 @@ export default function PatientMyRecordPage() {
                       </span>
                     </div>
 
+                    {(c.diagnosis || c.treatment || c.soapNote?.plan) && (
                     <div className="patient-my-consultation-body">
                       {c.diagnosis && (
                         <div className="patient-my-consultation-field">
@@ -515,6 +516,7 @@ export default function PatientMyRecordPage() {
                         </div>
                       )}
                     </div>
+                    )}
 
                     <div className="patient-my-consultation-footer">
                       <div className="text-xs text-slate-500">
@@ -1074,7 +1076,8 @@ export default function PatientMyRecordPage() {
             )}
 
             {/* Examen físico */}
-            {selectedConsultation.physicalExam && typeof selectedConsultation.physicalExam === 'object' && (
+            {selectedConsultation.physicalExam && typeof selectedConsultation.physicalExam === 'object' &&
+              Object.values(selectedConsultation.physicalExam).some((v) => v && v.status && v.status !== 'not_evaluated') && (
               <div>
                 <span className="text-xs font-bold text-slate-700 uppercase block mb-1">
                   Examen Físico Evaluado

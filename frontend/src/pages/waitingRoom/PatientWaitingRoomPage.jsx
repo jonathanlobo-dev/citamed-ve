@@ -643,7 +643,7 @@ const PatientWaitingRoomPage = () => {
                 <p className="text-xl font-bold text-emerald-800">Consulta finalizada</p>
                 <p className="mt-1 text-sm text-slate-700">Gracias por venir. Tus documentos quedan guardados en Mi historia.</p>
                 <div className="mt-4 flex flex-col sm:flex-row gap-2 justify-center">
-                  <Link to="/paciente/mi-historia?tab=documentos" className="rounded-xl bg-[#00B9A5] px-5 py-3 font-bold text-white">Ver mis documentos</Link>
+                  <Link to={`/paciente/mi-historia?consulta=${appointmentId}`} className="rounded-xl bg-[#00B9A5] px-5 py-3 font-bold text-white">Ver esta consulta</Link>
                   <Link to="/paciente/mis-citas" className="rounded-xl border-2 border-slate-300 bg-white px-5 py-3 font-bold text-[#0D304B]">Calificar en Mis citas</Link>
                 </div>
               </div>
