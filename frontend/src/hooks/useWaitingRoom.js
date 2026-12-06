@@ -1,5 +1,5 @@
 /**
- * useWaitingRoom Hook - CITAMED.VE
+ * useWaitingRoom Hook - CitaMed
  * M03 - Sala de Espera Virtual
  *
  * Hook para manejar la conexión WebSocket de la sala de espera con
@@ -120,7 +120,7 @@ const useWaitingRoom = (token, userRole, initialOptions = {}) => {
 
       // Notificación del navegador
       if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-        new Notification('CITAMED - ¡Es tu turno!', {
+        new Notification('CitaMed - ¡Es tu turno!', {
           body: data.message || 'Por favor dirígete al consultorio.',
           icon: '/favicon.ico'
         });
@@ -133,7 +133,7 @@ const useWaitingRoom = (token, userRole, initialOptions = {}) => {
           ? '¡Eres el siguiente! Prepárate.'
           : `Faltan ${data.position} personas para tu turno.`;
 
-        new Notification('CITAMED - Prepárate', {
+        new Notification('CitaMed - Prepárate', {
           body: message,
           icon: '/favicon.ico'
         });

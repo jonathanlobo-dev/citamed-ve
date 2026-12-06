@@ -1,5 +1,5 @@
 /**
- * TwoFactorSettings - CITAMED.VE
+ * TwoFactorSettings - CitaMed
  * M01 Sub-Partida 2.4.1
  *
  * Componente de configuración 2FA con 3 estados:
@@ -117,7 +117,7 @@ function TwoFactorSettings() {
   // Descargar backup codes como archivo
   const handleDownloadCodes = useCallback(() => {
     const codes = setupData.backupCodes.join('\n');
-    const content = `CITAMED.VE - Códigos de Respaldo 2FA
+    const content = `CitaMed - Códigos de Respaldo 2FA
 ======================================
 Fecha: ${new Date().toLocaleDateString('es-VE')}
 

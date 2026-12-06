@@ -1,5 +1,5 @@
 /**
- * RegistroPage - CITAMED.VE
+ * RegistroPage - CitaMed
  * M01.3 Registro Multi-Paso
  *
  * Página de selección de tipo de cuenta y wizards de registro:
@@ -59,7 +59,7 @@ function RoleSelector({ onSelect }) {
     <div className="w-full max-w-4xl mx-auto">
       <div className="text-center mb-10">
         <h1 className="text-3xl md:text-4xl font-bold text-gray-800 mb-3">
-          Crea tu cuenta en <span className="text-primary">CITAMED</span>
+          Crea tu cuenta en <span className="text-primary">CitaMed</span>
           <span className="text-accent">.VE</span>
         </h1>
         <p className="text-gray-600 text-lg">

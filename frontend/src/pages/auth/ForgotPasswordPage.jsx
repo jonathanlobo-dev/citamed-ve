@@ -1,5 +1,5 @@
 /**
- * ForgotPasswordPage - CITAMED.VE
+ * ForgotPasswordPage - CitaMed
  * M01 Sub-Partida 2.4.2
  *
  * Página para solicitar recuperación de contraseña
@@ -303,7 +303,7 @@ function ForgotPasswordPage() {
       <>
         <div className="text-center mb-8">
           <h1 className="text-3xl font-extrabold text-primary mb-2">
-            CITAMED<span className="text-accent">.VE</span>
+            Cita<span className="text-accent">Med</span>
           </h1>
           <h2 className="text-xl font-semibold text-gray-900 mb-2">
             ¿Olvidaste tu contraseña?

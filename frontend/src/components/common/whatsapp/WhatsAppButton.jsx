@@ -1,5 +1,5 @@
 /**
- * 💬 WHATSAPP BUTTON - CITAMED.VE
+ * 💬 WHATSAPP BUTTON - CitaMed
  * Botón flotante verde en esquina inferior derecha
  */
 
@@ -7,7 +7,7 @@ import './WhatsAppButton.css';
 
 function WhatsAppButton() {
   const phoneNumber = '584122163031'; // Formato internacional sin +
-  const message = '¡Hola! Me interesa conocer más sobre CITAMED.VE';
+  const message = '¡Hola! Me interesa conocer más sobre CitaMed';
   
   const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
 

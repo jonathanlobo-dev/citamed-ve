@@ -1,5 +1,5 @@
 /**
- * LandingPage - CITAMED.VE
+ * LandingPage - CitaMed
  * Página de presentación (citamedve.app). Solo cuenta qué es CitaMed y lleva al sistema
  * (app.citamedve.app) para iniciar sesión, crear cuenta o buscar médico.
  * Solo se muestra lo que ya existe en la plataforma.
@@ -319,7 +319,7 @@ function LandingPage() {
       <footer className="bg-slate-900 text-slate-400">
         <div className="max-w-6xl mx-auto px-4 py-10 flex flex-col md:flex-row gap-6 md:items-center md:justify-between">
           <div>
-            <p className="text-xl font-extrabold text-white">CITAMED<span className="text-accent">.VE</span></p>
+            <p className="text-xl font-extrabold text-white">Cita<span className="text-accent">Med</span></p>
             <p className="text-sm mt-1">Plataforma de salud que conecta médicos y pacientes en Venezuela.</p>
           </div>
           <nav className="flex flex-wrap gap-x-6 gap-y-2 text-sm">

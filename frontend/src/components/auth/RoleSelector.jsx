@@ -4,7 +4,7 @@ import { ChevronDown, User, Stethoscope, Building2, Pill, FlaskConical, Shield, 
 
 /**
  * RoleSelector Component
- * Selector elegante de rol para registro multi-paso en CITAMED.VE
+ * Selector elegante de rol para registro multi-paso en CitaMed
  * 
  * @param {Function} onRoleSelect - Callback cuando se selecciona un rol
  * @param {String} selectedRole - Rol actualmente seleccionado
@@ -13,7 +13,7 @@ import { ChevronDown, User, Stethoscope, Building2, Pill, FlaskConical, Shield, 
 const RoleSelector = ({ onRoleSelect, selectedRole }) => {
   const [isOpen, setIsOpen] = useState(false);
 
-  // ⭐ ROLES COMPLETOS DE CITAMED.VE
+  // ⭐ ROLES COMPLETOS DE CitaMed
   const roles = [
     {
       id: 'patient',
@@ -107,7 +107,7 @@ const RoleSelector = ({ onRoleSelect, selectedRole }) => {
     <div className="w-full max-w-md mx-auto" onBlur={handleBlur}>
       {/* Label */}
       <label className="block text-sm font-semibold text-gray-700 mb-2">
-        ¿Cómo deseas registrarte en CITAMED.VE?
+        ¿Cómo deseas registrarte en CitaMed?
       </label>
 
       {/* Dropdown Button */}

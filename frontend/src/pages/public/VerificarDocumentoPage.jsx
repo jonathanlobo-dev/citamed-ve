@@ -130,7 +130,7 @@ export default function VerificarDocumentoPage() {
               <ShieldCheck className="w-5 h-5 text-white" />
             </div>
             <span className="verificar-doc-brand">
-              CITAMED<span className="text-teal-400">.VE</span>
+              Cita<span className="text-teal-400">Med</span>
             </span>
           </a>
           <span className="verificar-doc-badge">Verificación Oficial de Documentos</span>

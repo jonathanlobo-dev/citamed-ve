@@ -101,7 +101,7 @@ function SegurosPage() {
           >
             <h2 className="text-2xl font-bold text-gray-900 mb-4 flex items-center gap-2">
               <Shield className="w-8 h-8 text-primary" />
-              Red de Seguros CITAMED.VE
+              Red de Seguros CitaMed
             </h2>
             <p className="text-gray-700 leading-relaxed mb-4">
               Estamos construyendo alianzas estratégicas con las principales aseguradoras del país.

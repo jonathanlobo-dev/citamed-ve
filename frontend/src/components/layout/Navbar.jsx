@@ -1,5 +1,5 @@
 /**
- * 🧭 NAVBAR - CITAMED.VE
+ * 🧭 NAVBAR - CitaMed
  * Navegación principal sticky con smooth scroll
  */
 
@@ -40,9 +40,9 @@ function Navbar() {
         {/* Logo */}
         <div className="navbar-brand" onClick={() => scrollToSection('hero')}>
           {/* TODO: Reemplazar con tu logo */}
-          {/* <img src="/logo.png" alt="CITAMED.VE" className="navbar-logo-img" /> */}
+          {/* <img src="/logo.png" alt="CitaMed" className="navbar-logo-img" /> */}
           <span className="brand-icon">🏥</span>
-          <span className="brand-text">CITAMED</span>
+          <span className="brand-text">CitaMed</span>
           <span className="brand-accent">.VE</span>
         </div>
 

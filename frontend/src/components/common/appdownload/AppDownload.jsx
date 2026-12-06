@@ -1,5 +1,5 @@
 /**
- * 📱 APP DOWNLOAD - CITAMED.VE
+ * 📱 APP DOWNLOAD - CitaMed
  * Sección para instalar la PWA (Progressive Web App)
  */
 
@@ -50,7 +50,7 @@ function AppDownload() {
         <div className="app-download-content">
           <div className="app-download-text">
             <h2 className="app-download-title">
-              📱 Lleva CITAMED.VE en tu Bolsillo
+              📱 Lleva CitaMed en tu Bolsillo
             </h2>
             <p className="app-download-description">
               Instala nuestra app y accede más rápido a tu salud desde cualquier lugar. 
@@ -114,7 +114,7 @@ function AppDownload() {
                 <div className="install-icon">🌐</div>
                 <h3>Accede desde el Navegador</h3>
                 <p>
-                  También puedes usar CITAMED.VE directamente desde tu navegador favorito.
+                  También puedes usar CitaMed directamente desde tu navegador favorito.
                   Guarda esta página en tus favoritos para acceso rápido.
                 </p>
                 <Button 
@@ -134,7 +134,7 @@ function AppDownload() {
                 <div className="phone-notch"></div>
                 <div className="phone-content">
                   <div className="mockup-app-header">
-                    <span className="mockup-logo">CITAMED<span className="mockup-accent">.VE</span></span>
+                    <span className="mockup-logo">Cita<span className="mockup-accent">Med</span></span>
                   </div>
                   <div className="mockup-card">
                     <div className="mockup-card-header">📅 Próxima Cita</div>

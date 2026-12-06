@@ -1,5 +1,5 @@
 /**
- * PatientWaitingRoomPage - CITAMED.VE
+ * PatientWaitingRoomPage - CitaMed
  * M03 - Sala de Espera Virtual Enterprise
  *
  * LA JOYA DE LA CORONA - Experiencia completa del paciente:
@@ -336,7 +336,7 @@ const PatientWaitingRoomPage = () => {
   // Marcar como "en camino" cuando el paciente sale
   const handleShouldLeave = useCallback(async () => {
     if (canNotify()) {
-      showNotification('CITAMED - Sala de Espera', {
+      showNotification('CitaMed - Sala de Espera', {
         body: '¡Sal ahora! Llegarás justo a tiempo para tu cita.',
         icon: '/favicon.ico'
       });
@@ -381,7 +381,7 @@ const PatientWaitingRoomPage = () => {
         } : prev));
         // Mostrar notificación de éxito
         if (canNotify()) {
-          showNotification('CITAMED - ¡Llegaste!', {
+          showNotification('CitaMed - ¡Llegaste!', {
             body: 'Tu llegada ha sido registrada. El doctor te llamará pronto.',
             icon: '/favicon.ico'
           });
@@ -848,7 +848,7 @@ const PatientWaitingRoomPage = () => {
       </main>
 
       <footer className="wr-footer">
-        <p>CITAMED.VE - Sala de Espera Virtual</p>
+        <p>CitaMed - Sala de Espera Virtual</p>
       </footer>
     </div>
   );

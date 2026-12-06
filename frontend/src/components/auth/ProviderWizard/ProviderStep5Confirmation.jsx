@@ -1,5 +1,5 @@
 /**
- * ProviderStep5Confirmation - CITAMED.VE
+ * ProviderStep5Confirmation - CitaMed
  * M01.3 Registro Multi-Paso
  *
  * Paso 5: Confirmación
@@ -156,7 +156,7 @@ function ProviderStep5Confirmation({
           <span className="text-sm text-gray-700">
             Confirmo que toda la información proporcionada es correcta y verdadera.
             Entiendo que mi cuenta quedará en estado de <strong>revisión</strong> hasta que el equipo
-            de CITAMED.VE verifique la documentación de mi empresa (RIF, permisos sanitarios, etc.).
+            de CitaMed verifique la documentación de mi empresa (RIF, permisos sanitarios, etc.).
           </span>
         </label>
         {errors.confirmInfo && (

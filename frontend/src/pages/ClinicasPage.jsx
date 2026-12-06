@@ -116,7 +116,7 @@ function ClinicasPage() {
           >
             <h2 className="text-2xl font-bold text-gray-900 mb-4 flex items-center gap-2">
               <Building2 className="w-8 h-8 text-primary" />
-              Red de Clínicas CITAMED.VE
+              Red de Clínicas CitaMed
             </h2>
             <p className="text-gray-700 leading-relaxed mb-4">
               Nuestra red de clínicas afiliadas está en construcción. Próximamente tendrás acceso a:
@@ -132,7 +132,7 @@ function ClinicasPage() {
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-accent mt-1">✓</span>
-                <span>Descuentos especiales para usuarios CITAMED</span>
+                <span>Descuentos especiales para usuarios CitaMed</span>
               </li>
               <li className="flex items-start gap-2">
                 <span className="text-accent mt-1">✓</span>

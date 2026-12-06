@@ -1,5 +1,5 @@
 /**
- * ActivarAsistentePage.jsx - CITAMED.VE
+ * ActivarAsistentePage.jsx - CitaMed
  * M01 / Semana 9 - La asistente invitada define su contraseña desde el enlace del correo
  */
 
@@ -60,7 +60,7 @@ export default function ActivarAsistentePage() {
       <div className="w-full max-w-md bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-5">
         <div className="text-center">
           <h1 className="text-2xl font-extrabold text-primary">
-            CITAMED<span className="text-accent">.VE</span>
+            Cita<span className="text-accent">Med</span>
           </h1>
         </div>
 
