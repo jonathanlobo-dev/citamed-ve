@@ -194,15 +194,22 @@ export default function PatientRecordPage() {
   };
 
   // Abrir archivo adjunto en nueva pestaña con URL firmada
+  // La pestaña se abre en el mismo toque y luego se carga el archivo: abrirla tras esperar
+  // al servidor hacía que el navegador la bloqueara (igual que en Mi historia, QA 23/11)
   const handleOpenFile = async (docId) => {
+    const win = window.open('', '_blank');
     try {
       const res = await medicalDocumentService.getFileSignedUrl(docId);
       if (res.success && res.data?.signedUrl) {
-        window.open(res.data.signedUrl, '_blank', 'noopener,noreferrer');
+        if (win) win.location.href = res.data.signedUrl;
+        else window.location.href = res.data.signedUrl;
+        return;
       }
+      throw new Error('Sin enlace');
     } catch (err) {
+      if (win) win.close();
       console.error('Error al abrir archivo adjunto:', err);
-      alert('Error al abrir el archivo adjunto.');
+      alert('No pudimos abrir el archivo. Intenta de nuevo en unos segundos.');
     }
   };
 
@@ -1369,7 +1376,8 @@ export default function PatientRecordPage() {
             )}
 
             {/* Examen Físico (Solo sistemas evaluados) */}
-            {selectedConsultation.physicalExam && typeof selectedConsultation.physicalExam === 'object' && (
+            {selectedConsultation.physicalExam && typeof selectedConsultation.physicalExam === 'object' &&
+              Object.values(selectedConsultation.physicalExam).some((v) => v && v.status && v.status !== 'not_evaluated') && (
               <div>
                 <h3 className="text-xs font-bold text-primary uppercase tracking-wider border-b pb-1 mb-2">
                   Examen Físico por Sistemas
