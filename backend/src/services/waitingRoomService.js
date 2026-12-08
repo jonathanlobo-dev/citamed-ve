@@ -12,7 +12,7 @@ const { getIO } = require('../config/socket');
 const { WAITING_ROOM_EVENTS } = require('../socket/events');
 const { todayCaracas, nowMinutesCaracas } = require('../utils/dateCaracas');
 const appointmentService = require('./appointmentService');
-const pushService = require('./pushService');
+const notificationService = require('./notificationService');
 
 const { WaitingQueue, Appointment, User, DoctorProfile } = db;
 
@@ -224,6 +224,14 @@ class WaitingRoomService {
     if (entry.status !== 'called') entry.status = 'checked_in';
     entry.checkInTime = new Date();
     await entry.save();
+
+    // Aviso al médico solo cuando el que avisa es el paciente (si lo marca el consultorio, ya lo sabe)
+    if (!user || user.role === 'patient') {
+      notificationService.nameOf(entry.patientId).then((name) => notificationService.notify(entry.doctorId, {
+        type: 'patient_arrived', title: 'Paciente en el consultorio',
+        body: `${name} avisó que ya llegó.`, url: '/medico/sala-espera', tag: `llegada-${entry.id}`
+      })).catch(() => {});
+    }
 
     // Notificar al doctor y sala pública
     this._emitQueueUpdate(entry.doctorId);
@@ -589,12 +597,13 @@ class WaitingRoomService {
     // Aviso push para quien salió de la app (QA Nacho 08/12)
     if (event === WAITING_ROOM_EVENTS.WR_YOUR_TURN || event === WAITING_ROOM_EVENTS.WR_ALMOST_YOUR_TURN) {
       const turn = event === WAITING_ROOM_EVENTS.WR_YOUR_TURN;
-      pushService.sendToUser(patientId, {
+      notificationService.notifyLater(patientId, {
+        type: turn ? 'turn' : 'almost_turn',
         title: turn ? '¡Es tu turno!' : 'Ya casi es tu turno',
         body: (data && data.message) || (turn ? 'Dirígete al consultorio.' : 'Prepárate para tu consulta.'),
         url: data && data.appointmentId ? `/sala-espera/${data.appointmentId}` : '/paciente/mis-citas',
         tag: turn ? 'turno' : 'casi-turno'
-      }).catch(() => {});
+      });
     }
   }
 

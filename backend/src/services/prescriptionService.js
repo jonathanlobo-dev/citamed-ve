@@ -111,6 +111,11 @@ async function createPrescription({ appointmentId, user, items, indications, pat
   // El encabezado queda como estaba al emitir: si el médico cambia su perfil, la copia no cambia
   const full = await getPrescriptionWithDetails(prescription.id);
   await full.update({ issuedHeader: { ...extractDoctorData(full.doctor, full.appointment), logoImageId } });
+  require('./notificationService').notifyLater(appointment.patientId, {
+    type: 'prescription', title: 'Tienes un récipe nuevo',
+    body: 'Tu médico emitió un récipe. Lo encuentras en Mi historia.',
+    url: `/paciente/mi-historia?consulta=${appointment.id}`, tag: `recipe-${appointment.id}`
+  });
   return full;
 }
 

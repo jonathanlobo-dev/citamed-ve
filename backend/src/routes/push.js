@@ -34,8 +34,8 @@ router.post('/unsubscribe', authenticateToken, async (req, res) => {
 router.post('/test', authenticateToken, async (req, res) => {
   const sent = await pushService.sendToUser(req.user.id, {
     title: 'CitaMed',
-    body: 'Listo. Así te avisaremos cuando sea tu turno.',
-    url: '/paciente/mis-citas',
+    body: 'Listo. Así te llegarán los avisos de CitaMed.',
+    url: '/',
     tag: 'prueba'
   });
   res.json({ success: true, data: { sent } });

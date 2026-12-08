@@ -45,7 +45,6 @@ import ConfirmDialog from '../../components/common/ConfirmDialog';
 import { doctorTitle } from '../../utils/doctorTitle';
 import RateConsultationDrawer from '../../components/appointments/RateConsultationDrawer';
 import { getMyReviews } from '../../services/reviewsService';
-import PushOptIn from '../../components/common/PushOptIn';
 
 // La posición en la cola solo tiene sentido el día de la cita (QA PAC-UX-005)
 const isTodayCaracas = (ymd) => {
@@ -463,8 +462,6 @@ const MisCitasPage = () => {
             Gestiona y visualiza tus citas médicas
           </p>
         </motion.div>
-
-        <PushOptIn className="mb-6" />
 
         {/* Filtros */}
         <div className="flex flex-wrap gap-2 mb-6">

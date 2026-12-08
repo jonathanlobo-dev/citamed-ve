@@ -140,6 +140,11 @@ class ReminderService {
 
       if (ok) {
         summary.sent += 1;
+        require('./notificationService').notifyLater(appointment.patientId, {
+          type: 'reminder', title: 'Mañana tienes cita',
+          body: `Tu cita es el ${require('./notificationService').whenText(appointment.appointmentDate, appointment.appointmentTime)}.`,
+          url: '/paciente/mis-citas', tag: `recordatorio-${appointment.id}`
+        });
       } else {
         // No salió: se devuelve la cita a "sin recordar" para reintentar en la próxima pasada
         await Appointment.update({ reminderSent: false, reminderSentAt: null }, { where: { id: appointment.id } });

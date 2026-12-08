@@ -13,6 +13,7 @@ import { Home, CalendarDays, FileHeart, Stethoscope, UserCog } from 'lucide-reac
 import { useAuth } from '../../context/AuthContext';
 import { goToHome } from '../../config/appUrl';
 import { PATIENT_SECTIONS, patientSectionFor, showPatientNav } from '../../config/patientNav';
+import NotificationsBell from '../common/NotificationsBell';
 
 const ICONS = {
   inicio: Home,
@@ -79,6 +80,8 @@ export default function PatientNavBar() {
               );
             })}
           </ul>
+
+          <div className="ml-auto"><NotificationsBell tone="dark" /></div>
         </nav>
       </header>
 

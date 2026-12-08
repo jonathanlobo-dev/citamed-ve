@@ -15,6 +15,7 @@ const { findPatientOverlap, OVERLAP_MESSAGE, INACTIVE_STATUSES } = require('../u
 const { validateClinicalNoteData } = require('../utils/clinicalNote');
 const { normalizeCedula, normalizePhoneVE } = require('../utils/identity');
 const auditService = require('./auditService');
+const notificationService = require('./notificationService');
 
 const {
   Appointment,
@@ -267,6 +268,14 @@ class AppointmentService {
       }
 
       await transaction.commit();
+
+      // Nueva solicitud: aviso al médico
+      notificationService.nameOf(patientId).then((name) => notificationService.notify(doctorId, {
+        type: 'appointment_requested', title: 'Nueva cita por confirmar',
+        body: `${name} pidió cita para el ${notificationService.whenText(appointmentDate, appointmentTime)}.`,
+        url: '/medico/agenda', tag: `cita-${appointment.id}`
+      })).catch(() => {});
+
       return appointment;
     } catch (error) {
       await transaction.rollback();
@@ -575,13 +584,14 @@ class AppointmentService {
 
     await appointment.addStatusHistory('confirmed', `Confirmada por ${confirmedBy}`);
 
-    // Aviso push al paciente (no frena la confirmación si falla)
-    require('./pushService').sendToUser(appointment.patientId, {
+    // Aviso al paciente: campanita + push (no frena la confirmación si falla)
+    notificationService.notifyLater(appointment.patientId, {
+      type: 'appointment_confirmed',
       title: 'Tu cita está confirmada',
-      body: 'Ya puedes entrar a la sala de espera el día de tu cita.',
+      body: `Cita del ${notificationService.whenText(appointment.appointmentDate, appointment.appointmentTime)}. Ese día podrás entrar a la sala de espera.`,
       url: '/paciente/mis-citas',
       tag: `cita-${appointment.id}`
-    }).catch(() => {});
+    });
 
     return appointment;
   }
@@ -608,6 +618,21 @@ class AppointmentService {
     appointment.cancelledAt = new Date();
 
     await appointment.save();
+
+    // Aviso a la otra parte
+    const when = notificationService.whenText(appointment.appointmentDate, appointment.appointmentTime);
+    if (cancelledBy === 'patient') {
+      notificationService.nameOf(appointment.patientId).then((name) => notificationService.notify(appointment.doctorId, {
+        type: 'appointment_cancelled', title: 'Cita cancelada por el paciente',
+        body: `${name} canceló su cita del ${when}.`, url: '/medico/agenda', tag: `cita-${appointment.id}`
+      })).catch(() => {});
+    } else {
+      notificationService.notifyLater(appointment.patientId, {
+        type: 'appointment_cancelled', title: 'Tu cita fue cancelada',
+        body: `El consultorio canceló tu cita del ${when}.${reason ? ` Motivo: ${String(reason).slice(0, 120)}` : ''}`,
+        url: '/paciente/mis-citas', tag: `cita-${appointment.id}`
+      });
+    }
 
     // Actualizar estado en la cola si existe y sincronizar posiciones
     const queueEntry = await WaitingQueue.findOne({
@@ -716,6 +741,12 @@ class AppointmentService {
     originalAppointment.rescheduledTo = newAppointment.id;
     originalAppointment.cancellationReason = reason || 'Reprogramada';
     await originalAppointment.save();
+
+    notificationService.nameOf(newAppointment.patientId).then((name) => notificationService.notify(newAppointment.doctorId, {
+      type: 'appointment_rescheduled', title: 'Cita reprogramada por confirmar',
+      body: `${name} pasó su cita al ${notificationService.whenText(newDate, newTime)}. Confírmala en tu agenda.`,
+      url: '/medico/agenda', tag: `cita-${newAppointment.id}`
+    })).catch(() => {});
 
     return newAppointment;
   }

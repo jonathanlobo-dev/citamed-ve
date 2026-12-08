@@ -234,6 +234,13 @@ async function createDocument({ appointmentId, type, content = {} }, user) {
   const full = await getMedicalDocumentWithDetails(doc.id);
   const issuedHeader = { ...extractDoctorData(full.doctor, full.appointment), logoImageId };
   await doc.update({ content: { ...cleanContent, issuedHeader } });
+  if (type !== 'attachment' && user.role !== 'patient') {
+    require('./notificationService').notifyLater(appointment.patientId, {
+      type: 'document', title: 'Tienes un documento nuevo',
+      body: 'Tu médico emitió un documento de tu consulta. Lo encuentras en Mi historia.',
+      url: `/paciente/mi-historia?consulta=${appointment.id}`, tag: `doc-${doc.id}`
+    });
+  }
   return await getMedicalDocumentWithDetails(doc.id);
 }
 

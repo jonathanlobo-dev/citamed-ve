@@ -28,7 +28,7 @@ const PushOptIn = ({ className = '' }) => {
   if (state === 'ios') {
     return (
       <div className={`rounded-xl border border-sky-200 bg-sky-50 p-3 text-sm text-sky-900 ${className}`}>
-        <p className="font-semibold flex items-center gap-2"><BellRing className="w-4 h-4" /> Recibe el aviso de tu turno</p>
+        <p className="font-semibold flex items-center gap-2"><BellRing className="w-4 h-4" /> Recibe los avisos en tu iPhone</p>
         <p className="mt-1 text-xs">En iPhone, primero instala CitaMed: toca Compartir y luego "Agregar a inicio". Ábrela desde ese ícono y activa los avisos aquí.</p>
       </div>
     );
@@ -49,7 +49,7 @@ const PushOptIn = ({ className = '' }) => {
       <div className="flex items-center justify-between gap-3">
         <p className="flex items-center gap-2 font-semibold">
           {on ? <BellRing className="w-4 h-4" /> : <BellOff className="w-4 h-4" />}
-          {on ? 'Te avisaremos tu turno aunque cierres CitaMed' : 'Activa los avisos para enterarte de tu turno aunque salgas de CitaMed'}
+          {on ? 'Avisos activos en este teléfono, aunque cierres CitaMed' : 'Activa los avisos en este teléfono para recibirlos aunque cierres CitaMed'}
         </p>
         <button type="button" onClick={toggle} disabled={busy}
           className={`shrink-0 rounded-lg px-3 py-2 text-xs font-bold ${on ? 'border border-emerald-300 bg-white text-emerald-800' : 'bg-[#00B9A5] text-white'} disabled:opacity-60`}>

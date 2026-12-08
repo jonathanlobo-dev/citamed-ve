@@ -15,6 +15,7 @@ import { FEATURES } from '../../config/features';
 import BrandLogo from '../common/BrandLogo';
 import useDoctorProfile from '../../hooks/useDoctorProfile';
 import { doctorTitle, genderOf } from '../../utils/doctorTitle';
+import NotificationsBell from '../common/NotificationsBell';
 
 const NAVY = '#0D304B';
 const TEAL = '#00B9A5';
@@ -129,7 +130,8 @@ export default function DoctorShell({ profile }) {
             <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar médicos" className="flex-1 bg-transparent text-sm outline-none" />
           </form>
 
-          <Link to="/cuenta" className="flex items-center gap-3 ml-auto md:ml-4 min-w-0">
+          <div className="ml-auto md:ml-4"><NotificationsBell /></div>
+          <Link to="/cuenta" className="flex items-center gap-3 min-w-0">
             {p.profilePhoto
               ? <img src={p.profilePhoto} alt="" className="w-9 h-9 rounded-full object-cover shrink-0" />
               : <span className="w-9 h-9 shrink-0 rounded-full flex items-center justify-center text-xs font-bold" style={{ backgroundColor: '#E0F5F2', color: NAVY }}>{initials}</span>}
