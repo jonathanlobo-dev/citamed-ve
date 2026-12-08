@@ -24,7 +24,6 @@ import Navbar from '../../components/common/Navbar/Navbar';
 import appointmentService from '../../services/appointmentService';
 import { todayCaracas } from '../../utils/financeLabels';
 import { formatTime12 } from '../../utils/appointmentLabels';
-import ChairIcon from '../../components/waitingRoom/ChairIcon';
 import { doctorTitle } from '../../utils/doctorTitle';
 
 const SalaEsperaPage = () => {
@@ -244,39 +243,16 @@ const SalaEsperaPage = () => {
                         )}
                       </div>
 
-                      {/* Puesto en la cola (también mientras el médico no confirma) */}
-                      {appointment.queuePosition && (() => {
-                        // Sillitas: los que van antes (ocupadas) y la tuya resaltada. Máximo 6 a la vista.
-                        const pos = appointment.queuePosition;
-                        const first = Math.max(1, pos - 5);
-                        const seats = Array.from({ length: pos - first + 1 }, (_, i) => first + i);
-                        return (
-                          <div className="mb-4 bg-indigo-50 border border-indigo-100 rounded-xl px-4 py-3 text-indigo-800">
-                            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-                              <strong>Puesto #{pos} en la cola</strong>
-                              <span className="text-sm">
-                                {pos === 1 ? 'Eres el primero' : `${pos - 1} persona(s) antes de ti`}
-                              </span>
-                            </div>
-                            <div className="mt-3 flex items-end gap-1.5 overflow-hidden" aria-hidden="true">
-                              {first > 1 && <span className="text-indigo-400 text-sm pb-2">…</span>}
-                              {seats.map((n) => (
-                                <div key={n} className={`flex flex-col items-center rounded-lg px-1 pt-1 ${n === pos ? 'bg-white ring-2 ring-indigo-500' : ''}`}>
-                                  <ChairIcon occupied size={n === pos ? 40 : 32} color={n === pos ? '#7c3aed' : '#a5b4fc'} />
-                                  <span className={`text-[10px] font-bold ${n === pos ? 'text-violet-700' : 'text-indigo-400'}`}>{n === pos ? 'Tú' : n}</span>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        );
-                      })()}
-
                       {/* Boton de entrar (solo si el médico ya confirmó) */}
+                      {/* Pendiente: entra a la sala en vista previa (QA Nacho 08/12) */}
                       {appointment.status === 'pending' ? (
-                        <div className="w-full py-4 px-4 bg-amber-50 border border-amber-200 text-amber-800 rounded-xl text-center">
-                          <p className="font-semibold">Tu médico aún no confirma esta cita</p>
-                          <p className="text-sm mt-1">Podrás entrar a la sala de espera cuando la confirme.</p>
-                        </div>
+                        <button
+                          onClick={() => handleEnterWaitingRoom(appointment.id)}
+                          className="w-full py-4 px-4 bg-amber-50 border-2 border-amber-300 text-amber-900 rounded-xl font-bold hover:bg-amber-100 transition-all flex flex-col items-center gap-1"
+                        >
+                          <span className="flex items-center gap-2 text-lg"><Armchair className="w-6 h-6" /> Ver la sala de espera</span>
+                          <span className="text-sm font-normal">Vista previa: tu médico aún no confirma la cita</span>
+                        </button>
                       ) : (
                       <button
                         onClick={() => handleEnterWaitingRoom(appointment.id)}

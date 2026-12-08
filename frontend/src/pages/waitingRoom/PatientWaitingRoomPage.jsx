@@ -513,6 +513,8 @@ const PatientWaitingRoomPage = () => {
   const needsArrivalConfirmation = myQueueEntry && ['scheduled', 'en_route'].includes(currentStatus) && isToday && isConfirmed;
   // Al iniciar o finalizar la consulta ya no es "tu turno" ni se puede cancelar (QA Nacho 06/12)
   const consultationStarted = ['in_consultation', 'completed'].includes(currentStatus) || appointment?.status === 'completed';
+  // Pendiente o de otro día: se ve la sala, sin llegada, demora ni hora estimada (QA Nacho 08/12)
+  const isPreview = isPending || !isToday;
   const isTurnActive = (isMyTurn || currentStatus === 'called') && !consultationStarted;
 
   return (
@@ -638,6 +640,12 @@ const PatientWaitingRoomPage = () => {
         ) : (
           /* Vista Post Check-in - En cola */
           <div className="in-queue">
+            {isPreview && (
+              <div className="mb-4 rounded-2xl border-2 border-amber-300 bg-amber-50 p-4 text-amber-900">
+                <p className="font-bold">Vista previa de tu sala</p>
+                <p className="text-sm mt-1">{isPending ? 'Tu médico aún no confirma la cita. ' : ''}{isToday ? '' : 'La sala se activa el día de tu cita. '}Así se verá tu silla; te avisaremos cuando cambie.</p>
+              </div>
+            )}
             {appointment?.status !== 'completed' && <PushOptIn className="mb-4" />}
             {/* Tu turno + plano de sillas (diseño de Nacho, 03/12): tu silla avanza hacia el consultorio */}
             {appointment?.status === 'completed' ? (
@@ -656,9 +664,9 @@ const PatientWaitingRoomPage = () => {
               total={getQueueLength()}
               called={isTurnActive}
               arrived={hasArrived || currentStatus === 'checked_in' || Boolean(myQueueEntry?.checkInTime)}
-              onArrive={handleConfirmArrival}
+              onArrive={isPreview ? undefined : handleConfirmArrival}
               patientName={user?.firstName}
-              estimatedTime={getEstimatedEntryTime()}
+              estimatedTime={isPreview ? null : getEstimatedEntryTime()}
               avgMinutes={doctorStatus.avgConsultationTime}
             />
             )}
@@ -666,7 +674,8 @@ const PatientWaitingRoomPage = () => {
             {/* Con la consulta finalizada no se muestran cola, demora ni ubicación (QA Nacho 08/12) */}
             {appointment?.status !== 'completed' && (
             <>
-            {/* Estado del médico */}
+            {/* Estado del médico (no aplica en vista previa) */}
+            {!isPreview && (
             <div className="top-row">
               {/* Panel de estadísticas del doctor */}
               <div className="doctor-stats-panel">
@@ -733,6 +742,8 @@ const PatientWaitingRoomPage = () => {
                 </div>
               </div>
             </div>
+
+            )}
 
             {/* Fila inferior: Ubicación + Info de cita */}
             <div className="bottom-row">
