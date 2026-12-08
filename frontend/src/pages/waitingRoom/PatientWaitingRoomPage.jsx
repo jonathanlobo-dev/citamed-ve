@@ -661,6 +661,9 @@ const PatientWaitingRoomPage = () => {
             />
             )}
 
+            {/* Con la consulta finalizada no se muestran cola, demora ni ubicación (QA Nacho 08/12) */}
+            {appointment?.status !== 'completed' && (
+            <>
             {/* Estado del médico */}
             <div className="top-row">
               {/* Panel de estadísticas del doctor */}
@@ -843,6 +846,8 @@ const PatientWaitingRoomPage = () => {
                 </button>
               )}
             </div>
+            </>
+            )}
           </div>
         )}
       </main>
