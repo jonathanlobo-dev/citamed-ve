@@ -554,7 +554,7 @@ const PatientWaitingRoomPage = () => {
         </div>
       </header>
 
-      {error && (
+      {error && !isPreview && (
         <div className="error-banner">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
