@@ -272,7 +272,7 @@ class AppointmentService {
       // Nueva solicitud: aviso al médico
       notificationService.nameOf(patientId).then((name) => notificationService.notify(doctorId, {
         type: 'appointment_requested', title: 'Nueva cita por confirmar',
-        body: `${name} pidió cita para el ${notificationService.whenText(appointmentDate, appointmentTime)}.`,
+        body: `${name} pidió cita para el ${notificationService.whenText(appointmentDate, appointmentTime)}`,
         url: '/medico/agenda', tag: `cita-${appointment.id}`
       })).catch(() => {});
 
@@ -588,7 +588,7 @@ class AppointmentService {
     notificationService.notifyLater(appointment.patientId, {
       type: 'appointment_confirmed',
       title: 'Tu cita está confirmada',
-      body: `Cita del ${notificationService.whenText(appointment.appointmentDate, appointment.appointmentTime)}. Ese día podrás entrar a la sala de espera.`,
+      body: `Cita del ${notificationService.whenText(appointment.appointmentDate, appointment.appointmentTime)} Ese día podrás entrar a la sala de espera.`,
       url: '/paciente/mis-citas',
       tag: `cita-${appointment.id}`
     });
@@ -624,12 +624,12 @@ class AppointmentService {
     if (cancelledBy === 'patient') {
       notificationService.nameOf(appointment.patientId).then((name) => notificationService.notify(appointment.doctorId, {
         type: 'appointment_cancelled', title: 'Cita cancelada por el paciente',
-        body: `${name} canceló su cita del ${when}.`, url: '/medico/agenda', tag: `cita-${appointment.id}`
+        body: `${name} canceló su cita del ${when}`, url: '/medico/agenda', tag: `cita-${appointment.id}`
       })).catch(() => {});
     } else {
       notificationService.notifyLater(appointment.patientId, {
         type: 'appointment_cancelled', title: 'Tu cita fue cancelada',
-        body: `El consultorio canceló tu cita del ${when}.${reason ? ` Motivo: ${String(reason).slice(0, 120)}` : ''}`,
+        body: `El consultorio canceló tu cita del ${when}${reason ? ` Motivo: ${String(reason).slice(0, 120)}` : ''}`,
         url: '/paciente/mis-citas', tag: `cita-${appointment.id}`
       });
     }
@@ -744,7 +744,7 @@ class AppointmentService {
 
     notificationService.nameOf(newAppointment.patientId).then((name) => notificationService.notify(newAppointment.doctorId, {
       type: 'appointment_rescheduled', title: 'Cita reprogramada por confirmar',
-      body: `${name} pasó su cita al ${notificationService.whenText(newDate, newTime)}. Confírmala en tu agenda.`,
+      body: `${name} pasó su cita al ${notificationService.whenText(newDate, newTime)} Confírmala en tu agenda.`,
       url: '/medico/agenda', tag: `cita-${newAppointment.id}`
     })).catch(() => {});
 
