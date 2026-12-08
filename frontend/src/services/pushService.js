@@ -1,0 +1,54 @@
+// Avisos push del navegador (QA Nacho 08/12). En iPhone solo con CitaMed instalada en inicio.
+import api from './api';
+
+const toKey = (base64) => {
+  const pad = '='.repeat((4 - (base64.length % 4)) % 4);
+  const raw = atob((base64 + pad).replace(/-/g, '+').replace(/_/g, '/'));
+  return Uint8Array.from([...raw].map((c) => c.charCodeAt(0)));
+};
+
+export const pushSupported = () =>
+  typeof window !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window && typeof Notification !== 'undefined';
+
+export const isIosWithoutInstall = () => {
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const installed = window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  return ios && !installed;
+};
+
+export async function getPushConfig() {
+  const res = await api.get('/push/public-key');
+  return res.data?.data || { enabled: false };
+}
+
+async function getRegistration() {
+  return (await navigator.serviceWorker.getRegistration()) || null;
+}
+
+export async function currentSubscription() {
+  if (!pushSupported()) return null;
+  const reg = await getRegistration();
+  return reg ? reg.pushManager.getSubscription() : null;
+}
+
+export async function enablePush() {
+  const { enabled, publicKey } = await getPushConfig();
+  if (!enabled || !publicKey) throw new Error('Los avisos no están disponibles todavía.');
+  const permission = await Notification.requestPermission();
+  if (permission !== 'granted') throw new Error('No diste permiso para los avisos. Puedes activarlo en los ajustes del navegador.');
+  const reg = await getRegistration();
+  if (!reg) throw new Error('Recarga la página e intenta de nuevo.');
+  const sub = (await reg.pushManager.getSubscription())
+    || (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: toKey(publicKey) }));
+  await api.post('/push/subscribe', { subscription: sub.toJSON() });
+  return sub;
+}
+
+export async function disablePush() {
+  const sub = await currentSubscription();
+  if (!sub) return;
+  await api.post('/push/unsubscribe', { endpoint: sub.endpoint }).catch(() => {});
+  await sub.unsubscribe();
+}
+
+export const sendTestPush = () => api.post('/push/test');

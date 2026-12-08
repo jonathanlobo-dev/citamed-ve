@@ -12,6 +12,7 @@ const { getIO } = require('../config/socket');
 const { WAITING_ROOM_EVENTS } = require('../socket/events');
 const { todayCaracas, nowMinutesCaracas } = require('../utils/dateCaracas');
 const appointmentService = require('./appointmentService');
+const pushService = require('./pushService');
 
 const { WaitingQueue, Appointment, User, DoctorProfile } = db;
 
@@ -584,6 +585,16 @@ class WaitingRoomService {
         .emit(event, data);
     } catch (error) {
       console.error('[WaitingRoomService] Error emitting to patient:', error.message);
+    }
+    // Aviso push para quien salió de la app (QA Nacho 08/12)
+    if (event === WAITING_ROOM_EVENTS.WR_YOUR_TURN || event === WAITING_ROOM_EVENTS.WR_ALMOST_YOUR_TURN) {
+      const turn = event === WAITING_ROOM_EVENTS.WR_YOUR_TURN;
+      pushService.sendToUser(patientId, {
+        title: turn ? '¡Es tu turno!' : 'Ya casi es tu turno',
+        body: (data && data.message) || (turn ? 'Dirígete al consultorio.' : 'Prepárate para tu consulta.'),
+        url: data && data.appointmentId ? `/sala-espera/${data.appointmentId}` : '/paciente/mis-citas',
+        tag: turn ? 'turno' : 'casi-turno'
+      }).catch(() => {});
     }
   }
 

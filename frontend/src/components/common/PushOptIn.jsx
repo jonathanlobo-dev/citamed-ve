@@ -1,0 +1,64 @@
+import { useEffect, useState } from 'react';
+import { BellRing, BellOff } from 'lucide-react';
+import { pushSupported, isIosWithoutInstall, getPushConfig, currentSubscription, enablePush, disablePush, sendTestPush } from '../../services/pushService';
+
+/** Botón para recibir avisos del turno aunque CitaMed esté cerrada. Se oculta si el servidor no los tiene. */
+const PushOptIn = ({ className = '' }) => {
+  const [state, setState] = useState('loading'); // loading | hidden | ios | off | on
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState('');
+
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      try {
+        const cfg = await getPushConfig();
+        if (!cfg.enabled) return alive && setState('hidden');
+        if (isIosWithoutInstall()) return alive && setState('ios');
+        if (!pushSupported()) return alive && setState('hidden');
+        const sub = await currentSubscription();
+        if (alive) setState(sub && Notification.permission === 'granted' ? 'on' : 'off');
+      } catch { if (alive) setState('hidden'); }
+    })();
+    return () => { alive = false; };
+  }, []);
+
+  if (state === 'loading' || state === 'hidden') return null;
+
+  if (state === 'ios') {
+    return (
+      <div className={`rounded-xl border border-sky-200 bg-sky-50 p-3 text-sm text-sky-900 ${className}`}>
+        <p className="font-semibold flex items-center gap-2"><BellRing className="w-4 h-4" /> Recibe el aviso de tu turno</p>
+        <p className="mt-1 text-xs">En iPhone, primero instala CitaMed: toca Compartir y luego "Agregar a inicio". Ábrela desde ese ícono y activa los avisos aquí.</p>
+      </div>
+    );
+  }
+
+  const on = state === 'on';
+  const toggle = async () => {
+    setBusy(true); setMsg('');
+    try {
+      if (on) { await disablePush(); setState('off'); setMsg('Avisos desactivados en este teléfono.'); }
+      else { await enablePush(); setState('on'); await sendTestPush().catch(() => {}); setMsg('Listo. Te llegará un aviso de prueba.'); }
+    } catch (e) { setMsg(e?.message || 'No se pudo cambiar los avisos.'); }
+    finally { setBusy(false); }
+  };
+
+  return (
+    <div className={`rounded-xl border p-3 text-sm ${on ? 'border-emerald-200 bg-emerald-50 text-emerald-900' : 'border-amber-200 bg-amber-50 text-amber-900'} ${className}`}>
+      <div className="flex items-center justify-between gap-3">
+        <p className="flex items-center gap-2 font-semibold">
+          {on ? <BellRing className="w-4 h-4" /> : <BellOff className="w-4 h-4" />}
+          {on ? 'Te avisaremos tu turno aunque cierres CitaMed' : 'Activa los avisos para enterarte de tu turno aunque salgas de CitaMed'}
+        </p>
+        <button type="button" onClick={toggle} disabled={busy}
+          className={`shrink-0 rounded-lg px-3 py-2 text-xs font-bold ${on ? 'border border-emerald-300 bg-white text-emerald-800' : 'bg-[#00B9A5] text-white'} disabled:opacity-60`}>
+          {busy ? '...' : on ? 'Desactivar' : 'Activar avisos'}
+        </button>
+      </div>
+      {msg && <p className="mt-2 text-xs" role="status">{msg}</p>}
+    </div>
+  );
+};
+
+export default PushOptIn;

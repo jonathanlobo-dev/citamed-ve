@@ -27,6 +27,7 @@ import useWaitingRoom from '../../hooks/useWaitingRoom';
 import { useAuth } from '../../context/AuthContext';
 import './PatientWaitingRoomPage.css';
 import { doctorTitle } from '../../utils/doctorTitle';
+import PushOptIn from '../../components/common/PushOptIn';
 
 const API_URL = import.meta.env.VITE_SOCKET_URL || (import.meta.env.VITE_API_URL || '').replace(/\/api\/?$/, '') || 'http://localhost:5000';
 
@@ -637,6 +638,7 @@ const PatientWaitingRoomPage = () => {
         ) : (
           /* Vista Post Check-in - En cola */
           <div className="in-queue">
+            {appointment?.status !== 'completed' && <PushOptIn className="mb-4" />}
             {/* Tu turno + plano de sillas (diseño de Nacho, 03/12): tu silla avanza hacia el consultorio */}
             {appointment?.status === 'completed' ? (
               <div className="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-center">

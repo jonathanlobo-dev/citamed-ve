@@ -575,6 +575,14 @@ class AppointmentService {
 
     await appointment.addStatusHistory('confirmed', `Confirmada por ${confirmedBy}`);
 
+    // Aviso push al paciente (no frena la confirmación si falla)
+    require('./pushService').sendToUser(appointment.patientId, {
+      title: 'Tu cita está confirmada',
+      body: 'Ya puedes entrar a la sala de espera el día de tu cita.',
+      url: '/paciente/mis-citas',
+      tag: `cita-${appointment.id}`
+    }).catch(() => {});
+
     return appointment;
   }
 

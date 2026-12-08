@@ -113,6 +113,7 @@ const reviewsRoutes = require("./routes/reviews");
 const searchRoutes = require("./routes/search");
 const appointmentRoutes = require("./routes/appointments");
 const waitingRoomRoutes = require("./routes/waitingRoom");
+const pushRoutes = require("./routes/push");
 const clinicRoutes = require("./routes/clinics");
 const prescriptionRoutes = require("./routes/prescriptions");
 const medicalDocumentRoutes = require("./routes/medicalDocuments");
@@ -159,6 +160,7 @@ app.use("/api/search", searchLimiter, searchRoutes);
 // M03: Citas, Sala de Espera y Clínicas
 app.use("/api/appointments", appointmentRoutes);
 app.use("/api/waiting-room", waitingRoomRoutes);
+app.use("/api/push", pushRoutes);
 app.use("/api/clinics", clinicRoutes);
 app.use("/api/prescriptions", prescriptionRoutes);
 app.use("/api/medical-documents", medicalDocumentRoutes);
