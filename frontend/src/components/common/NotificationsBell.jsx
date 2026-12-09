@@ -6,6 +6,7 @@ import { getSocket } from '../../utils/socket';
 import { timeAgo } from '../../utils/timeAgo';
 import { getNotifications, markNotificationRead, markAllNotificationsRead, deleteNotification } from '../../services/notificationService';
 import PushOptIn from './PushOptIn';
+import { syncPush } from '../../services/pushService';
 
 /**
  * Campanita de avisos para paciente y médico (idea tomada de NeosVet, 08/12).
@@ -33,6 +34,7 @@ export default function NotificationsBell({ tone = 'light' }) {
   useEffect(() => {
     if (!user?.id) return undefined;
     load();
+    syncPush(); // repara los avisos push al abrir la app (si el navegador renovó la suscripción)
     const socket = getSocket('/notifications');
     const onNew = (n) => {
       setItems((prev) => [n, ...prev.filter((x) => x.id !== n.id)].slice(0, 40));

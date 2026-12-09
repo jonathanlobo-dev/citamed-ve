@@ -11,6 +11,7 @@ import { isAppHost, isLandingHost, systemRedirectFor, homeUrl } from './config/a
 import AccountBanners from './components/common/AccountBanners';
 import InstallAppBanner from './components/common/InstallAppBanner';
 import PatientNavBar from './components/patient/PatientNavBar';
+import UpdateBanner from './components/common/UpdateBanner';
 import LoginPage from './pages/LoginPage';
 import RegistroPage from './pages/RegistroPage';
 
@@ -632,6 +633,7 @@ function App() {
             {!isLandingHost() && <AccountBanners />}
             {FEATURES.pwa && !isLandingHost() && <InstallAppBanner />}
             <PatientNavBar />
+            <UpdateBanner />
             <AppRoutes />
 
           </div>

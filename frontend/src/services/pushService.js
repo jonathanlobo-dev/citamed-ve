@@ -52,3 +52,23 @@ export async function disablePush() {
 }
 
 export const sendTestPush = () => api.post('/push/test');
+
+/**
+ * Al abrir CitaMed: si el permiso sigue dado, revisa la suscripción y se la vuelve a mandar al
+ * servidor (la recrea si el navegador la perdió). No pide permisos ni muestra nada. Nunca lanza.
+ */
+export async function syncPush() {
+  try {
+    if (!pushSupported() || Notification.permission !== 'granted') return false;
+    const { enabled, publicKey } = await getPushConfig();
+    if (!enabled || !publicKey) return false;
+    const reg = await getRegistration();
+    if (!reg) return false;
+    const sub = (await reg.pushManager.getSubscription())
+      || (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: toKey(publicKey) }));
+    await api.post('/push/subscribe', { subscription: sub.toJSON() });
+    return true;
+  } catch {
+    return false;
+  }
+}
