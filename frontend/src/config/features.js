@@ -23,7 +23,7 @@ const RELEASED_IN_PRODUCTION = {
 };
 
 const branch = typeof __BUILD_BRANCH__ !== 'undefined' ? __BUILD_BRANCH__ : 'local';
-const isProductionBuild = branch === 'master' || branch === 'main';
+export const isProductionBuild = branch === 'master' || branch === 'main';
 
 function flag(name) {
   const override = import.meta.env[`VITE_FEATURE_${name}`];

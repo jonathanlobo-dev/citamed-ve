@@ -1,0 +1,20 @@
+{
+  "name": "CitaMed Pruebas",
+  "short_name": "CitaMed Pruebas",
+  "description": "Tu consulta médica en un solo lugar: citas, historia clínica y pagos.",
+  "lang": "es-VE",
+  "dir": "ltr",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "id": "/?pruebas",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0B2D4A",
+  "theme_color": "#0B2D4A",
+  "categories": ["medical", "health"],
+  "icons": [
+    { "src": "/icons/dev-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/dev-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/dev-icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
