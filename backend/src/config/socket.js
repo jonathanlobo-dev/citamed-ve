@@ -29,7 +29,7 @@ module.exports.getIO = getIO;
 const { socketAuthMiddleware } = require('../middleware/socketAuth');
 const { EVENTS } = require('../socket/events');
 const waitingRoomHandler = require('../socket/handlers/waitingRoom');
-const notificationsHandler = require('../socket/handlers/notifications');
+const { notificationsHandler } = require('../socket/handlers/notifications');
 
 // Configuración desde variables de entorno
 const isProduction = process.env.NODE_ENV === 'production';
