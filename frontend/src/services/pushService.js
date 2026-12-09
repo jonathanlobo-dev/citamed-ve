@@ -57,9 +57,14 @@ export const sendTestPush = () => api.post('/push/test');
  * Al abrir CitaMed: si el permiso sigue dado, revisa la suscripción y se la vuelve a mandar al
  * servidor (la recrea si el navegador la perdió). No pide permisos ni muestra nada. Nunca lanza.
  */
+const SYNC_KEY = 'citamed_push_sync';
+const SYNC_GAP_MS = 6 * 60 * 60 * 1000; // una vez cada 6 horas por equipo: no gasta Render ni Supabase de más
+
 export async function syncPush() {
   try {
     if (!pushSupported() || Notification.permission !== 'granted') return false;
+    const lastSync = Number(localStorage.getItem(SYNC_KEY) || 0);
+    if (Date.now() - lastSync < SYNC_GAP_MS) return false;
     const { enabled, publicKey } = await getPushConfig();
     if (!enabled || !publicKey) return false;
     const reg = await getRegistration();
@@ -67,6 +72,7 @@ export async function syncPush() {
     const sub = (await reg.pushManager.getSubscription())
       || (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: toKey(publicKey) }));
     await api.post('/push/subscribe', { subscription: sub.toJSON() });
+    localStorage.setItem(SYNC_KEY, String(Date.now()));
     return true;
   } catch {
     return false;

@@ -2,11 +2,13 @@ import { useEffect, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { mainBundleFrom, currentBundle } from '../../utils/appVersion';
 
-const CHECK_EVERY_MS = 5 * 60 * 1000;
+// Sin revisión periódica (lección de NeosVet): solo al volver a la app, y como mucho una vez cada 10 min.
+const MIN_GAP_MS = 10 * 60 * 1000;
 
 /**
  * "Hay una versión nueva de CitaMed" (QA Nacho 08/12): para quien deja la app abierta por horas.
- * Compara el archivo principal de esta pestaña con el que publica el servidor ahora.
+ * Compara el archivo principal de esta pestaña con el que publica Cloudflare ahora. Es un archivo estático:
+ * no pasa por Render, Supabase ni las funciones de Cloudflare, así que no gasta cuota.
  */
 export default function UpdateBanner() {
   const [newVersion, setNewVersion] = useState(false);
@@ -16,18 +18,19 @@ export default function UpdateBanner() {
     const mine = currentBundle();
     if (!mine) return undefined;
     let stopped = false;
+    let last = Date.now(); // recién abierta ya es la versión más nueva
     const check = async () => {
-      if (stopped || document.visibilityState === 'hidden') return;
+      if (stopped || document.visibilityState === 'hidden' || Date.now() - last < MIN_GAP_MS) return;
+      last = Date.now();
       try {
         const res = await fetch(`/?v=${Date.now()}`, { cache: 'no-store' });
         const latest = mainBundleFrom(await res.text());
         if (latest && latest !== mine) setNewVersion(true);
       } catch { /* sin conexión: se revisa en la próxima vuelta */ }
     };
-    const id = setInterval(check, CHECK_EVERY_MS);
     const onVisible = () => { if (document.visibilityState === 'visible') check(); };
     document.addEventListener('visibilitychange', onVisible);
-    return () => { stopped = true; clearInterval(id); document.removeEventListener('visibilitychange', onVisible); };
+    return () => { stopped = true; document.removeEventListener('visibilitychange', onVisible); };
   }, []);
 
   if (!newVersion) return null;
