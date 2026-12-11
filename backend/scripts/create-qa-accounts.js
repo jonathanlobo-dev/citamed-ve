@@ -48,7 +48,7 @@ async function main() {
       email, password, confirmPassword: password, acceptTerms: true,
       firstName: d.firstName, lastName: d.lastName,
       identificationNumber: `V-${digits(8)}`, dateOfBirth: '1982-06-15', gender: i ? 'female' : 'male',
-      phone: `+58414${digits(7)}`, mppsNumber: `MPPS${digits(6)}`, specialtyId: d.specialtyId,
+      phone: `+58414${digits(7)}`, mppsNumber: `MPPS${digits(6)}`, cedula: String(10000000 + Math.floor(Math.random() * 89999999)), specialtyId: d.specialtyId,
       university: 'UCV', graduationYear: 2008,
       clinicName: `Consultorio ${d.firstName}`, consultationAddress: 'Av. Principal, Local 1',
       city: d.city, state: d.state,

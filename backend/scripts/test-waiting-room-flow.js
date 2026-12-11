@@ -86,7 +86,7 @@ async function runE2E() {
       dateOfBirth: '1980-04-12',
       gender: 'male',
       phone: '+584141110001',
-      mppsNumber: `MPPS${uid}`,
+      mppsNumber: `MPPS${uid}`, cedula: String(10000000 + Math.floor(Math.random() * 89999999)),
       specialtyId: 1,
       university: 'UCV',
       graduationYear: 2005,

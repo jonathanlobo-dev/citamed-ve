@@ -54,7 +54,7 @@ async function runTest() {
       dateOfBirth: '1985-05-15',
       gender: 'male',
       phone: '+584141234567',
-      mppsNumber: `MPPS${uniqueId}`,
+      mppsNumber: `MPPS${uniqueId}`, cedula: String(10000000 + Math.floor(Math.random() * 89999999)),
       specialtyId: 1, // Medicina General
       university: 'Universidad Central de Venezuela',
       graduationYear: 2010,

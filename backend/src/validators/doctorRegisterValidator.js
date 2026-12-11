@@ -306,6 +306,7 @@ const doctorRegisterValidator = [
     .trim()
     .notEmpty()
     .withMessage('La cédula es requerida')
+    .bail()
     .custom((v, { req }) => !!parseCedula(v, req.body.cedulaType))
     .withMessage('Escribe una cédula válida, solo números (ej. 12345678)'),
 
