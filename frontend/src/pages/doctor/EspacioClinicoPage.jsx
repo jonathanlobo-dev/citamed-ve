@@ -8,6 +8,7 @@
  */
 
 import { toDecimalInput } from '../../utils/decimalInput';
+import NotificationsBell from '../../components/common/NotificationsBell';
 import { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback } from 'react';
 import { useParams, useNavigate, Link, useSearchParams, useLocation } from 'react-router-dom';
 import {
@@ -2048,6 +2049,8 @@ export default function EspacioClinicoPage() {
               <History className="w-3.5 h-3.5" />
               Ver historia completa
             </button>
+            {/* Campanita: el médico ve los avisos (paciente que llega, cita nueva) sin salir de la consulta */}
+            <NotificationsBell />
           </div>
         </div>
 

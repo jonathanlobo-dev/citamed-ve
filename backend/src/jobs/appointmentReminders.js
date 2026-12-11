@@ -1,7 +1,7 @@
 // src/jobs/appointmentReminders.js
 // CITAMED.VE - M03 / Semana 10
 // Recordatorio de citas por correo, una sola vez, 20 a 28 horas antes (hora de Caracas).
-// Solo se registra si APPOINTMENT_EMAILS_ENABLED=true.
+// Corre siempre: el correo sale solo si APPOINTMENT_EMAILS_ENABLED=true; la campanita y el aviso push, siempre.
 
 const cron = require('node-cron');
 const { logger } = require('../config/logger');
@@ -30,8 +30,7 @@ async function run() {
 function setupAppointmentReminders() {
   if (isConfigured) return;
   if (!emailsEnabled()) {
-    logger.info('Recordatorios de citas apagados (APPOINTMENT_EMAILS_ENABLED no es true)');
-    return;
+    logger.info('Correos de recordatorio apagados: el recordatorio sale solo en la campanita y por aviso push');
   }
   const expression = process.env.APPOINTMENT_REMINDERS_CRON || '*/30 * * * *';
   if (!cron.validate(expression)) {

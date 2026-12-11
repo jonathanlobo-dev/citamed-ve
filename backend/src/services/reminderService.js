@@ -102,8 +102,8 @@ class ReminderService {
    * Devuelve { checked, sent, skipped, failed }.
    */
   async runReminderPass({ now = new Date() } = {}) {
-    const summary = { checked: 0, sent: 0, skipped: 0, failed: 0 };
-    if (!emailsEnabled()) return { ...summary, disabled: true };
+    const summary = { checked: 0, sent: 0, skipped: 0, failed: 0, notified: 0 };
+    const withEmail = emailsEnabled();
 
     const today = todayCaracas(now);
     const limit = todayCaracas(new Date(now.getTime() + 3 * 24 * 3600 * 1000));
@@ -122,34 +122,40 @@ class ReminderService {
       if (!inReminderWindow(now, instant)) continue;
       summary.checked += 1;
 
-      if (!canEmailPatient(appointment.patient)) { summary.skipped += 1; continue; }
+      const patient = appointment.patient;
+      if (!patient || patient.isActive === false) { summary.skipped += 1; continue; }
+      const emailable = withEmail && canEmailPatient(patient);
 
-      // Se reclama la cita antes de enviar: si dos pasadas coinciden, solo una la gana y no hay correo repetido
+      // Se reclama la cita antes de avisar: si dos pasadas coinciden, solo una la gana y no hay aviso repetido
       const [claimed] = await Appointment.update(
         { reminderSent: true, reminderSentAt: now },
         { where: { id: appointment.id, reminderSent: false } }
       );
       if (!claimed) { summary.skipped += 1; continue; }
 
-      let ok = false;
-      try {
-        ok = await send(appointment.patient.email, buildEmail('reminder', emailData(appointment)));
-      } catch (error) {
-        logger.error('[Reminder] Error enviando recordatorio', { appointmentId: appointment.id, error: error.message });
+      if (emailable) {
+        let ok = false;
+        try {
+          ok = await send(patient.email, buildEmail('reminder', emailData(appointment)));
+        } catch (error) {
+          logger.error('[Reminder] Error enviando recordatorio', { appointmentId: appointment.id, error: error.message });
+        }
+        if (!ok) {
+          // No salió: se devuelve la cita a "sin recordar" para reintentar (correo y campanita) en la próxima pasada
+          await Appointment.update({ reminderSent: false, reminderSentAt: null }, { where: { id: appointment.id } });
+          summary.failed += 1;
+          continue;
+        }
+        summary.sent += 1;
       }
 
-      if (ok) {
-        summary.sent += 1;
-        require('./notificationService').notifyLater(appointment.patientId, {
-          type: 'reminder', title: 'Mañana tienes cita',
-          body: `Tu cita es el ${require('./notificationService').whenText(appointment.appointmentDate, appointment.appointmentTime)}`,
-          url: '/paciente/mis-citas', tag: `recordatorio-${appointment.id}`
-        });
-      } else {
-        // No salió: se devuelve la cita a "sin recordar" para reintentar en la próxima pasada
-        await Appointment.update({ reminderSent: false, reminderSentAt: null }, { where: { id: appointment.id } });
-        summary.failed += 1;
-      }
+      // La campanita y el aviso push salen siempre, haya correo o no
+      require('./notificationService').notifyLater(appointment.patientId || patient.id, {
+        type: 'reminder', title: 'Mañana tienes cita',
+        body: `Tu cita es el ${require('./notificationService').whenText(appointment.appointmentDate, appointment.appointmentTime)}`,
+        url: '/paciente/mis-citas', tag: `recordatorio-${appointment.id}`
+      });
+      summary.notified += 1;
     }
 
     return summary;
