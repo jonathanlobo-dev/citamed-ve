@@ -9,6 +9,7 @@
 
 import { toDecimalInput } from '../../utils/decimalInput';
 import NotificationsBell from '../../components/common/NotificationsBell';
+import { NO_DIAGNOSIS_OPTIONS, noDiagnosisText } from '../../utils/noDiagnosis';
 import { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback } from 'react';
 import { useParams, useNavigate, Link, useSearchParams, useLocation } from 'react-router-dom';
 import {
@@ -263,6 +264,8 @@ export default function EspacioClinicoPage() {
 
   // Diálogo corto de confirmación para finalizar consulta
   const [confirmCompleteOpen, setConfirmCompleteOpen] = useState(false);
+  const [noDxOption, setNoDxOption] = useState('');
+  const [noDxDetail, setNoDxDetail] = useState('');
   const [completing, setCompleting] = useState(false);
 
   // Cobro de la consulta (Semana 8 / B5)
@@ -1830,7 +1833,11 @@ export default function EspacioClinicoPage() {
   };
 
   // 3. Finalizar Consulta Médica
-  const handleCompleteConsultation = async () => {
+  // Finalizar sin diagnóstico: opción elegida y detalle (la evaluación nunca queda en blanco)
+  const missingDiagnosis = !soapNote.assessment?.trim();
+  const noDxText = missingDiagnosis ? noDiagnosisText(noDxOption, noDxDetail) : null;
+
+  const handleCompleteConsultation = async (assessmentOverride) => {
     if (isDraftMode) {
       setConfirmCompleteOpen(false);
       setDrawerIdentifyPatient(true);
@@ -1840,12 +1847,15 @@ export default function EspacioClinicoPage() {
     setCompleting(true);
     try {
       // 3.1 PUT /api/appointments/:id/complete
+      // Sin diagnóstico: la evaluación lleva el motivo elegido al finalizar (nunca queda en blanco)
+      const finalSoap = assessmentOverride ? { ...soapNote, assessment: assessmentOverride } : soapNote;
+      if (assessmentOverride) setSoapNote(finalSoap);
       const payload = {
-        soapNote,
+        soapNote: finalSoap,
         vitalSigns,
         physicalExam,
         doctorNotes,
-        diagnosis: soapNote.assessment.trim() || undefined
+        diagnosis: finalSoap.assessment.trim() || undefined
       };
 
       await appointmentService.complete(appointment.id, payload);
@@ -3723,11 +3733,41 @@ export default function EspacioClinicoPage() {
             <p className="text-xs text-slate-600 mb-3">
               Se registrarán la nota SOAP, signos vitales y examen físico. La consulta pasará a estado completado.
             </p>
-            {!soapNote.assessment?.trim() && (
-              <div className="p-2.5 mb-4 bg-amber-50 border border-amber-200 rounded-lg text-left text-xs text-amber-900 flex items-start gap-2">
-                <AlertCircle className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
-                <span>La evaluación (diagnóstico) está vacía. Puedes finalizar igual, pero revisa la nota antes.</span>
-              </div>
+            {missingDiagnosis && (
+              <fieldset className="p-3 mb-4 bg-amber-50 border border-amber-200 rounded-lg text-left text-xs text-amber-900">
+                <legend className="sr-only">Motivo para finalizar sin diagnóstico</legend>
+                <p className="flex items-start gap-2 mb-2 font-semibold">
+                  <AlertCircle className="w-4 h-4 text-amber-600 flex-shrink-0" />
+                  No escribiste diagnóstico. Elige cómo queda registrada la consulta:
+                </p>
+                <div className="space-y-1.5">
+                  {NO_DIAGNOSIS_OPTIONS.map((opt) => (
+                    <label key={opt.id} className={`flex items-start gap-2 p-2 rounded-lg border cursor-pointer ${noDxOption === opt.id ? 'border-amber-400 bg-white' : 'border-transparent'}`}>
+                      <input
+                        type="radio"
+                        name="no-diagnosis"
+                        className="mt-0.5"
+                        checked={noDxOption === opt.id}
+                        onChange={() => setNoDxOption(opt.id)}
+                      />
+                      <span>
+                        <span className="block font-semibold text-slate-800">{opt.label}</span>
+                        <span className="block text-slate-600">{opt.hint}</span>
+                      </span>
+                    </label>
+                  ))}
+                </div>
+                {NO_DIAGNOSIS_OPTIONS.find((o) => o.id === noDxOption)?.needsDetail && (
+                  <textarea
+                    aria-label="Detalle"
+                    rows={2}
+                    value={noDxDetail}
+                    onChange={(e) => setNoDxDetail(e.target.value)}
+                    placeholder={NO_DIAGNOSIS_OPTIONS.find((o) => o.id === noDxOption)?.placeholder}
+                    className="mt-2 w-full p-2 border border-amber-300 rounded-lg text-xs text-slate-800 bg-white"
+                  />
+                )}
+              </fieldset>
             )}
             {aiAppliedToRecipe && (
               <div className="p-2.5 mb-4 bg-amber-50 border border-amber-200 rounded-lg text-left text-xs text-amber-900 flex items-start gap-2">
@@ -3748,9 +3788,9 @@ export default function EspacioClinicoPage() {
               </button>
               <button
                 type="button"
-                onClick={handleCompleteConsultation}
-                disabled={completing}
-                className="px-4 py-2 bg-emerald-600 text-white rounded-lg text-xs font-bold hover:bg-emerald-700 transition flex items-center gap-1.5"
+                onClick={() => handleCompleteConsultation(missingDiagnosis ? noDxText : undefined)}
+                disabled={completing || (missingDiagnosis && !noDxText)}
+                className="px-4 py-2 bg-emerald-600 text-white rounded-lg text-xs font-bold hover:bg-emerald-700 transition flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {completing ? (
                   <>
