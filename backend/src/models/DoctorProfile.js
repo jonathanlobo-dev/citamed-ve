@@ -68,6 +68,17 @@ module.exports = (sequelize) => {
       field: 'mpps_number',
       comment: 'Número MPPS - Ministerio del Poder Popular para la Salud (Venezuela)'
     },
+    // Cédula del médico (privada: solo el médico y el admin). Se compara con la del SACS al verificarlo.
+    cedulaType: {
+      type: DataTypes.STRING(1),
+      allowNull: true,
+      field: 'cedula_type'
+    },
+    cedulaNumber: {
+      type: DataTypes.STRING(12),
+      allowNull: true,
+      field: 'cedula_number'
+    },
     medicalSchool: {
       type: DataTypes.STRING(200),
       allowNull: true,
@@ -472,6 +483,9 @@ module.exports = (sequelize) => {
   }, {
     tableName: 'doctor_profiles',
     timestamps: true,
+    // La cédula del médico es privada: no se lee salvo que se pida con DoctorProfile.scope('withCedula')
+    defaultScope: { attributes: { exclude: ['cedulaType', 'cedulaNumber'] } },
+    scopes: { withCedula: {} },
     indexes: [
       { fields: ['userId'] },
       { fields: ['specialtyId'] },
@@ -494,6 +508,15 @@ module.exports = (sequelize) => {
   /**
    * Verifica si el doctor puede solicitar verificación KYC
    */
+  // La cédula del médico es privada: nunca sale al convertir el perfil a JSON (perfil público, directorio, citas...).
+  // Donde sí hace falta (el propio médico y el admin) se lee con getDataValue y se agrega a mano.
+  DoctorProfile.prototype.toJSON = function() {
+    const values = { ...this.get() };
+    delete values.cedulaType;
+    delete values.cedulaNumber;
+    return values;
+  };
+
   DoctorProfile.prototype.canRequestVerification = function() {
     return ['unverified', 'rejected', 'documents_incomplete'].includes(this.verificationStatus);
   };

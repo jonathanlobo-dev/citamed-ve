@@ -13,6 +13,7 @@
 
 const { body } = require('express-validator');
 const { PATTERNS } = require('./authValidator');
+const { parseCedula } = require('../utils/cedula');
 const { GENDERS } = require('./patientValidator');
 
 /**
@@ -294,6 +295,19 @@ const doctorRegisterValidator = [
     .customSanitizer((v) => (typeof v === 'string' ? v.replace(/[\s()\-.]/g, '') : v))
     .matches(PATTERNS.phoneVE)
     .withMessage('Teléfono debe ser formato venezolano'),
+
+  // Cédula del médico (V o E): se compara con la del SACS
+  body('cedulaType')
+    .optional()
+    .isIn(['V', 'E', 'v', 'e'])
+    .withMessage('El tipo de cédula debe ser V o E'),
+
+  body('cedula')
+    .trim()
+    .notEmpty()
+    .withMessage('La cédula es requerida')
+    .custom((v, { req }) => !!parseCedula(v, req.body.cedulaType))
+    .withMessage('Escribe una cédula válida, solo números (ej. 12345678)'),
 
   // Paso 3: Datos Profesionales
   body('mppsNumber')

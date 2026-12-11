@@ -770,7 +770,8 @@ async function findNearby(latitude, longitude, radiusKm = 10, filters = {}) {
     bind: params
   });
 
-  return results;
+  // La cédula del médico es privada: no sale en búsquedas
+  return results.map(({ cedula_type: _t, cedula_number: _n, ...rest }) => rest);
 }
 
 // ═══════════════════════════════════════════════════════════════

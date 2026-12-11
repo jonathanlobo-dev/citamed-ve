@@ -313,7 +313,19 @@ const checkSacs = async (req, res) => {
     const result = await kycService.applySacsCheck(request.id);
     res.json({
       success: true,
-      data: { ...result, declared: { mpps: profile.mppsNumber || profile.licenseNumber, firstName: profile.user?.firstName, lastName: profile.user?.lastName } }
+      data: {
+        ...result,
+        declared: {
+          mpps: profile.mppsNumber || profile.licenseNumber,
+          firstName: profile.user?.firstName,
+          lastName: profile.user?.lastName,
+          // La cédula es privada: solo la ve el admin en esta revisión
+          cedula: await (async () => {
+            const c = await db.DoctorProfile.scope('withCedula').findByPk(profile.id, { attributes: ['cedulaType', 'cedulaNumber'] });
+            return c?.cedulaNumber ? `${c.cedulaType || 'V'}-${c.cedulaNumber}` : null;
+          })()
+        }
+      }
     });
   } catch (error) {
     console.error('Error consultando el SACS:', error);
@@ -586,7 +598,29 @@ const holdRequest = async (req, res) => {
   }
 };
 
+/**
+ * PUT /api/kyc/cedula
+ */
+const setMyCedula = async (req, res) => {
+  try {
+    const profile = await db.DoctorProfile.findOne({ where: { userId: req.user.id }, attributes: ['id'] });
+    if (!profile) return res.status(404).json({ success: false, message: 'Perfil de médico no encontrado' });
+    const data = await kycService.setDoctorCedula(profile.id, req.body || {});
+    res.json({ success: true, message: 'Cédula guardada', data });
+  } catch (error) {
+    const known = {
+      CEDULA_INVALID: [400, 'Escribe una cédula válida, solo números (ej. 12345678)'],
+      CEDULA_LOCKED: [409, 'Tu cuenta ya está verificada: para cambiar la cédula escribe a soporte'],
+      CEDULA_EXISTS: [409, 'Esa cédula ya está registrada por otro médico']
+    }[error.message];
+    if (known) return res.status(known[0]).json({ success: false, message: known[1] });
+    console.error('Error guardando la cédula del médico:', error);
+    res.status(500).json({ success: false, message: 'No se pudo guardar la cédula' });
+  }
+};
+
 module.exports = {
+  setMyCedula,
   // Endpoints para doctores (5)
   getMyVerificationStatus,
   uploadDocument,

@@ -9,7 +9,7 @@
 
 import { motion } from 'framer-motion';
 import TurnstileWidget from '../../common/TurnstileWidget';
-import { Award, GraduationCap, AlertCircle, Loader2, Check } from 'lucide-react';
+import { Award, GraduationCap, AlertCircle, Loader2, Check, IdCard } from 'lucide-react';
 
 import toast from 'react-hot-toast';
 import { turnstilePending, TURNSTILE_PENDING_MESSAGE } from '../../../utils/turnstile';
@@ -30,6 +30,12 @@ function DoctorStep2Professional({
       newErrors.mppsNumber = 'Número MPPS es requerido';
     } else if (!/^[A-Z0-9-]{5,20}$/i.test(formData.mppsNumber.trim())) {
       newErrors.mppsNumber = 'Formato de MPPS no válido';
+    }
+    const cedulaDigits = (formData.cedula || '').replace(/\D/g, '');
+    if (!cedulaDigits) {
+      newErrors.cedula = 'La cédula es requerida';
+    } else if (cedulaDigits.length < 5 || cedulaDigits.length > 10) {
+      newErrors.cedula = 'Escribe tu cédula, solo números (ej. 12345678)';
     }
     if (!formData.specialtyId) {
       newErrors.specialtyId = 'Elige tu especialidad';
@@ -103,6 +109,44 @@ function DoctorStep2Professional({
           </p>
         )}
         <p className="mt-1 text-xs text-gray-500">Ministerio del Poder Popular para la Salud</p>
+      </div>
+
+      {/* Cédula: privada, se compara con la del SACS */}
+      <div>
+        <label htmlFor="doctor-cedula" className="block text-sm font-medium text-gray-700 mb-1">
+          Cédula de identidad<span className="text-red-500 ml-1">*</span>
+        </label>
+        <div className="flex gap-2">
+          <select
+            aria-label="Tipo de cédula"
+            value={formData.cedulaType || 'V'}
+            onChange={(e) => updateField('cedulaType', e.target.value)}
+            className="px-3 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+          >
+            <option value="V">V</option>
+            <option value="E">E</option>
+          </select>
+          <div className="relative flex-1">
+            <IdCard className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+            <input
+              id="doctor-cedula"
+              type="text"
+              inputMode="numeric"
+              autoComplete="off"
+              value={formData.cedula || ''}
+              onChange={(e) => updateField('cedula', e.target.value.replace(/[^\d.]/g, ''))}
+              className={inputClass('cedula')}
+              placeholder="Ej: 12345678"
+            />
+          </div>
+        </div>
+        {errors.cedula && (
+          <p className="mt-1 text-sm text-red-600 flex items-center gap-1">
+            <AlertCircle className="h-4 w-4" />
+            {errors.cedula}
+          </p>
+        )}
+        <p className="mt-1 text-xs text-gray-500">No se publica. La usamos solo para confirmar tu registro en el SACS.</p>
       </div>
 
       {/* Especialidad */}

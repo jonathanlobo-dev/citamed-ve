@@ -9,6 +9,7 @@
  */
 
 const jwt = require('jsonwebtoken');
+const { parseCedula } = require('../utils/cedula');
 const { tokenPayload } = require('../utils/tokenFingerprint');
 const {
   User,
@@ -222,6 +223,12 @@ const createDoctor = async (data) => {
       throw new Error('MPPS_EXISTS');
     }
 
+    // Cédula del médico: única entre médicos
+    const cedula = parseCedula(data.cedula, data.cedulaType);
+    if (cedula && await DoctorProfile.findOne({ where: { cedulaType: cedula.type, cedulaNumber: cedula.number } })) {
+      throw new Error('CEDULA_EXISTS');
+    }
+
     // Crear usuario
     const user = await User.create({
       email: data.email.toLowerCase(),
@@ -245,6 +252,8 @@ const createDoctor = async (data) => {
       phoneNumber: data.phone || null,
       licenseNumber: data.mppsNumber || `TEMP-${Date.now()}`,
       mppsNumber: data.mppsNumber ? data.mppsNumber.toUpperCase() : null,
+      cedulaType: cedula ? cedula.type : null,
+      cedulaNumber: cedula ? cedula.number : null,
       medicalSchool: data.university || null,
       graduationYear: data.graduationYear ? parseInt(data.graduationYear) : null,
       specialtyId: data.specialtyId ? parseInt(data.specialtyId) : null,

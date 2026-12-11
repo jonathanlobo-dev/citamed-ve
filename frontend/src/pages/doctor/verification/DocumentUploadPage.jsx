@@ -21,6 +21,7 @@ import {
   FileUp
 } from 'lucide-react';
 import { useKYCVerification } from '../../../hooks/useKYCVerification';
+import CedulaCard from '../../../components/doctor/CedulaCard';
 import { effectiveStatus, getVerificationSteps } from '../../../utils/verificationSteps';
 
 // Íconos por tipo de documento
@@ -79,7 +80,8 @@ export default function DocumentUploadPage() {
     deleteDocument,
     submitVerification,
     getStatusName,
-    formatFileSize
+    formatFileSize,
+    loadStatus
   } = useKYCVerification();
 
   // Estado local
@@ -206,6 +208,9 @@ export default function DocumentUploadPage() {
             </div>
           </div>
         )}
+
+        {/* Cédula del médico (privada), se compara con la del SACS */}
+        {status && <CedulaCard cedula={status.cedula} editable={status.cedulaEditable} onSaved={loadStatus} />}
 
         {/* Alerta de verificación pendiente */}
         {isPending && (

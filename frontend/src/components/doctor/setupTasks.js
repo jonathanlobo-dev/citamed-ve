@@ -16,6 +16,13 @@ export function buildSetupTasks(profile, { onSharePublicPage } = {}) {
       to: '/medico/verificacion'
     },
     {
+      id: 'cedula',
+      label: 'Agrega tu cédula',
+      hint: 'La comparamos con el SACS. Es privada: no se publica.',
+      done: profile.hasCedula !== false,
+      to: '/medico/verificacion'
+    },
+    {
       id: 'title',
       label: 'Elige cómo quieres que te llamen',
       hint: 'Dr. o Dra. Mientras no elijas, aparecerás como Dr(a).',

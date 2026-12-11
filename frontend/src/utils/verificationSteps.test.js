@@ -48,3 +48,14 @@ describe('canRequestVerification', () => {
     expect(canRequestVerification({ canSubmitVerification: true, activeRequest: null })).toBe(true);
   });
 });
+
+describe('pasos con la cédula del médico', () => {
+  test('cédula distinta: se piden documentos', async () => {
+    const { getSacsStep } = await import('./verificationSteps');
+    expect(getSacsStep('cedula_mismatch').state).toBe('warning');
+  });
+  test('cédula igual con otro apellido: en revisión del equipo, sin pedir documentos', async () => {
+    const { getSacsStep } = await import('./verificationSteps');
+    expect(getSacsStep('cedula_review').state).toBe('current');
+  });
+});

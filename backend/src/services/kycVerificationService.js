@@ -6,6 +6,7 @@
  */
 
 const { Op } = require('sequelize');
+const { parseCedula } = require('../utils/cedula');
 const storageService = require('./storageService');
 const db = require('../models');
 const auditService = require('./auditService');
@@ -33,9 +34,9 @@ const DOCUMENT_TYPES = {
 // ═══════════════════════════════════════════════════════════════
 
 async function getVerificationStatus(doctorProfileId) {
-  const doctorProfile = await DoctorProfile.findByPk(doctorProfileId, {
+  const doctorProfile = await DoctorProfile.scope('withCedula').findByPk(doctorProfileId, {
     attributes: [
-      'id', 'firstName', 'lastName', 'verificationStatus',
+      'id', 'firstName', 'lastName', 'verificationStatus', 'cedulaType', 'cedulaNumber',
       'verificationRequestedAt', 'verifiedAt', 'rejectionReason', 'isVerified'
     ]
   });
@@ -73,6 +74,9 @@ async function getVerificationStatus(doctorProfileId) {
   return {
     status: effectiveStatus,
     isVerified: doctorProfile.isVerified,
+    // Cédula del propio médico (privada). Si falta, se le pide una vez, también a los ya verificados
+    cedula: doctorProfile.cedulaNumber ? `${doctorProfile.cedulaType || 'V'}-${doctorProfile.cedulaNumber}` : null,
+    cedulaEditable: !doctorProfile.cedulaNumber || !doctorProfile.isVerified,
     requestedAt: doctorProfile.verificationRequestedAt,
     verifiedAt: doctorProfile.verifiedAt,
     rejectionReason: doctorProfile.rejectionReason,
@@ -376,11 +380,16 @@ async function getRequestDetails(requestId) {
     limit: 5
   });
 
+  // La cédula es privada: solo la ve el admin aquí, para compararla con la del SACS
+  const withCedula = await DoctorProfile.scope('withCedula').findByPk(request.doctorProfileId, { attributes: ['cedulaType', 'cedulaNumber'] });
+  const cedula = withCedula?.cedulaNumber ? `${withCedula.cedulaType || 'V'}-${withCedula.cedulaNumber}` : null;
+
   return {
     request: {
       ...request.toJSON(),
       waitingDays: request.getWaitingDays()
     },
+    doctorCedula: cedula,
     // Los documentos están en un espacio privado: se entrega un enlace temporal (10 min)
     documents: await Promise.all(documents.map(async doc => ({
       ...doc.toJSON(),
@@ -767,14 +776,15 @@ async function holdRequest(requestId, adminId, reason) {
 
 /** Consulta el SACS con los datos del médico. Nunca lanza (si falla devuelve "unavailable"). */
 async function checkSacsForProfile(doctorProfileId) {
-  const profile = await DoctorProfile.findByPk(doctorProfileId, {
+  const profile = await DoctorProfile.scope('withCedula').findByPk(doctorProfileId, {
     include: [{ model: User, as: 'user', attributes: ['firstName', 'lastName'] }]
   });
   if (!profile) return { status: 'invalid', checkedAt: new Date().toISOString() };
   const result = await sacsService.checkDoctor({
     mpps: profile.mppsNumber || profile.licenseNumber,
     firstName: profile.user?.firstName || profile.firstName,
-    lastName: profile.user?.lastName || profile.lastName
+    lastName: profile.user?.lastName || profile.lastName,
+    cedula: profile.cedulaNumber || null
   });
   return { ...result, checkedAt: new Date().toISOString() };
 }
@@ -806,7 +816,33 @@ async function applySacsCheck(requestId) {
   return sacs;
 }
 
+/**
+ * El médico guarda su cédula. Se puede mientras no esté verificado, o una vez si nunca la dio.
+ * Después de verificado solo la cambia el admin. Si tiene una solicitud abierta, se vuelve a consultar el SACS.
+ */
+async function setDoctorCedula(doctorProfileId, { cedula, cedulaType }) {
+  const parsed = parseCedula(cedula, cedulaType);
+  if (!parsed) throw new Error('CEDULA_INVALID');
+  const profile = await DoctorProfile.scope('withCedula').findByPk(doctorProfileId);
+  if (!profile) throw new Error('Perfil de doctor no encontrado');
+  if (profile.cedulaNumber && profile.isVerified) throw new Error('CEDULA_LOCKED');
+  const taken = await DoctorProfile.scope('withCedula').findOne({
+    where: { cedulaType: parsed.type, cedulaNumber: parsed.number, id: { [Op.ne]: profile.id } },
+    attributes: ['id']
+  });
+  if (taken) throw new Error('CEDULA_EXISTS');
+  await profile.update({ cedulaType: parsed.type, cedulaNumber: parsed.number });
+
+  const open = await VerificationRequest.findOne({
+    where: { doctorProfileId, status: { [Op.in]: ['submitted', 'in_review', 'on_hold'] } },
+    order: [['requestDate', 'DESC']]
+  });
+  if (open) applySacsCheck(open.id).catch(() => {});
+  return { cedula: `${parsed.type}-${parsed.number}` };
+}
+
 module.exports = {
+  setDoctorCedula,
   checkSacsForProfile,
   applySacsCheck,
   // Funciones principales (13)

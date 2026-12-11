@@ -226,9 +226,15 @@ async function getMyProfile(req, res) {
 
     const profile = await doctorProfileService.getCompleteProfile(doctorProfile.id);
 
+    // Solo se dice si ya dio la cédula (para "Prepara tu consultorio"); el número no sale de aquí
+    const withCedula = await DoctorProfile.scope('withCedula').findByPk(doctorProfile.id, { attributes: ['cedulaNumber'] });
+    const data = profile && typeof profile === 'object'
+      ? { ...(typeof profile.toJSON === 'function' ? profile.toJSON() : profile), hasCedula: Boolean(withCedula?.cedulaNumber) }
+      : profile;
+
     res.json({
       success: true,
-      data: profile
+      data
     });
   } catch (error) {
     console.error('Error obteniendo mi perfil:', error);

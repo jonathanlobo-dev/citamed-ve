@@ -27,6 +27,17 @@ router.get(
 );
 
 /**
+ * PUT /api/kyc/cedula
+ * El médico guarda su cédula (privada) para compararla con la del SACS
+ */
+router.put(
+  '/cedula',
+  authMiddleware,
+  requireRole(['doctor']),
+  kycController.setMyCedula
+);
+
+/**
  * GET /api/kyc/document-types
  * Obtiene tipos de documentos disponibles y configuración de upload
  */

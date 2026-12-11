@@ -610,6 +610,14 @@ const authController = {
         });
       }
 
+      if (error.message === 'CEDULA_EXISTS') {
+        return res.status(400).json({
+          success: false,
+          message: 'Esa cédula ya está registrada por otro médico',
+          errors: [{ field: 'cedula', message: 'Esa cédula ya está registrada por otro médico' }]
+        });
+      }
+
       if (error.message === 'MPPS_EXISTS') {
         return res.status(400).json({
           success: false,

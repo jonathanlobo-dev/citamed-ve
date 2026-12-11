@@ -4,7 +4,7 @@
  * Nunca expone datos del SACS más allá del estado (el nombre que devuelva el SACS puede ser de otra persona).
  */
 
-const SACS_NOT_CONFIRMED = ['name_mismatch', 'not_doctor', 'not_found', 'invalid'];
+const SACS_NOT_CONFIRMED = ['name_mismatch', 'not_doctor', 'not_found', 'invalid', 'cedula_mismatch'];
 
 // Estado real que se muestra: un perfil sin verificar con solicitud activa ya está en revisión
 export function effectiveStatus(status) {
@@ -15,6 +15,7 @@ export function effectiveStatus(status) {
 
 export function getSacsStep(sacsStatus) {
   if (sacsStatus === 'match') return { state: 'done', text: 'Coincide con el SACS' };
+  if (sacsStatus === 'cedula_review') return { state: 'current', text: 'Tu cédula coincide con el SACS; nuestro equipo revisa el resto de tus datos' };
   if (SACS_NOT_CONFIRMED.includes(sacsStatus)) {
     return { state: 'warning', text: 'No pudimos confirmarlo: sube tus documentos o espera la revisión manual' };
   }

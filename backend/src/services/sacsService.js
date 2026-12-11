@@ -27,6 +27,8 @@ function decodeEntities(s) {
  * También null si tiene más de 7 dígitos: ningún MPPS es tan largo y el SACS responde con un error
  * en vez de "no existe" (así el médico queda como "número no válido" y se le piden documentos).
  */
+const { cedulaDigits } = require('../utils/cedula');
+
 function normalizeMatricula(value) {
   const digits = String(value || '').replace(/\D/g, '').replace(/^0+/, '');
   if (!digits || digits.length > 7) return null;
@@ -58,9 +60,16 @@ const isDoctorProfession = (p) => /MEDIC/.test(plain(p)) && !/VETERIN/.test(plai
 
 /**
  * Compara los registros del SACS con el médico.
- * status: match | name_mismatch | not_doctor | not_found
+ * status: match | name_mismatch | not_doctor | not_found | cedula_review | cedula_mismatch
+ *
+ * Con cédula (médicos que la dieron), siempre que MPPS y profesión coincidan:
+ * - cédula y nombre y apellido iguales: match.
+ * - cédula y apellido iguales, nombre distinto: match con aviso al admin (nameWarning), como Inerida / Frerida.
+ * - cédula igual y apellido distinto: cedula_review (lo revisa el admin, sin pedir documentos).
+ * - cédula distinta: cedula_mismatch (se piden documentos).
+ * Sin cédula se compara solo por nombre, como antes.
  */
-function compareWithDoctor(records, { matricula, firstName, lastName }) {
+function compareWithDoctor(records, { matricula, firstName, lastName, cedula }) {
   const exact = records.filter((r) => r.matricula === matricula);
   if (!exact.length) return { status: 'not_found', record: null, records: [] };
   const doctors = exact.filter((r) => isDoctorProfession(r.profesion));
@@ -68,7 +77,19 @@ function compareWithDoctor(records, { matricula, firstName, lastName }) {
   const first = tokens(firstName);
   const last = tokens(lastName);
   // El SACS puede traer uno o dos nombres/apellidos: basta con que coincida el primero de cada uno
-  const hit = doctors.find((r) => first.includes(tokens(r.nombre)[0]) && last.includes(tokens(r.apellido)[0]));
+  const firstOk = (r) => first.includes(tokens(r.nombre)[0]);
+  const lastOk = (r) => last.includes(tokens(r.apellido)[0]);
+
+  const digits = cedulaDigits(cedula);
+  if (digits) {
+    const same = doctors.find((r) => cedulaDigits(r.cedula) === digits);
+    if (!same) return { status: 'cedula_mismatch', cedulaMatch: false, record: doctors[0], records: exact };
+    if (lastOk(same) && firstOk(same)) return { status: 'match', cedulaMatch: true, record: same, records: exact };
+    if (lastOk(same)) return { status: 'match', cedulaMatch: true, nameWarning: true, record: same, records: exact };
+    return { status: 'cedula_review', cedulaMatch: true, record: same, records: exact };
+  }
+
+  const hit = doctors.find((r) => firstOk(r) && lastOk(r));
   if (hit) return { status: 'match', record: hit, records: exact };
   return { status: 'name_mismatch', record: doctors[0], records: exact };
 }
@@ -88,13 +109,13 @@ async function fetchByMatricula(matricula) {
 }
 
 /** Consulta y compara. Nunca lanza: si el SACS falla devuelve status "unavailable". */
-async function checkDoctor({ mpps, firstName, lastName }) {
+async function checkDoctor({ mpps, firstName, lastName, cedula }) {
   const matricula = normalizeMatricula(mpps);
   const base = { matricula, consultUrl: SACS_URL };
   if (!matricula) return { ...base, status: 'invalid', record: null, records: [] };
   try {
     const records = await fetchByMatricula(matricula);
-    return { ...base, ...compareWithDoctor(records, { matricula, firstName, lastName }) };
+    return { ...base, ...compareWithDoctor(records, { matricula, firstName, lastName, cedula }) };
   } catch (error) {
     return { ...base, status: 'unavailable', error: error.message, record: null, records: [] };
   }
@@ -106,11 +127,12 @@ async function checkDoctor({ mpps, firstName, lastName }) {
  *   y el admin lo aprueba con un clic (la aprobación sigue siendo humana).
  * - unavailable: el SACS no respondió. No se castiga al médico: queda en revisión y el admin
  *   vuelve a consultar desde el panel.
- * - not_found, name_mismatch, not_doctor, invalid: no se pudo confirmar. Se le piden el título,
+ * - cedula_review: la cédula coincide pero el apellido no. No se piden documentos; lo decide el admin.
+ * - not_found, name_mismatch, not_doctor, invalid, cedula_mismatch: no se pudo confirmar. Se le piden el título,
  *   el certificado MPPS y la cédula para revisarlo a mano.
  */
 function sacsDecision(status) {
-  const documentsRequired = !['match', 'unavailable'].includes(status);
+  const documentsRequired = !['match', 'unavailable', 'cedula_review'].includes(status);
   return { documentsRequired, verificationStatus: documentsRequired ? 'documents_incomplete' : 'pending' };
 }
 

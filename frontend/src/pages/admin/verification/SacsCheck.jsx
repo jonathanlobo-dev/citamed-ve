@@ -9,6 +9,8 @@ import { checkSacs } from '../../../services/kycVerificationService';
 
 const STATUS = {
   match: { tone: 'green', Icon: CheckCircle2, title: 'Coincide con el SACS', text: 'El número MPPS es de un médico con este nombre.' },
+  cedula_review: { tone: 'amber', Icon: AlertTriangle, title: 'La cédula coincide, el apellido no', text: 'Es la cédula registrada en el SACS para ese MPPS, pero con otro apellido. Revisa antes de aprobar (puede ser un error de escritura).' },
+  cedula_mismatch: { tone: 'red', Icon: XCircle, title: 'La cédula no coincide', text: 'Ese MPPS está registrado en el SACS con otra cédula. No apruebes sin ver sus documentos.' },
   name_mismatch: { tone: 'red', Icon: XCircle, title: 'El nombre no coincide', text: 'Ese número MPPS es de otro médico. No apruebes sin aclararlo.' },
   not_doctor: { tone: 'red', Icon: XCircle, title: 'No está registrado como médico', text: 'Ese número MPPS es de otra profesión de la salud.' },
   not_found: { tone: 'red', Icon: XCircle, title: 'No aparece en el SACS', text: 'Ese número MPPS no existe en el registro.' },
@@ -51,7 +53,13 @@ export default function SacsCheck({ requestId }) {
 }
 
 function SacsResult({ data, onRetry }) {
-  const info = STATUS[data.status] || STATUS.unavailable;
+  const base = STATUS[data.status] || STATUS.unavailable;
+  // Cédula y apellido iguales pero el nombre distinto (caso Inerida / Frerida): coincide, con aviso
+  const info = data.status === 'match' && data.nameWarning
+    ? { ...base, tone: 'amber', Icon: AlertTriangle, title: 'Coincide la cédula, el nombre es distinto', text: 'La cédula y el apellido son los del SACS, pero el nombre cambia. Suele ser un error del registro: revisa y aprueba.' }
+    : data.status === 'match' && data.cedulaMatch
+      ? { ...base, text: 'El MPPS es de un médico con esta cédula y este nombre.' }
+      : base;
   const { Icon } = info;
   const r = data.record;
   return (
@@ -70,6 +78,7 @@ function SacsResult({ data, onRetry }) {
             <p className="font-semibold text-gray-500 mb-1">Lo que puso el médico</p>
             <p className="text-gray-900">{[data.declared?.firstName, data.declared?.lastName].filter(Boolean).join(' ') || '-'}</p>
             <p className="text-gray-700">MPPS: {data.declared?.mpps || '-'}</p>
+            <p className="text-gray-700">Cédula: {data.declared?.cedula || 'No la ha dado'}</p>
           </div>
           <div className="p-3 rounded-lg bg-gray-50 border">
             <p className="font-semibold text-gray-500 mb-1">Lo que dice el SACS</p>

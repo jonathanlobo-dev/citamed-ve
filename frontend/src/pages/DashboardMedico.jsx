@@ -11,8 +11,7 @@ import toast from 'react-hot-toast';
 import {
   LayoutGrid, CalendarDays, Wallet, User, Search, Home, LogOut, ShieldCheck, ArrowRight,
   MapPin, Clock, CreditCard, Camera, Link2, ExternalLink, ChevronRight, Check, Star,
-  Plus, Users, Armchair, UserCheck, BarChart3, Stethoscope, Menu, X, UserRound
-} from 'lucide-react';
+  Plus, Users, Armchair, UserCheck, BarChart3, Stethoscope, Menu, X, UserRound, IdCard } from 'lucide-react';
 
 import { useAuth } from '../context/AuthContext';
 import useDoctorProfile from '../hooks/useDoctorProfile';
@@ -33,6 +32,7 @@ const VERIFICATION = {
 
 // Texto del botón de cada tarea, como en la propuesta
 const TASK_UI = {
+  cedula: { title: 'Tu cédula', hint: 'La comparamos con el SACS. Es privada: no se publica.', doneHint: 'Tu cédula ya está guardada.', action: 'Agregar', icon: IdCard },
   title: { title: 'Dr. o Dra.', hint: 'Elige cómo quieres que te llamen. Mientras tanto apareces como Dr(a).', doneHint: 'Ya elegiste cómo te llaman.', action: 'Elegir', icon: UserRound },
   location: { title: 'Dirección del consultorio', hint: 'Indica dónde recibirás a tus pacientes.', doneHint: 'Tu dirección ya está cargada.', action: 'Agregar', icon: MapPin },
   schedule: { title: 'Horarios de atención', hint: 'Los pacientes solo agendan en los horarios que publiques.', doneHint: 'Tu disponibilidad ya está configurada.', action: 'Configurar', icon: Clock },

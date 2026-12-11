@@ -25,7 +25,7 @@ const STEP_LABELS = ['Tu cuenta', 'Profesional'];
 // Si el servidor rechaza un campo, se vuelve al paso donde está
 const FIELD_STEP = {
   firstName: 1, lastName: 1, phone: 1, email: 1, password: 1, confirmPassword: 1, acceptTerms: 1,
-  mppsNumber: 2, specialtyId: 2
+  mppsNumber: 2, specialtyId: 2, cedula: 2, cedulaType: 2
 };
 
 const INITIAL_DATA = {
@@ -37,6 +37,8 @@ const INITIAL_DATA = {
   confirmPassword: '',
   acceptTerms: false,
   mppsNumber: '',
+  cedulaType: 'V',
+  cedula: '',
   specialtyId: ''
 };
 
@@ -104,6 +106,8 @@ function DoctorWizard() {
         confirmPassword: formData.confirmPassword,
         acceptTerms: formData.acceptTerms,
         mppsNumber: formData.mppsNumber.trim(),
+        cedulaType: formData.cedulaType || 'V',
+        cedula: (formData.cedula || '').replace(/\D/g, ''),
         specialtyId: parseInt(formData.specialtyId, 10),
         // Trato elegido: Dr. o Dra. (si no elige, se muestra Dr(a).)
         ...(formData.title ? { gender: formData.title === 'dra' ? 'female' : 'male' } : {})
