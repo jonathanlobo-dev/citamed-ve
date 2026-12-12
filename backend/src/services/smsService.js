@@ -80,7 +80,7 @@ const smsService = {
       }
 
       // Mensaje SMS
-      const messageBody = `CITAMED.VE: Tu código de verificación es ${code}. Válido por 15 minutos. No compartir.`;
+      const messageBody = `CitaMed: Tu código de verificación es ${code}. Válido por 15 minutos. No compartir.`;
 
       // Enviar SMS
       const message = await client.messages.create({
@@ -170,7 +170,7 @@ const smsService = {
    * @returns {Object} { success, messageId, error }
    */
   async sendAppointmentReminder({ to, patientName, doctorName, date, time }) {
-    const message = `CITAMED.VE: Hola ${patientName}, recuerda tu cita con Dr(a). ${doctorName} el ${date} a las ${time}. Confirma o reprograma en citamed.ve`;
+    const message = `CitaMed: Hola ${patientName}, recuerda tu cita con Dr(a). ${doctorName} el ${date} a las ${time}. Confirma o reprograma en app.citamedve.app`;
 
     return this.sendSMS({ to, message });
   },

@@ -43,7 +43,6 @@ function Navbar() {
           {/* <img src="/logo.png" alt="CitaMed" className="navbar-logo-img" /> */}
           <span className="brand-icon">🏥</span>
           <span className="brand-text">CitaMed</span>
-          <span className="brand-accent">.VE</span>
         </div>
 
         {/* Menu Desktop */}

@@ -154,7 +154,7 @@ function SegurosPage() {
                     variant="primary"
                     size="lg"
                     icon={<Mail className="w-5 h-5" />}
-                    onClick={() => window.location.href = 'mailto:alianzas@citamed.ve'}
+                    onClick={() => window.location.href = 'mailto:alianzas@citamedve.app'}
                   >
                     Contactar Alianzas
                   </Button>

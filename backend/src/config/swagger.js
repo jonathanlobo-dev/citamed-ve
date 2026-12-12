@@ -4,12 +4,12 @@ const options = {
   definition: {
     openapi: '3.0.0',
     info: {
-      title: 'CITAMED.VE API',
+      title: 'CitaMed API',
       version: '1.0.0',
       description: `
 ## API del Ecosistema Digital de Salud para Venezuela
 
-CITAMED.VE conecta pacientes, médicos y proveedores de servicios de salud en una plataforma integral.
+CitaMed conecta pacientes, médicos y proveedores de servicios de salud en una plataforma integral.
 
 ### Características principales:
 - **Autenticación JWT** segura para todos los roles
@@ -24,7 +24,7 @@ CITAMED.VE conecta pacientes, médicos y proveedores de servicios de salud en un
 - \`admin\` - Administradores del sistema
       `,
       contact: {
-        name: 'CITAMED.VE Team',
+        name: 'CitaMed Team',
         email: 'info@citamed.ve',
         url: 'https://citamed.ve'
       },

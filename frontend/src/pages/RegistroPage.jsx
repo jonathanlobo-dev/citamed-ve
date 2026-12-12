@@ -60,7 +60,6 @@ function RoleSelector({ onSelect }) {
       <div className="text-center mb-10">
         <h1 className="text-3xl md:text-4xl font-bold text-gray-800 mb-3">
           Crea tu cuenta en <span className="text-primary">CitaMed</span>
-          <span className="text-accent">.VE</span>
         </h1>
         <p className="text-gray-600 text-lg">
           Selecciona el tipo de cuenta que deseas crear

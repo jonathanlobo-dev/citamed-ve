@@ -18,7 +18,7 @@ const { logger } = require('../config/logger');
 
 const CONFIG = {
   encryptionKey: process.env.TWO_FACTOR_ENCRYPTION_KEY,
-  issuer: process.env.TWO_FACTOR_ISSUER || 'CITAMED.VE',
+  issuer: process.env.TWO_FACTOR_ISSUER || 'CitaMed',
   window: parseInt(process.env.TWO_FACTOR_WINDOW) || 2,
   backupCodeCount: 10,
   backupCodeLength: 8,

@@ -62,7 +62,7 @@ const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 
 function shell(title, bodyHtml) {
   return `<div style="font-family:Calibri,Arial,sans-serif;max-width:560px;margin:0 auto;color:#1F2937">
-  <div style="padding:20px 0;border-bottom:3px solid #0D9488"><span style="font-size:22px;font-weight:700;color:#134E4A">CITAMED.VE</span></div>
+  <div style="padding:20px 0;border-bottom:3px solid #0D9488"><span style="font-size:22px;font-weight:700;color:#134E4A">CitaMed</span></div>
   <h2 style="font-size:19px;margin:24px 0 12px">${esc(title)}</h2>
   ${bodyHtml}
   <p style="font-size:12px;color:#6B7280;margin-top:32px;border-top:1px solid #E5E7EB;padding-top:12px">CitaMed, plataforma de salud de Venezuela. Este mensaje es automático; si necesitas ayuda escribe a soporte@citamedve.app.</p>

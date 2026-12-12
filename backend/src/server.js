@@ -83,7 +83,7 @@ app.get('/api-docs.json', (req, res) => {
 });
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
   customCss: '.swagger-ui .topbar { display: none }',
-  customSiteTitle: 'CITAMED.VE - API Documentation',
+  customSiteTitle: 'CitaMed - API Documentation',
   swaggerOptions: {
     persistAuthorization: true,
     docExpansion: 'none',
@@ -180,7 +180,7 @@ app.use("/api/assistants", assistantRoutes);
 // ==================== RUTAS BÁSICAS ====================
 app.get("/", (req, res) => {
   res.json({
-    message: '?? CITAMED.VE - API REST',
+    message: '?? CitaMed - API REST',
     version: '2.0',
     module: 'M�dulo 2.5 - Primera Vista Frontend',
     endpoints: {
@@ -203,7 +203,7 @@ app.get("/api/health", async (req, res) => {
     await sequelize.authenticate();
     res.json({
       status: "healthy",
-      message: "CITAMED.VE - Servidor funcionando",
+      message: "CitaMed - Servidor funcionando",
       timestamp: new Date().toISOString(),
       responseTime: `${Date.now() - startTime}ms`,
       uptime: Math.floor(process.uptime()),
@@ -434,7 +434,7 @@ app.use(uncaughtErrorLogger);
 
 // ==================== INICIALIZACION ====================
 async function startServer() {
-  logger.info('Starting CITAMED.VE server...');
+  logger.info('Starting CitaMed server...');
 
   try {
     logger.info('Connecting to PostgreSQL...');
@@ -463,7 +463,7 @@ async function startServer() {
       // Console output for development visibility
       console.log('');
       console.log('========================================');
-      console.log('CITAMED.VE - BACKEND FUNCIONANDO');
+      console.log('CitaMed - BACKEND FUNCIONANDO');
       console.log('========================================');
       console.log(`Servidor: http://localhost:${PORT}`);
       console.log(`Base de datos: ${process.env.DB_NAME}`);

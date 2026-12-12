@@ -18,7 +18,7 @@ if (process.env.SENDGRID_API_KEY) {
  */
 const CONFIG = {
   fromEmail: process.env.SENDGRID_FROM_EMAIL || 'noreply@citamed.ve',
-  fromName: process.env.SENDGRID_FROM_NAME || 'CITAMED.VE',
+  fromName: process.env.SENDGRID_FROM_NAME || 'CitaMed',
   templateId: process.env.SENDGRID_TEMPLATE_ID_VERIFICATION || null,
   baseUrl: process.env.FRONTEND_URL || 'https://app.citamedve.app',
   devMode: process.env.VERIFICATION_DEV_MODE === 'true'
@@ -45,7 +45,7 @@ function generateVerificationEmailHTML({ code, userName, token, expiryHours }) {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Verifica tu cuenta - CITAMED.VE</title>
+  <title>Verifica tu cuenta - CitaMed</title>
 </head>
 <body style="margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7fa;">
   <table role="presentation" style="width: 100%; border-collapse: collapse;">
@@ -57,7 +57,7 @@ function generateVerificationEmailHTML({ code, userName, token, expiryHours }) {
           <tr>
             <td style="background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%); padding: 30px 40px; border-radius: 12px 12px 0 0;">
               <h1 style="margin: 0; color: #ffffff; font-size: 28px; font-weight: 600;">
-                CITAMED.VE
+                CitaMed
               </h1>
               <p style="margin: 8px 0 0; color: rgba(255, 255, 255, 0.9); font-size: 14px;">
                 Plataforma de Salud Digital de Venezuela
@@ -73,7 +73,7 @@ function generateVerificationEmailHTML({ code, userName, token, expiryHours }) {
               </h2>
 
               <p style="margin: 0 0 24px; color: #475569; font-size: 16px; line-height: 1.6;">
-                Gracias por registrarte en CITAMED.VE. Para completar tu registro y activar tu cuenta, ingresa el siguiente código de verificación:
+                Gracias por registrarte en CitaMed. Para completar tu registro y activar tu cuenta, ingresa el siguiente código de verificación:
               </p>
 
               <!-- Código de verificación -->
@@ -114,10 +114,10 @@ function generateVerificationEmailHTML({ code, userName, token, expiryHours }) {
           <tr>
             <td style="background-color: #f8fafc; padding: 24px 40px; border-radius: 0 0 12px 12px; border-top: 1px solid #e2e8f0;">
               <p style="margin: 0 0 8px; color: #64748b; font-size: 12px; text-align: center;">
-                © ${new Date().getFullYear()} CITAMED.VE - Todos los derechos reservados
+                © ${new Date().getFullYear()} CitaMed. Todos los derechos reservados
               </p>
               <p style="margin: 0; color: #94a3b8; font-size: 12px; text-align: center;">
-                ¿Necesitas ayuda? Contáctanos en <a href="mailto:soporte@citamed.ve" style="color: #0ea5e9;">soporte@citamed.ve</a>
+                ¿Necesitas ayuda? Contáctanos en <a href="mailto:soporte@citamedve.app" style="color: #0ea5e9;">soporte@citamedve.app</a>
               </p>
             </td>
           </tr>
@@ -138,11 +138,11 @@ function generateVerificationEmailText({ code, userName, token, expiryHours }) {
   const verifyUrl = `${CONFIG.baseUrl}/verify-email/${token}`;
 
   return `
-CITAMED.VE - Verifica tu cuenta
+CitaMed - Verifica tu cuenta
 
 ¡Hola${userName ? `, ${userName}` : ''}!
 
-Gracias por registrarte en CITAMED.VE. Para completar tu registro, usa el siguiente código:
+Gracias por registrarte en CitaMed. Para completar tu registro, usa el siguiente código:
 
 Tu código de verificación: ${code}
 
@@ -153,8 +153,8 @@ IMPORTANTE: Este código expira en ${expiryHours} horas.
 Si no solicitaste esta verificación, ignora este correo.
 
 ---
-CITAMED.VE - Plataforma de Salud Digital de Venezuela
-Soporte: soporte@citamed.ve
+CitaMed - Plataforma de Salud Digital de Venezuela
+Soporte: soporte@citamedve.app
 `;
 }
 
@@ -185,7 +185,7 @@ const emailService = {
 
       const result = await emailService.sendTransactional({
         to,
-        subject: 'Verifica tu cuenta en CITAMED.VE',
+        subject: 'Verifica tu cuenta en CitaMed',
         html: generateVerificationEmailHTML({ code, userName, token, expiryHours })
       });
 
@@ -237,10 +237,10 @@ const emailService = {
       };
 
       const msg = {
-        subject: '¡Bienvenido a CITAMED.VE!',
+        subject: '¡Bienvenido a CitaMed!',
         html: `
           <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto;">
-            <h1 style="color: #0ea5e9;">¡Bienvenido a CITAMED.VE!</h1>
+            <h1 style="color: #0ea5e9;">¡Bienvenido a CitaMed!</h1>
             <p>Hola ${escapeHtml(userName)},</p>
             <p>Tu cuenta ha sido verificada exitosamente.</p>
             <p>${roleMessages[role] || 'Ya puedes comenzar a usar nuestra plataforma.'}</p>
@@ -250,7 +250,7 @@ const emailService = {
               </a>
             </p>
             <p style="color: #666; font-size: 12px; margin-top: 30px;">
-              CITAMED.VE - Plataforma de Salud Digital de Venezuela
+              CitaMed - Plataforma de Salud Digital de Venezuela
             </p>
           </div>
         `
@@ -294,7 +294,7 @@ const emailService = {
       const resetUrl = `${CONFIG.baseUrl}/reset-password?token=${encodeURIComponent(token)}`; // la ruta de la app lee ?token=
 
       const msg = {
-        subject: 'Recupera tu contraseña - CITAMED.VE',
+        subject: 'Recupera tu contraseña - CitaMed',
         html: `
           <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
             <h1 style="color: #0ea5e9;">Recuperación de Contraseña</h1>
@@ -351,7 +351,7 @@ const emailService = {
       });
 
       const msg = {
-        subject: 'Tu contraseña ha sido cambiada - CITAMED.VE',
+        subject: 'Tu contraseña ha sido cambiada - CitaMed',
         html: `
 <!DOCTYPE html>
 <html lang="es">
@@ -369,7 +369,7 @@ const emailService = {
           <tr>
             <td style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); padding: 30px 40px; border-radius: 12px 12px 0 0;">
               <h1 style="margin: 0; color: #ffffff; font-size: 28px; font-weight: 600;">
-                CITAMED.VE
+                CitaMed
               </h1>
               <p style="margin: 8px 0 0; color: rgba(255, 255, 255, 0.9); font-size: 14px;">
                 Notificación de Seguridad
@@ -395,7 +395,7 @@ const emailService = {
               </p>
 
               <p style="margin: 0 0 24px; color: #475569; font-size: 16px; line-height: 1.6;">
-                Tu contraseña de CITAMED.VE ha sido cambiada exitosamente.
+                Tu contraseña de CitaMed ha sido cambiada exitosamente.
               </p>
 
               <!-- Detalles -->
@@ -420,7 +420,7 @@ const emailService = {
               </div>
 
               <div style="text-align: center; margin: 24px 0;">
-                <a href="mailto:soporte@citamed.ve" style="display: inline-block; background: #ef4444; color: #ffffff; text-decoration: none; padding: 12px 24px; border-radius: 8px; font-weight: 600; font-size: 14px;">
+                <a href="mailto:soporte@citamedve.app" style="display: inline-block; background: #ef4444; color: #ffffff; text-decoration: none; padding: 12px 24px; border-radius: 8px; font-weight: 600; font-size: 14px;">
                   Reportar Actividad Sospechosa
                 </a>
               </div>
@@ -431,7 +431,7 @@ const emailService = {
           <tr>
             <td style="background-color: #f8fafc; padding: 24px 40px; border-radius: 0 0 12px 12px; border-top: 1px solid #e2e8f0;">
               <p style="margin: 0 0 8px; color: #64748b; font-size: 12px; text-align: center;">
-                © ${new Date().getFullYear()} CITAMED.VE - Todos los derechos reservados
+                © ${new Date().getFullYear()} CitaMed. Todos los derechos reservados
               </p>
               <p style="margin: 0; color: #94a3b8; font-size: 12px; text-align: center;">
                 Este es un mensaje automático de seguridad. No respondas a este correo.

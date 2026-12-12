@@ -442,7 +442,7 @@ const BasicInfoEditor = ({ profile, onSave, saving }) => {
         </p>
         <div className="flex items-center rounded-xl border border-gray-300 overflow-hidden focus-within:ring-2 focus-within:ring-teal-500 focus-within:border-transparent">
           <span className="text-xs font-semibold text-gray-500 bg-gray-100 px-3 py-3 border-r border-gray-200 select-none">
-            citamed.ve/dr/
+            {window.location.host}/dr/
           </span>
           <input
             type="text"

@@ -130,8 +130,8 @@ function PlaceholderPage({
           >
             <p className="text-gray-500 text-sm">
               Si tienes sugerencias o necesitas más información, contáctanos a{' '}
-              <a href="mailto:soporte@citamed.ve" className="text-primary hover:underline font-medium">
-                soporte@citamed.ve
+              <a href="mailto:soporte@citamedve.app" className="text-primary hover:underline font-medium">
+                soporte@citamedve.app
               </a>
             </p>
           </motion.div>
