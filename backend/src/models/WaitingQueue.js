@@ -268,11 +268,28 @@ module.exports = (sequelize) => {
 
     const aptDate = entry.appointment?.appointmentDate || todayCaracas();
 
+    // Misma regla que el llamado (13/12): primero los que ya llegaron, por hora de cita.
+    // Si ya llegué, delante solo tengo a los llegados con hora anterior (y al llamado).
+    // Si no he llegado, delante tengo a todos los llegados y a los no llegados con hora anterior.
+    const arrived = entry.status === 'checked_in';
+    const aheadWhere = arrived
+      ? {
+        [Op.or]: [
+          { status: 'called' },
+          { status: 'checked_in', position: { [Op.lt]: entry.position } }
+        ]
+      }
+      : {
+        [Op.or]: [
+          { status: { [Op.in]: ['checked_in', 'called'] } },
+          { status: { [Op.in]: ['waiting', 'en_route'] }, position: { [Op.lt]: entry.position } }
+        ]
+      };
     const aheadCount = await this.count({
       where: {
         doctorId: entry.doctorId,
-        position: { [Op.lt]: entry.position },
-        status: { [Op.in]: ['waiting', 'en_route', 'checked_in', 'called'] }
+        id: { [Op.ne]: entry.id },
+        ...aheadWhere
       },
       include: [{
         model: sequelize.models.Appointment,

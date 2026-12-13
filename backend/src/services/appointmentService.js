@@ -1093,6 +1093,44 @@ class AppointmentService {
   /**
    * Iniciar consulta de una cita confirmada de hoy
    */
+  /**
+   * Regla de la sala (13/12): un paciente en consulta a la vez por médico.
+   * Bloquea la jornada del médico mientras se decide (dos inicios simultáneos no pasan) y
+   * rechaza si ya hay otra consulta abierta hoy. Ejecuta fn() dentro del bloqueo.
+   */
+  async _withSingleConsultation(doctorId, appointmentId, fn) {
+    const today = todayCaracas();
+    const t = await db.sequelize.transaction();
+    try {
+      await db.sequelize.query('SELECT pg_advisory_xact_lock(hashtext(:k))', {
+        replacements: { k: `consult-${doctorId}-${today}` }, transaction: t
+      });
+      const busyApt = await Appointment.findOne({
+        where: { doctorId, appointmentDate: today, status: 'in_progress', id: { [Op.ne]: appointmentId } },
+        include: [{ model: User, as: 'patient', attributes: ['firstName', 'lastName'], required: false }],
+        transaction: t
+      });
+      const busyQueue = busyApt ? null : await WaitingQueue.findOne({
+        where: { doctorId, status: 'in_consultation', appointmentId: { [Op.ne]: appointmentId } },
+        include: [{ model: Appointment, as: 'appointment', where: { appointmentDate: today }, required: true, attributes: ['id'] }],
+        transaction: t
+      });
+      if (busyApt || busyQueue) {
+        const who = busyApt?.patient ? `${busyApt.patient.firstName} ${busyApt.patient.lastName}` : 'otro paciente';
+        const err = new Error(`Ya tienes en consulta a ${who}. Finaliza esa consulta antes de iniciar otra.`);
+        err.statusCode = 409;
+        err.code = 'CONSULTATION_IN_PROGRESS';
+        throw err;
+      }
+      const result = await fn();
+      await t.commit();
+      return result;
+    } catch (e) {
+      await t.rollback().catch(() => {});
+      throw e;
+    }
+  }
+
   async startConsultation(appointmentId, user) {
     const appointment = await Appointment.findByPk(appointmentId);
 
@@ -1123,6 +1161,10 @@ class AppointmentService {
       throw err;
     }
 
+    return this._withSingleConsultation(appointment.doctorId, appointment.id, () => this._doStartConsultation(appointment, user));
+  }
+
+  async _doStartConsultation(appointment, user) {
     // Si tiene turno en la cola de sala de espera, reutilizar waitingRoomService
     const queueEntry = await WaitingQueue.findOne({
       where: { appointmentId: appointment.id }

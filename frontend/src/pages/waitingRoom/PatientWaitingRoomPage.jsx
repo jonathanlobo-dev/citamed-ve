@@ -518,7 +518,8 @@ const PatientWaitingRoomPage = () => {
   const estimatedMinutes = myQueueEntry?.estimatedWaitMinutes || myPosition?.estimatedMinutes || ((position - 1) * (doctorStatus.avgConsultationTime || 0));
   // Igual que el semáforo y la tarjeta de afuera: los que van antes según el puesto
   // (appointmentsAhead del servidor podía venir en 0 y decía "0 personas delante").
-  const peopleAhead = Math.max(0, position - 1);
+  // El servidor ya cuenta con la regla de la sala (primero los que llegaron); si no lo trae, por puesto
+  const peopleAhead = Number.isFinite(myQueueEntry?.peopleAhead) ? myQueueEntry.peopleAhead : Math.max(0, position - 1);
   const peopleBehind = Math.max(0, (queue?.length || localQueue?.length || 0) - position);
 
   const isToday = isAppointmentToday();

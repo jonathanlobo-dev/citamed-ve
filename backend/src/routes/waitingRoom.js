@@ -25,6 +25,15 @@ const { allowAssistant } = require('../middleware/assistantAccess');
  *     security:
  *       - bearerAuth: []
  */
+// El turno se identifica con un UUID: si llega otra cosa, mensaje claro en vez de un error de base de datos (DEF-13)
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+router.param('queueEntryId', (req, res, next, id) => {
+  if (!UUID_RE.test(String(id))) {
+    return res.status(400).json({ success: false, code: 'INVALID_QUEUE_ENTRY', message: 'El turno indicado no es válido.' });
+  }
+  next();
+});
+
 router.post(
   '/check-in',
   authenticateToken,

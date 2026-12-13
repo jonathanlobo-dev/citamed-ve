@@ -6,6 +6,8 @@
  */
 
 const waitingRoomService = require('../services/waitingRoomService');
+const appointmentService = require('../services/appointmentService');
+const { WaitingQueue } = require('../models');
 
 const sendError = (res, error, defaultMessage = 'Error en sala de espera', defaultCode = 400) => {
   console.error(`[WaitingRoomController] ${defaultMessage}:`, error.message);
@@ -289,7 +291,12 @@ class WaitingRoomController {
   async startConsultation(req, res) {
     try {
       const { queueEntryId } = req.params;
-      const entry = await waitingRoomService.startConsultation(queueEntryId, req.user);
+      // Regla de la sala (13/12): un paciente en consulta a la vez por médico
+      const current = await WaitingQueue.findByPk(queueEntryId, { attributes: ['doctorId', 'appointmentId'] });
+      const entry = current
+        ? await appointmentService._withSingleConsultation(current.doctorId, current.appointmentId,
+          () => waitingRoomService.startConsultation(queueEntryId, req.user))
+        : await waitingRoomService.startConsultation(queueEntryId, req.user);
 
       res.json({
         success: true,

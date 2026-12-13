@@ -63,6 +63,16 @@ const DoctorQueueDashboard = ({
     }
   };
 
+  // Regla de la sala (13/12): quien no llegó y ya pasaron 15 min de su hora se marca para que
+  // el médico decida (No asistió) en vez de mostrarlo como "Agendado" con espera 0.
+  const nowCaracas = new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Caracas', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date());
+  const isOverdue = (p) => {
+    if (!['scheduled', 'waiting', 'en_route'].includes(p.status) || !p.appointmentTime) return false;
+    const [h, m] = String(p.appointmentTime).split(':').map(Number);
+    const [nh, nm] = nowCaracas.split(':').map(Number);
+    return nh * 60 + nm - (h * 60 + m) > 15;
+  };
+
   const formatTime = (dateString) => {
     if (!dateString) return '';
     const date = new Date(dateString);
@@ -272,7 +282,7 @@ const DoctorQueueDashboard = ({
                   type="button"
                   className="btn btn-primary"
                   onClick={() => onStartConsultation(calledPatient.id, calledPatient.appointmentId || calledPatient.appointment?.id)}
-                  disabled={actionLoading}
+                  disabled={actionLoading || !!currentPatient}
                 >
                   Iniciar Consulta
                 </button>
@@ -336,6 +346,9 @@ const DoctorQueueDashboard = ({
                     </div>
                     <div className="queue-status">
                       {getPatientStatusBadge(patient.status)}
+                      {isOverdue(patient) && (
+                        <span className="block text-xs font-semibold text-amber-700">Hora pasada, no ha llegado</span>
+                      )}
                     </div>
                     <div className="queue-wait-time">
                       <span className="wait-label">Espera est.:</span>
@@ -387,7 +400,8 @@ const DoctorQueueDashboard = ({
                               type="button"
                               className="btn btn-sm btn-primary"
                               onClick={() => onStartConsultation(patient.id, patient.appointmentId || patient.appointment?.id)}
-                              disabled={actionLoading}
+                              disabled={actionLoading || !!currentPatient}
+                              title={currentPatient ? 'Finaliza la consulta actual antes de iniciar otra' : undefined}
                             >
                               Iniciar consulta
                             </button>
