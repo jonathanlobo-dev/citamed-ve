@@ -16,6 +16,7 @@ import LoginPage from './pages/LoginPage';
 import RegistroPage from './pages/RegistroPage';
 
 // Lazy-loaded pages (F1)
+const LandingPageV2 = lazy(() => import('./pages/LandingPageV2'));
 const DashboardPaciente = lazy(() => import('./pages/DashboardPaciente'));
 const DashboardMedico = lazy(() => import('./pages/DashboardMedico'));
 const DashboardProveedor = lazy(() => import('./pages/DashboardProveedor'));
@@ -93,7 +94,7 @@ function AppRoutes() {
     <Suspense fallback={<PageLoader />}>
       <Routes>
       {/* Public Routes */}
-      <Route path="/" element={isAppHost() ? <Navigate to="/login" replace /> : <LandingPage />} />
+      <Route path="/" element={isAppHost() ? <Navigate to="/login" replace /> : FEATURES.landingV2 ? <LandingPageV2 /> : <LandingPage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/registro" element={<RegistroPage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
