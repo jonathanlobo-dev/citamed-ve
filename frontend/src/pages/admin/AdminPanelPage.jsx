@@ -5,7 +5,7 @@
 
 import { confirmar } from '../../components/common/confirmar';
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import {
   LayoutDashboard,
   Stethoscope,
@@ -41,6 +41,8 @@ import adminService from '../../services/adminService';
 import ChangeRequestsPanel from './ChangeRequestsPanel';
 import PlansPanel from './PlansPanel';
 import DoctorPlanSection from './DoctorPlanSection';
+import VerificationReviewPanel from './verification/VerificationReviewPanel';
+import { getVerificationQueue } from '../../services/kycVerificationService';
 import { FEATURES } from '../../config/features';
 import './AdminPanelPage.css';
 
@@ -104,7 +106,6 @@ function doctorTitle(gender) {
 }
 
 export default function AdminPanelPage() {
-  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('overview');
 
   // ==========================================
@@ -292,6 +293,30 @@ export default function AdminPanelPage() {
   const [suspensionReason, setSuspensionReason] = useState('');
   const [showSuspendInput, setShowSuspendInput] = useState(false);
   const [actionProcessing, setActionProcessing] = useState(false);
+
+  // Revisar la verificación de un médico sin salir del panel: busca su solicitud abierta
+  // y abre el mismo panel lateral de la cola de verificación.
+  const [reviewRequestId, setReviewRequestId] = useState(null);
+  const [reviewOpening, setReviewOpening] = useState(false);
+
+  const openVerificationReview = async (userId) => {
+    if (reviewOpening) return;
+    setReviewOpening(true);
+    try {
+      const res = await getVerificationQueue({ userId, limit: 1, sortBy: 'requestDate', sortOrder: 'DESC' });
+      const request = res?.data?.requests?.[0];
+      if (request) {
+        setDrawerOpen(false);
+        setReviewRequestId(request.id);
+      } else {
+        toast('Este médico no tiene una solicitud de verificación abierta.');
+      }
+    } catch {
+      toast.error('No se pudo abrir la verificación de este médico');
+    } finally {
+      setReviewOpening(false);
+    }
+  };
 
   const handleOpenUserDetail = async (userId) => {
     setDrawerOpen(true);
@@ -1025,6 +1050,19 @@ export default function AdminPanelPage() {
                           )}
                         </td>
                         <td style={{ textAlign: 'right' }}>
+                          {(doc.verificationStatus === 'pending' || doc.verificationStatus === 'documents_incomplete') && (
+                            <button
+                              type="button"
+                              disabled={reviewOpening}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                openVerificationReview(doc.id);
+                              }}
+                              className="text-primary hover:underline font-semibold text-xs mr-3 disabled:opacity-50"
+                            >
+                              Revisar verificación
+                            </button>
+                          )}
                           <button
                             type="button"
                             onClick={(e) => {
@@ -2103,11 +2141,12 @@ export default function AdminPanelPage() {
                   <div className="mt-2">
                     <button
                       type="button"
-                      onClick={() => navigate('/admin/verificacion')}
-                      className="admin-quick-link w-full justify-center text-primary"
+                      onClick={() => openVerificationReview(selectedUser.id)}
+                      disabled={reviewOpening}
+                      className="admin-quick-link w-full justify-center text-primary disabled:opacity-50"
                     >
                       <Stethoscope className="w-4 h-4" />
-                      <span>Revisar expediente en Verificación de médicos</span>
+                      <span>Revisar verificación</span>
                     </button>
                   </div>
                 </div>
@@ -2191,6 +2230,14 @@ export default function AdminPanelPage() {
           ) : null}
         </SideDrawer>
       </main>
+
+      {reviewRequestId && (
+        <VerificationReviewPanel
+          requestId={reviewRequestId}
+          onClose={() => setReviewRequestId(null)}
+          onChanged={loadDoctors}
+        />
+      )}
     </div>
   );
 }

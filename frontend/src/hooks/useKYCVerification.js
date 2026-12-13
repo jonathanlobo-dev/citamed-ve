@@ -8,7 +8,7 @@
  * - Envío de solicitud
  */
 
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import * as kycService from '../services/kycVerificationService';
 import toast from 'react-hot-toast';
 import { effectiveStatus } from '../utils/verificationSteps';
@@ -253,7 +253,11 @@ export function useVerificationQueue() {
   const [error, setError] = useState(null);
 
   // Cargar cola de verificaciones
-  const loadQueue = useCallback(async (params = {}) => {
+  // Con append=true las filas nuevas se suman a las ya cargadas ("Cargar más").
+  // Lo más nuevo va primero; una respuesta vieja no pisa a una más reciente.
+  const lastRequest = useRef(0);
+  const loadQueue = useCallback(async (params = {}, { append = false } = {}) => {
+    const mine = ++lastRequest.current;
     setLoading(true);
     setError(null);
 
@@ -261,23 +265,28 @@ export function useVerificationQueue() {
       const response = await kycService.getVerificationQueue({
         page: params.page || 1,
         limit: params.limit || 20,
-        status: params.status,
+        status: params.status || undefined,
         assignedTo: params.assignedTo,
-        sortBy: params.sortBy || 'priority',
+        search: params.search || undefined,
+        userId: params.userId,
+        sortBy: params.sortBy || 'requestDate',
         sortOrder: params.sortOrder || 'DESC'
       });
+      if (mine !== lastRequest.current) return;
 
       if (response.success) {
-        setQueue(response.data.requests || []);
+        const rows = response.data.requests || [];
+        setQueue((prev) => (append ? [...prev, ...rows.filter((r) => !prev.some((p) => p.id === r.id))] : rows));
         setPagination(response.data.pagination || {});
       } else {
         throw new Error(response.error || 'Error cargando cola');
       }
     } catch (err) {
+      if (mine !== lastRequest.current) return;
       const message = err.response?.data?.error || err.message || 'Error cargando cola';
       setError(message);
     } finally {
-      setLoading(false);
+      if (mine === lastRequest.current) setLoading(false);
     }
   }, []);
 

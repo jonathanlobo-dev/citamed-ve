@@ -248,15 +248,19 @@ const getVerificationQueue = async (req, res) => {
       limit = 20,
       status,
       assignedTo,
+      search,
+      userId,
       sortBy = 'priority',
       sortOrder = 'DESC'
     } = req.query;
 
     const result = await kycService.getVerificationQueue({
-      page: parseInt(page),
-      limit: parseInt(limit),
+      page: Math.max(1, parseInt(page) || 1),
+      limit: Math.min(50, Math.max(1, parseInt(limit) || 20)),
       status: status || null,
       assignedTo: assignedTo ? parseInt(assignedTo) : null,
+      search: search || null,
+      userId: userId ? parseInt(userId) : null,
       sortBy,
       sortOrder
     });

@@ -256,6 +256,8 @@ async function getVerificationQueue(options = {}) {
     limit = 20,
     status = null,
     assignedTo = null,
+    search = null,
+    userId = null,
     sortBy = 'priority',
     sortOrder = 'DESC'
   } = options;
@@ -271,16 +273,35 @@ async function getVerificationQueue(options = {}) {
   if (assignedTo) {
     where.assignedTo = assignedTo;
   }
+  // Un médico concreto (acceso directo desde el panel del admin)
+  if (userId) {
+    where['$doctorProfile.userId$'] = userId;
+  }
+  // Buscador: nombre, correo o MPPS
+  if (search && String(search).trim()) {
+    const term = `%${String(search).trim().slice(0, 80)}%`;
+    where[Op.or] = [
+      { '$doctorProfile.firstName$': { [Op.iLike]: term } },
+      { '$doctorProfile.lastName$': { [Op.iLike]: term } },
+      // En esta sintaxis ($tabla.columna$) va el nombre real de la columna, no el del modelo
+      { '$doctorProfile.mpps_number$': { [Op.iLike]: term } },
+      { '$doctorProfile.user.email$': { [Op.iLike]: term } }
+    ];
+  }
 
+  // Solo se permite ordenar por columnas conocidas
+  const sortable = ['requestDate', 'createdAt', 'status'];
+  const direction = String(sortOrder).toUpperCase() === 'ASC' ? 'ASC' : 'DESC';
   const order = sortBy === 'priority'
     ? [['priority', 'DESC'], ['requestDate', 'ASC']]
-    : [[sortBy, sortOrder]];
+    : [[sortable.includes(sortBy) ? sortBy : 'requestDate', direction], ['id', direction]];
 
   const { count, rows } = await VerificationRequest.findAndCountAll({
     where,
     order,
     limit,
     offset,
+    distinct: true,
     include: [
       {
         model: DoctorProfile,
