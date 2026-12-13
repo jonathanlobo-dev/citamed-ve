@@ -283,6 +283,11 @@ async function getVerificationQueue(options = {}) {
     where[Op.or] = [
       { '$doctorProfile.firstName$': { [Op.iLike]: term } },
       { '$doctorProfile.lastName$': { [Op.iLike]: term } },
+      // Nombre completo ("Prueba Aviso"): nombre y apellido juntos
+      db.sequelize.where(
+        db.sequelize.fn('concat_ws', ' ', db.sequelize.col('doctorProfile.firstName'), db.sequelize.col('doctorProfile.lastName')),
+        { [Op.iLike]: term }
+      ),
       // En esta sintaxis ($tabla.columna$) va el nombre real de la columna, no el del modelo
       { '$doctorProfile.mpps_number$': { [Op.iLike]: term } },
       { '$doctorProfile.user.email$': { [Op.iLike]: term } }
