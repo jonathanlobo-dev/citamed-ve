@@ -28,6 +28,7 @@ import { useAuth } from '../../context/AuthContext';
 import './PatientWaitingRoomPage.css';
 import { doctorTitle } from '../../utils/doctorTitle';
 import PushOptIn from '../../components/common/PushOptIn';
+import { displayAddress } from '../../utils/clinicAddress';
 
 const API_URL = import.meta.env.VITE_SOCKET_URL || (import.meta.env.VITE_API_URL || '').replace(/\/api\/?$/, '') || 'http://localhost:5000';
 
@@ -102,7 +103,7 @@ const PatientWaitingRoomPage = () => {
           setClinicLocation({
             lat: 10.4806 + (Math.random() * 0.02 - 0.01),
             lng: -66.9036 + (Math.random() * 0.02 - 0.01),
-            address: data.data.clinic?.address || data.data.locationAddress || 'Av. Principal, Caracas'
+            address: displayAddress(data.data.clinic?.address, data.data.clinicLocation?.addressLine1, data.data.locationAddress)
           });
 
           if (data.data.doctorId) {
@@ -297,8 +298,9 @@ const PatientWaitingRoomPage = () => {
       if (response.ok) {
         setHasPhysicallyArrived(true);
         checkIn(appointmentId, appointment.doctorId);
-        // Actualizar el estado de la entrada en cola
-        setMyQueueEntry(prev => prev ? { ...prev, status: 'checked_in' } : null);
+        // Confirmar asistencia por la app NO es estar presente: el servidor deja el turno en 'waiting'.
+        // Solo "Ya estoy en el consultorio" (confirm-arrival) lo pasa a 'checked_in' (DEF-05)
+        setMyQueueEntry(prev => prev ? { ...prev, status: prev.status === 'called' ? 'called' : 'waiting' } : null);
       } else {
         const errorData = await response.json();
         alert(errorData.message || 'Error al confirmar llegada');
@@ -309,12 +311,17 @@ const PatientWaitingRoomPage = () => {
   };
 
   const handleCancelTurn = async () => {
-    if (!myPosition?.queueEntryId) return;
+    // El id puede venir del socket (myPosition) o de la consulta REST (myQueueEntry); con el socket caído solo existe el segundo (DEF-07)
+    const queueEntryId = myQueueEntry?.queueEntryId || myPosition?.queueEntryId;
+    if (!queueEntryId) {
+      alert('Todavía estamos cargando tu turno. Intenta de nuevo en unos segundos.');
+      return;
+    }
     if (!(await confirmar({ mensaje: '¿Seguro que deseas cancelar tu turno?', aceptar: 'Cancelar turno', cancelar: 'Volver', peligro: true }))) return;
 
     try {
       const response = await fetch(
-        `${API_URL}/api/waiting-room/cancel/${myPosition.queueEntryId}`,
+        `${API_URL}/api/waiting-room/cancel/${queueEntryId}`,
         {
           method: 'DELETE',
           headers: {
@@ -326,11 +333,15 @@ const PatientWaitingRoomPage = () => {
       );
 
       if (response.ok) {
-        cancelTurn(myPosition.queueEntryId, 'Cancelado por el paciente');
+        cancelTurn(queueEntryId, 'Cancelado por el paciente');
         navigate('/paciente/mis-citas');
+      } else {
+        const data = await response.json().catch(() => ({}));
+        alert(data.message || 'No se pudo cancelar tu turno. Intenta de nuevo.');
       }
     } catch (err) {
       console.error('Error cancelling turn:', err);
+      alert('No se pudo cancelar tu turno. Revisa tu conexión.');
     }
   };
 
@@ -727,10 +738,15 @@ const PatientWaitingRoomPage = () => {
                       <span className="timing-icon">🚀</span>
                       <span>El doctor va {doctorStatus.delayMinutes} min adelantado</span>
                     </>
-                  ) : (
+                  ) : isDoctorOnline ? (
                     <>
                       <span className="timing-icon">✅</span>
                       <span>El doctor va a tiempo</span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="timing-icon">⏳</span>
+                      <span>Te avisaremos cuando el doctor abra su sala</span>
                     </>
                   )}
                 </div>
@@ -798,7 +814,7 @@ const PatientWaitingRoomPage = () => {
                       <>🚗 En camino al consultorio</>
                     )}
                     {currentStatus === 'waiting' && (
-                      <>🏠 En cola virtual</>
+                      <>✅ Asistencia confirmada, avísanos al llegar</>
                     )}
                     {currentStatus === 'checked_in' && (
                       <>✅ Presente en el consultorio</>

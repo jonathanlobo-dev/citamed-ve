@@ -705,7 +705,7 @@ async function getAvailableSlots(req, res) {
     });
   } catch (error) {
     console.error('Error obteniendo slots:', error);
-    res.status(400).json({
+    res.status(error.statusCode || 400).json({
       success: false,
       message: error.message || 'Error al obtener slots disponibles'
     });

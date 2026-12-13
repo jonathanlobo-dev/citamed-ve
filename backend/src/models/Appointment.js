@@ -3,6 +3,7 @@
 // Modelo básico de citas médicas
 
 const { DataTypes } = require('sequelize');
+const { appendStatusEntry } = require('../utils/statusHistory');
 
 module.exports = (sequelize) => {
   const Appointment = sequelize.define('Appointment', {
@@ -409,18 +410,15 @@ module.exports = (sequelize) => {
     return this.endTime;
   };
 
-  Appointment.prototype.addStatusHistory = async function(newStatus, reason = null) {
-    const historyEntry = {
-      status: newStatus,
-      timestamp: new Date(),
-      reason: reason,
-      previousStatus: this.status
-    };
-
-    this.statusHistory.push(historyEntry);
+  /**
+   * Cambia el estado dejando constancia en statusHistory (motivo y quién lo hizo).
+   * El registro lo escribe el hook beforeUpdate, así hay una sola entrada por cambio.
+   */
+  Appointment.prototype.addStatusHistory = async function(newStatus, reason = null, by = null, options = {}) {
+    this._statusNote = { reason, by };
     this.status = newStatus;
-    
-    await this.save();
+
+    await this.save(options);
     return this;
   };
 
@@ -495,14 +493,16 @@ module.exports = (sequelize) => {
       instance.calculateEndTime();
     }
 
-    // Si cambió el estado, agregar al historial
+    // Si cambió el estado, agregar al historial (arreglo nuevo: ver utils/statusHistory)
     if (instance.changed('status')) {
-      const previousStatus = instance._previousDataValues.status;
-      instance.statusHistory.push({
+      const note = instance._statusNote || {};
+      instance.statusHistory = appendStatusEntry(instance.statusHistory, {
         status: instance.status,
-        timestamp: new Date(),
-        previousStatus: previousStatus
+        previousStatus: instance._previousDataValues.status,
+        reason: note.reason,
+        by: note.by
       });
+      instance._statusNote = null;
     }
   });
 

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
@@ -50,6 +50,8 @@ const AgendarCitaPage = () => {
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [reason, setReason] = useState('');
   const [bookingInProgress, setBookingInProgress] = useState(false);
+  // Candado síncrono: el estado tarda un ciclo en actualizarse y un doble toque enviaba varias peticiones (DEF-11)
+  const bookingLock = useRef(false);
   const [bookingSuccess, setBookingSuccess] = useState(false);
   const [newAppointmentId, setNewAppointmentId] = useState(null);
   const [queueInfo, setQueueInfo] = useState(null); // Info de cola virtual
@@ -256,6 +258,9 @@ const AgendarCitaPage = () => {
       return;
     }
 
+    if (bookingLock.current) return;
+    bookingLock.current = true;
+
     try {
       setBookingInProgress(true);
 
@@ -317,9 +322,12 @@ const AgendarCitaPage = () => {
           .catch(() => {});
       }
     } finally {
+      bookingLock.current = false;
       setBookingInProgress(false);
     }
   };
+
+  const notAcceptingAppointments = Boolean(doctor) && doctor.isVerified === false;
 
   const monthNames = [
     'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
@@ -656,7 +664,18 @@ const AgendarCitaPage = () => {
           </motion.div>
         )}
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        {/* Médico sin verificar: se avisa desde el inicio, no al enviar (DEF-04) */}
+        {notAcceptingAppointments && (
+          <div className="bg-amber-50 border border-amber-300 text-amber-900 px-5 py-4 rounded-2xl mb-8 flex items-center gap-4" role="alert">
+            <AlertCircle className="w-6 h-6 text-amber-600 shrink-0" />
+            <div>
+              <h4 className="font-bold">Este médico aún no recibe citas en CitaMed</h4>
+              <p className="text-sm text-amber-800">Estamos verificando su perfil profesional. Vuelve a intentarlo en unos días.</p>
+            </div>
+          </div>
+        )}
+
+        <div className={`grid grid-cols-1 lg:grid-cols-2 gap-8${notAcceptingAppointments ? ' hidden' : ''}`}>
           {/* Calendar */}
           <motion.div
             initial={{ opacity: 0, x: -20 }}

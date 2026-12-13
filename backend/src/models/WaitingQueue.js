@@ -536,7 +536,13 @@ module.exports = (sequelize) => {
           where: { appointmentDate: dateToFilter },
           required: true
         }],
-        order: [['position', 'ASC']],
+        // Regla de la sala (13/12): primero quienes ya llegaron al consultorio, luego por hora de
+        // cita (posición) y, a igual posición, quien llegó antes.
+        order: [
+          [sequelize.literal(`CASE WHEN "WaitingQueue"."status" = 'checked_in' THEN 0 ELSE 1 END`), 'ASC'],
+          ['position', 'ASC'],
+          ['checkInTime', 'ASC NULLS LAST']
+        ],
         transaction
       });
 
@@ -713,7 +719,7 @@ module.exports = (sequelize) => {
   /**
    * Estadisticas de la cola del dia
    */
-  WaitingQueue.getDayStats = async function(doctorId, date = null) {
+  WaitingQueue.getDayStats = async function(doctorId, date = null, fallbackConsultationMinutes = 20) {
     const { todayCaracas } = require('../utils/dateCaracas');
     const dateToFilter = date ? (typeof date === 'string' ? date : todayCaracas(date)) : todayCaracas();
 
@@ -744,7 +750,7 @@ module.exports = (sequelize) => {
         : 0,
       avgConsultationTime: consultationTimes.length > 0
         ? Math.round(consultationTimes.reduce((a, b) => a + b, 0) / consultationTimes.length)
-        : 20
+        : fallbackConsultationMinutes // sin historial hoy: la duración que configuró el médico
     };
   };
 

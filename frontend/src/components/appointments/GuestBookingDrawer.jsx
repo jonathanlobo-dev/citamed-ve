@@ -3,7 +3,7 @@
  * Panel lateral para pedir la primera cita sin tener cuenta: nombre, cédula, teléfono y correo.
  */
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertCircle, ShieldCheck } from 'lucide-react';
 import SideDrawer from '../common/SideDrawer/SideDrawer';
@@ -17,6 +17,7 @@ export default function GuestBookingDrawer({ open, onClose, summary, booking, on
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
   const [serverError, setServerError] = useState(null);
+  const sendingLock = useRef(false); // un doble toque no debe enviar dos solicitudes
 
   const set = (field) => (e) => {
     setForm((f) => ({ ...f, [field]: e.target.value }));
@@ -25,6 +26,7 @@ export default function GuestBookingDrawer({ open, onClose, summary, booking, on
 
   const submit = async (e) => {
     e.preventDefault();
+    if (sendingLock.current) return;
     setServerError(null);
     const found = validateGuestForm(form);
     setErrors(found);
@@ -33,6 +35,7 @@ export default function GuestBookingDrawer({ open, onClose, summary, booking, on
       setServerError({ message: 'Completa la verificación anti robots e intenta de nuevo.' });
       return;
     }
+    sendingLock.current = true;
     setSaving(true);
     try {
       const res = await guestBookingService.create(buildGuestPayload(form, booking));
@@ -44,6 +47,7 @@ export default function GuestBookingDrawer({ open, onClose, summary, booking, on
         message: data?.message || 'No pudimos pedir tu cita. Intenta de nuevo.'
       });
     } finally {
+      sendingLock.current = false;
       setSaving(false);
     }
   };

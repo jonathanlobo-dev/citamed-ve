@@ -8,6 +8,7 @@ import { formatTime12 } from '../../utils/appointmentLabels';
 import { buildWhatsAppUrl } from '../../utils/whatsapp';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { displayAddress, realAddress } from '../../utils/clinicAddress';
 import {
   Calendar,
   Clock,
@@ -617,8 +618,8 @@ const MisCitasPage = () => {
                         <Building2 className="w-5 h-5 text-primary shrink-0" />
                         <span className="truncate">
                           <strong>{appointment.clinic?.commercialName || appointment.clinicLocation?.name || 'Consultorio Médico'}</strong>
-                          {appointment.clinicLocation?.addressLine1 && ` · ${appointment.clinicLocation.addressLine1}`}
-                          {appointment.clinicLocation?.city && ` (${appointment.clinicLocation.city})`}
+                          {` · ${displayAddress(appointment.clinicLocation?.addressLine1, appointment.locationAddress)}`}
+                          {realAddress(appointment.clinicLocation?.addressLine1) && appointment.clinicLocation?.city && ` (${appointment.clinicLocation.city})`}
                         </span>
                       </div>
                     )}

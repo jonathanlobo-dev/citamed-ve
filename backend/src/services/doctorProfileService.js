@@ -8,6 +8,7 @@
 const { uniquePublicSlug } = require('../utils/publicSlug');
 const { PUBLIC_THEMES } = require('../utils/publicTheme');
 const { Op } = require('sequelize');
+const { todayCaracas } = require('../utils/dateCaracas');
 const db = require('../models');
 
 const {
@@ -443,19 +444,36 @@ async function getWeeklySummary(doctorProfileId) {
  * Obtiene slots disponibles para una fecha específica
  */
 async function getAvailableSlots(doctorProfileId, date) {
-  const targetDate = new Date(date);
-  if (isNaN(targetDate.getTime())) {
+  // Fecha YYYY-MM-DD real (2026-02-30 no existe)
+  const parsed = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(date || ''));
+  const valid = parsed && (() => {
+    const d = new Date(Number(parsed[1]), Number(parsed[2]) - 1, Number(parsed[3]));
+    return d.getFullYear() === Number(parsed[1]) && d.getMonth() === Number(parsed[2]) - 1 && d.getDate() === Number(parsed[3]);
+  })();
+  if (!valid) {
     throw new Error('Fecha inválida');
   }
 
-  // Verificar que la fecha no sea pasada
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  if (targetDate < today) {
+  // Verificar que la fecha no sea pasada (día de Caracas)
+  if (date < todayCaracas()) {
     throw new Error('No se pueden consultar slots de fechas pasadas');
   }
 
-  return await DoctorAvailability.getAvailableSlots(doctorProfileId, targetDate);
+  const profile = await DoctorProfile.findByPk(doctorProfileId, { attributes: ['id', 'isVerified'] });
+  if (!profile) {
+    const err = new Error('Médico no encontrado');
+    err.statusCode = 404;
+    throw err;
+  }
+
+  // Un médico sin verificar no recibe citas: no se publican sus horarios (DEF-04)
+  if (profile.isVerified !== true) {
+    return { available: false, code: 'DOCTOR_NOT_VERIFIED', reason: 'Este médico aún no recibe citas en CitaMed.', slots: [] };
+  }
+
+  // Mismo cálculo que usa la reserva (/appointments/available-slots): descuenta citas, bloqueos y horas pasadas (DEF-17)
+  const appointmentService = require('./appointmentService');
+  return appointmentService.getAvailableSlots(profile.id, date);
 }
 
 // ═══════════════════════════════════════════════════════════════

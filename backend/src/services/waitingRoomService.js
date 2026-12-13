@@ -13,13 +13,40 @@ const { WAITING_ROOM_EVENTS } = require('../socket/events');
 const { todayCaracas, nowMinutesCaracas } = require('../utils/dateCaracas');
 const appointmentService = require('./appointmentService');
 const notificationService = require('./notificationService');
+const { actorOf } = require('../utils/statusHistory');
 
-const { WaitingQueue, Appointment, User, DoctorProfile } = db;
+const { WaitingQueue, Appointment, User, DoctorProfile, DoctorAvailability } = db;
+const { dayOfWeekOf, pickSlotMinutes } = require('../utils/consultationTime');
 
 class WaitingRoomService {
   constructor() {
     // Tiempo promedio de consulta por defecto (minutos)
     this.defaultConsultationTime = 20;
+  }
+
+  /**
+   * Minutos que se asumen por consulta mientras no haya historial del día: la duración de cita
+   * que el médico configuró en su horario, no un 20 fijo (DEF-16).
+   */
+  async _configuredConsultationMinutes(doctorId, date) {
+    try {
+      const profile = await DoctorProfile.findOne({ where: { userId: doctorId }, attributes: ['id'] });
+      if (!profile) return this.defaultConsultationTime;
+      const rows = await DoctorAvailability.findAll({
+        where: { doctorProfileId: profile.id, isActive: true },
+        attributes: ['dayOfWeek', 'slotDuration', 'isActive']
+      });
+      const ymd = typeof date === 'string' ? date : todayCaracas(date || undefined);
+      return pickSlotMinutes(rows, dayOfWeekOf(ymd), this.defaultConsultationTime);
+    } catch (e) {
+      return this.defaultConsultationTime;
+    }
+  }
+
+  /** Estadísticas del día con la duración configurada como valor inicial. */
+  async _dayStats(doctorId, date) {
+    const fallback = await this._configuredConsultationMinutes(doctorId, date);
+    return WaitingQueue.getDayStats(doctorId, date, fallback);
   }
 
   /**
@@ -127,7 +154,7 @@ class WaitingRoomService {
       }
     } else {
       // No tiene entrada en cola (cita legacy) - crear una nueva
-      const stats = await WaitingQueue.getDayStats(appointment.doctorId, today);
+      const stats = await this._dayStats(appointment.doctorId, today);
       const avgTime = stats.avgConsultationTime || this.defaultConsultationTime;
 
       queueEntry = await WaitingQueue.addToQueue(
@@ -259,7 +286,7 @@ class WaitingRoomService {
 
     const today = todayCaracas();
     const queue = await WaitingQueue.getActiveQueue(doctorId, true, today);
-    const stats = await WaitingQueue.getDayStats(doctorId, today);
+    const stats = await this._dayStats(doctorId, today);
 
     // Formatear para frontend
     const formattedQueue = queue.map((entry, index) => ({
@@ -275,8 +302,9 @@ class WaitingRoomService {
         phone: entry.patient.phone || ''
       },
       appointmentTime: entry.appointment.appointmentTime,
-      estimatedWaitMinutes: index * (stats.avgConsultationTime || 20),
+      estimatedWaitMinutes: index * (stats.avgConsultationTime || this.defaultConsultationTime),
       joinedAt: entry.joinedQueueAt,
+      calledAt: entry.calledTime || null,
       isCheckedIn: entry.status === 'checked_in' || Boolean(entry.status === 'called' && entry.checkInTime),
       checkInTime: entry.checkInTime || null,
       notifications: {
@@ -425,7 +453,7 @@ class WaitingRoomService {
     // Actualizar cita a in_progress
     const appointment = await Appointment.findByPk(entry.appointmentId);
     if (appointment) {
-      await appointment.addStatusHistory('in_progress', 'Consulta iniciada');
+      await appointment.addStatusHistory('in_progress', 'Consulta iniciada', actorOf(user, 'doctor'));
     }
 
     this._emitQueueUpdate(entry.doctorId);
@@ -519,7 +547,7 @@ class WaitingRoomService {
    * Obtener estadísticas del día
    */
   async getDayStats(doctorId, date = null) {
-    return await WaitingQueue.getDayStats(doctorId, date || todayCaracas());
+    return await this._dayStats(doctorId, date || todayCaracas());
   }
 
   // ==========================================
@@ -612,7 +640,7 @@ class WaitingRoomService {
    */
   async _recalculateDynamicTimes(doctorId) {
     const today = todayCaracas();
-    const stats = await WaitingQueue.getDayStats(doctorId, today);
+    const stats = await this._dayStats(doctorId, today);
 
     // Obtener todas las entradas activas del día ordenadas por hora de cita
     const activeEntries = await WaitingQueue.findAll({
@@ -685,7 +713,7 @@ class WaitingRoomService {
     await this._recalculateDynamicTimes(doctorId);
 
     const today = todayCaracas();
-    const stats = await WaitingQueue.getDayStats(doctorId, today);
+    const stats = await this._dayStats(doctorId, today);
     const avgTime = stats.avgConsultationTime || this.defaultConsultationTime;
 
     const queue = await WaitingQueue.findAll({

@@ -261,6 +261,10 @@ const DoctorQueueDashboard = ({
                   <span className="status-called">📢 Paciente llamado al consultorio</span>
                   {calledPatient.isCheckedIn && <span className="text-sm font-semibold text-emerald-700">✅ El paciente avisó: ya va</span>}
                   <span className="appointment-time">Cita: {calledPatient.appointmentTime}</span>
+                  {/* Regla de la sala (13/12): tras 10 min llamado sin entrar, se sugiere qué hacer */}
+                  {calledPatient.calledAt && Date.now() - new Date(calledPatient.calledAt).getTime() > 10 * 60 * 1000 && (
+                    <span className="text-sm font-semibold text-amber-700">Lleva más de 10 min llamado. Si no llega, puedes marcarlo como No asistió.</span>
+                  )}
                 </div>
               </div>
               <div className="called-actions">

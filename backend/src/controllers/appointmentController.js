@@ -9,6 +9,9 @@ const auditService = require('../services/auditService');
 const db = require('../models');
 const { doctorTitle } = require('../utils/doctorTitle');
 
+const { validateBookingInput, isDatabaseError, GENERIC_BOOKING_ERROR } = require('../utils/bookingInput');
+const { todayCaracas } = require('../utils/dateCaracas');
+
 const { Appointment, DoctorProfile } = db;
 
 class AppointmentController {
@@ -35,10 +38,10 @@ class AppointmentController {
       });
     } catch (error) {
       console.error('[AppointmentController] getAvailableSlots error:', error);
-      res.status(500).json({
+      const status = error.statusCode || 500;
+      res.status(status).json({
         success: false,
-        message: 'Error obteniendo slots disponibles',
-        error: error.message
+        message: status === 400 ? error.message : 'Error obteniendo slots disponibles'
       });
     }
   }
@@ -64,6 +67,12 @@ class AppointmentController {
         locationType,
         locationAddress
       } = req.body;
+
+      // Datos mal escritos: mensaje claro, sin llegar a la base de datos (DEF-13)
+      const invalid = validateBookingInput(req.body, todayCaracas());
+      if (invalid) {
+        return res.status(400).json({ success: false, code: invalid.code, message: invalid.message });
+      }
 
       // Solo la asistente que actúa por un médico agenda para otro paciente, y únicamente
       // para pacientes que ya tuvieron una cita con ese médico. Los demás roles siguen como antes.
@@ -140,7 +149,7 @@ class AppointmentController {
       console.error('[AppointmentController] create error:', error);
       res.status(400).json({
         success: false,
-        message: error.message
+        message: isDatabaseError(error) ? GENERIC_BOOKING_ERROR : (error.message || GENERIC_BOOKING_ERROR)
       });
     }
   }
@@ -178,7 +187,7 @@ class AppointmentController {
       const { id } = req.params;
       const confirmedBy = req.user.role;
 
-      const appointment = await appointmentService.confirmAppointment(id, confirmedBy);
+      const appointment = await appointmentService.confirmAppointment(id, confirmedBy, req.user);
 
       res.json({
         success: true,
@@ -204,7 +213,7 @@ class AppointmentController {
       const { reason } = req.body;
       const cancelledBy = req.user.role === 'doctor' ? 'doctor' : 'patient';
 
-      const appointment = await appointmentService.cancelAppointment(id, cancelledBy, reason);
+      const appointment = await appointmentService.cancelAppointment(id, cancelledBy, reason, req.user);
 
       // Notificar
       reminderService.sendCancellationNotification(appointment, cancelledBy);
@@ -243,7 +252,8 @@ class AppointmentController {
         id,
         newDate,
         newTime,
-        reason
+        reason,
+        req.user
       );
 
       // Enviar confirmacion de la nueva cita

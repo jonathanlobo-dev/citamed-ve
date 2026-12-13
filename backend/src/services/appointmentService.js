@@ -13,6 +13,8 @@ const { v4: uuidv4 } = require('uuid');
 const { todayCaracas, nowTimeCaracas } = require('../utils/dateCaracas');
 const { findPatientOverlap, OVERLAP_MESSAGE, INACTIVE_STATUSES } = require('../utils/patientOverlap');
 const { validateClinicalNoteData } = require('../utils/clinicalNote');
+const { actorOf } = require('../utils/statusHistory');
+const { isRealDate } = require('../utils/bookingInput');
 const { normalizeCedula, normalizePhoneVE } = require('../utils/identity');
 const auditService = require('./auditService');
 const notificationService = require('./notificationService');
@@ -38,6 +40,11 @@ class AppointmentService {
   async getAvailableSlots(doctorProfileId, date) {
     // Parsear YYYY-MM-DD en hora LOCAL (new Date('YYYY-MM-DD') lo interpreta como UTC
     // y getDay() se evalua en hora local => desfase de un dia para Venezuela UTC-4)
+    if (!isRealDate(date)) {
+      const err = new Error('La fecha no es válida. Usa el formato AAAA-MM-DD.');
+      err.statusCode = 400;
+      throw err;
+    }
     const [year, month, day] = date.split('-').map(Number);
     const dateObj = new Date(year, month - 1, day);
     const dayOfWeek = dateObj.getDay();
@@ -117,11 +124,20 @@ class AppointmentService {
       }
     }
 
+    // Sin horarios, siempre con un motivo legible (antes llegaba vacío y el paciente veía un mensaje en blanco)
+    let reason;
+    if (allSlots.length === 0) {
+      reason = date < todayStr
+        ? 'Esa fecha ya pasó. Elige una fecha de hoy en adelante.'
+        : 'No quedan horarios disponibles en esa fecha.';
+    }
+
     return {
       available: allSlots.length > 0,
       slots: allSlots,
       date,
-      doctorProfileId
+      doctorProfileId,
+      ...(reason ? { reason } : {})
     };
   }
 
@@ -172,7 +188,7 @@ class AppointmentService {
     const availability = await this.getAvailableSlots(doctorProfileId, appointmentDate);
 
     if (!availability.available) {
-      throw new Error(availability.reason);
+      throw new Error(availability.reason || 'No hay horarios disponibles en esa fecha.');
     }
 
     const isSlotAvailable = availability.slots.some(
@@ -571,7 +587,7 @@ class AppointmentService {
   /**
    * Confirmar una cita
    */
-  async confirmAppointment(appointmentId, confirmedBy = 'system') {
+  async confirmAppointment(appointmentId, confirmedBy = 'system', actor = null) {
     const appointment = await Appointment.findByPk(appointmentId);
 
     if (!appointment) {
@@ -582,7 +598,7 @@ class AppointmentService {
       throw new Error('Solo se pueden confirmar citas pendientes');
     }
 
-    await appointment.addStatusHistory('confirmed', `Confirmada por ${confirmedBy}`);
+    await appointment.addStatusHistory('confirmed', `Confirmada por ${confirmedBy}`, actorOf(actor, confirmedBy));
 
     // Aviso al paciente: campanita + push (no frena la confirmación si falla)
     notificationService.notifyLater(appointment.patientId, {
@@ -597,9 +613,57 @@ class AppointmentService {
   }
 
   /**
+   * Cierra la entrada de cola de una cita que ya no se atenderá (cancelada o reprogramada)
+   * y recorre las posiciones de los que venían detrás. Acepta la transacción de quien la llama.
+   */
+  async _closeQueueEntry(appointment, transaction = null) {
+    const opts = transaction ? { transaction } : {};
+    const queueEntry = await WaitingQueue.findOne({ where: { appointmentId: appointment.id }, ...opts });
+    if (!queueEntry) return null;
+
+    const { doctorId, position } = queueEntry;
+    queueEntry.status = 'cancelled';
+    await queueEntry.save(opts);
+
+    // Recalcular posiciones del día
+    const today = todayCaracas();
+    const entriesToShift = await WaitingQueue.findAll({
+      where: {
+        doctorId,
+        position: { [Op.gt]: position },
+        status: { [Op.in]: ['waiting', 'checked_in'] }
+      },
+      include: [{
+        model: Appointment,
+        as: 'appointment',
+        where: { appointmentDate: today },
+        required: true,
+        attributes: ['id']
+      }],
+      ...opts
+    });
+
+    const shiftIds = entriesToShift.map(e => e.id);
+    if (shiftIds.length > 0) {
+      await WaitingQueue.update(
+        { position: db.sequelize.literal('position - 1') },
+        { where: { id: { [Op.in]: shiftIds } }, ...opts }
+      );
+    }
+    return queueEntry;
+  }
+
+  /** Avisa al médico (sala en vivo) que su cola cambió; si falla no frena nada. */
+  _refreshDoctorQueue(doctorId) {
+    try {
+      require('./waitingRoomService')._emitQueueUpdate(doctorId);
+    } catch (e) { /* el aviso en vivo es opcional */ }
+  }
+
+  /**
    * Cancelar una cita
    */
-  async cancelAppointment(appointmentId, cancelledBy, reason) {
+  async cancelAppointment(appointmentId, cancelledBy, reason, actor = null) {
     const appointment = await Appointment.findByPk(appointmentId);
 
     if (!appointment) {
@@ -612,6 +676,7 @@ class AppointmentService {
 
     const cancelStatus = cancelledBy === 'patient' ? 'cancelled_patient' : 'cancelled_doctor';
 
+    appointment._statusNote = { reason: reason || null, by: actorOf(actor, cancelledBy) };
     appointment.status = cancelStatus;
     appointment.cancellationReason = reason;
     appointment.cancelledBy = cancelledBy;
@@ -634,41 +699,9 @@ class AppointmentService {
       });
     }
 
-    // Actualizar estado en la cola si existe y sincronizar posiciones
-    const queueEntry = await WaitingQueue.findOne({
-      where: { appointmentId }
-    });
-
-    if (queueEntry) {
-      const { doctorId, position } = queueEntry;
-      queueEntry.status = 'cancelled';
-      await queueEntry.save();
-
-      // Recalcular posiciones del día
-      const today = todayCaracas();
-      const entriesToShift = await WaitingQueue.findAll({
-        where: {
-          doctorId,
-          position: { [Op.gt]: position },
-          status: { [Op.in]: ['waiting', 'checked_in'] }
-        },
-        include: [{
-          model: Appointment,
-          as: 'appointment',
-          where: { appointmentDate: today },
-          required: true,
-          attributes: ['id']
-        }]
-      });
-
-      const shiftIds = entriesToShift.map(e => e.id);
-      if (shiftIds.length > 0) {
-        await WaitingQueue.update(
-          { position: db.sequelize.literal('position - 1') },
-          { where: { id: { [Op.in]: shiftIds } } }
-        );
-      }
-    }
+    // Sacar la cita de la cola del día y sincronizar posiciones
+    await this._closeQueueEntry(appointment);
+    this._refreshDoctorQueue(appointment.doctorId);
 
     return appointment;
   }
@@ -676,7 +709,7 @@ class AppointmentService {
   /**
    * Reprogramar una cita
    */
-  async rescheduleAppointment(appointmentId, newDate, newTime, reason) {
+  async rescheduleAppointment(appointmentId, newDate, newTime, reason, actor = null) {
     const originalAppointment = await Appointment.findByPk(appointmentId);
 
     if (!originalAppointment) {
@@ -694,7 +727,7 @@ class AppointmentService {
     );
 
     if (!availability.available) {
-      throw new Error(availability.reason);
+      throw new Error(availability.reason || 'No hay horarios disponibles en esa fecha.');
     }
 
     const isSlotAvailable = availability.slots.some(
@@ -713,34 +746,51 @@ class AppointmentService {
       throw new Error(OVERLAP_MESSAGE);
     }
 
-    // Crear nueva cita
-    const newAppointment = await Appointment.create({
-      patientId: originalAppointment.patientId,
-      doctorId: originalAppointment.doctorId,
-      doctorProfileId: originalAppointment.doctorProfileId,
-      specialtyId: originalAppointment.specialtyId,
-      appointmentDate: newDate,
-      appointmentTime: newTime,
-      duration: originalAppointment.duration,
-      appointmentType: originalAppointment.appointmentType,
-      reasonForVisit: originalAppointment.reasonForVisit,
-      symptoms: originalAppointment.symptoms,
-      patientNotes: originalAppointment.patientNotes,
-      locationType: originalAppointment.locationType,
-      locationAddress: originalAppointment.locationAddress,
-      // Mismo consultorio que la cita original (sin esto la nueva perdía la dirección, QA PAC-003)
-      clinicId: originalAppointment.clinicId,
-      locationId: originalAppointment.locationId,
-      consultationFee: originalAppointment.consultationFee,
-      status: 'pending',
-      rescheduledFrom: originalAppointment.id
-    });
+    // La nueva cita, la original reprogramada y su turno en la cola cambian juntos o no cambian (DEF-06)
+    const transaction = await db.sequelize.transaction();
+    let newAppointment;
+    try {
+      newAppointment = await Appointment.create({
+        patientId: originalAppointment.patientId,
+        doctorId: originalAppointment.doctorId,
+        doctorProfileId: originalAppointment.doctorProfileId,
+        specialtyId: originalAppointment.specialtyId,
+        appointmentDate: newDate,
+        appointmentTime: newTime,
+        duration: originalAppointment.duration,
+        appointmentType: originalAppointment.appointmentType,
+        reasonForVisit: originalAppointment.reasonForVisit,
+        symptoms: originalAppointment.symptoms,
+        patientNotes: originalAppointment.patientNotes,
+        locationType: originalAppointment.locationType,
+        locationAddress: originalAppointment.locationAddress,
+        // Mismo consultorio que la cita original (sin esto la nueva perdía la dirección, QA PAC-003)
+        clinicId: originalAppointment.clinicId,
+        locationId: originalAppointment.locationId,
+        consultationFee: originalAppointment.consultationFee,
+        status: 'pending',
+        rescheduledFrom: originalAppointment.id
+      }, { transaction });
 
-    // Marcar original como reprogramada
-    originalAppointment.status = 'rescheduled';
-    originalAppointment.rescheduledTo = newAppointment.id;
-    originalAppointment.cancellationReason = reason || 'Reprogramada';
-    await originalAppointment.save();
+      // Marcar original como reprogramada
+      originalAppointment._statusNote = { reason: reason || 'Reprogramada', by: actorOf(actor) };
+      originalAppointment.status = 'rescheduled';
+      originalAppointment.rescheduledTo = newAppointment.id;
+      originalAppointment.cancellationReason = reason || 'Reprogramada';
+      await originalAppointment.save({ transaction });
+
+      // La cita original sale de la cola del día
+      await this._closeQueueEntry(originalAppointment, transaction);
+
+      await transaction.commit();
+    } catch (error) {
+      await transaction.rollback();
+      if (error.name === 'SequelizeUniqueConstraintError' || error.parent?.code === '23505') {
+        throw new Error('Este horario acaba de ser reservado por otro paciente. Por favor selecciona otro horario.');
+      }
+      throw error;
+    }
+    this._refreshDoctorQueue(originalAppointment.doctorId);
 
     notificationService.nameOf(newAppointment.patientId).then((name) => notificationService.notify(newAppointment.doctorId, {
       type: 'appointment_rescheduled', title: 'Cita reprogramada por confirmar',
@@ -1086,7 +1136,7 @@ class AppointmentService {
     }
 
     appointment.status = 'in_progress';
-    await appointment.addStatusHistory('in_progress', 'Consulta iniciada por el médico');
+    await appointment.addStatusHistory('in_progress', 'Consulta iniciada por el médico', actorOf(user));
     await appointment.save();
     return appointment;
   }
@@ -1174,7 +1224,7 @@ class AppointmentService {
     appointment.checkOutTime = new Date();
     if (actualDuration) appointment.actualDuration = actualDuration;
 
-    await appointment.addStatusHistory('completed', 'Consulta finalizada por el médico');
+    await appointment.addStatusHistory('completed', 'Consulta finalizada por el médico', actorOf(user));
     await appointment.save();
 
     // Sincronizar entrada en cola si existe
@@ -1247,7 +1297,7 @@ class AppointmentService {
     }
 
     appointment.status = 'no_show';
-    await appointment.addStatusHistory('no_show', 'Paciente no asistió');
+    await appointment.addStatusHistory('no_show', 'Paciente no asistió', actorOf(user));
     await appointment.save();
 
     // Sincronizar cola si existe
