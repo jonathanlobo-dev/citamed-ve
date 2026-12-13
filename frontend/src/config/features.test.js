@@ -12,7 +12,7 @@ async function load(branch, env = {}) {
 
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
 
-const ALL = ['ai', 'superadmin', 'pwa', 'assistant', 'publicPage', 'waConfirm', 'aiPatientInstructions', 'excelImport', 'doctorReports', 'guestBooking', 'subscriptionPlans'];
+const ALL = ['ai', 'superadmin', 'pwa', 'assistant', 'publicPage', 'waConfirm', 'aiPatientInstructions', 'excelImport', 'doctorReports', 'guestBooking', 'subscriptionPlans', 'planLimits', 'landingV2'];
 
 describe('producción (rama master)', () => {
   test.each(['master', 'main'])('%s: solo está encendido lo que ya se entregó', async (branch) => {
@@ -28,6 +28,8 @@ describe('producción (rama master)', () => {
     expect(f.doctorReports).toBe(true);
     expect(f.guestBooking).toBe(true);
     expect(f.subscriptionPlans).toBe(false);
+    expect(f.planLimits).toBe(false);
+    expect(f.landingV2).toBe(false);
   });
 });
 

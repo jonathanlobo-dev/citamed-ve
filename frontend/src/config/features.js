@@ -20,7 +20,9 @@ const RELEASED_IN_PRODUCTION = {
   EXCEL_IMPORT: true, // Importar pacientes desde Excel (liberada)
   DOCTOR_REPORTS: true, // Reportes del médico: ingresos, egresos y utilidad (liberado 22/11)
   GUEST_BOOKING: true, // Primera cita sin registro (liberado 22/11; el servidor también pide GUEST_BOOKING_ENABLED=true)
-  SUBSCRIPTION_PLANS: false // Planes de suscripción del médico y su edición en el superadmin (solo datos, en dev)
+  SUBSCRIPTION_PLANS: false, // Planes de suscripción del médico y su edición en el superadmin (solo datos, en dev)
+  PLAN_LIMITS: false, // Ocultar y bloquear funciones del plan Pro a médicos del plan Básico (en dev)
+  LANDING_V2: false // Portada nueva con planes y precios (propuesta B, en dev)
 };
 
 const branch = typeof __BUILD_BRANCH__ !== 'undefined' ? __BUILD_BRANCH__ : 'local';
@@ -44,7 +46,9 @@ export const FEATURES = {
   excelImport: flag('EXCEL_IMPORT'),
   doctorReports: flag('DOCTOR_REPORTS'),
   guestBooking: flag('GUEST_BOOKING'),
-  subscriptionPlans: flag('SUBSCRIPTION_PLANS')
+  subscriptionPlans: flag('SUBSCRIPTION_PLANS'),
+  planLimits: flag('PLAN_LIMITS'),
+  landingV2: flag('LANDING_V2')
 };
 
 // Secciones que todavía no existen de verdad (módulos MarketMed, Telemedicina y Citamed Paga,
