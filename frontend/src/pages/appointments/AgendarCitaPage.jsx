@@ -692,7 +692,7 @@ const AgendarCitaPage = () => {
             <div className="flex items-center justify-between mb-4">
               <button aria-label="Mes anterior"
                 onClick={handlePrevMonth}
-                className="p-2 hover:bg-gray-100 rounded-full"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center hover:bg-gray-100 rounded-full"
               >
                 <ChevronLeft className="w-5 h-5" />
               </button>
@@ -701,7 +701,7 @@ const AgendarCitaPage = () => {
               </h3>
               <button aria-label="Mes siguiente"
                 onClick={handleNextMonth}
-                className="p-2 hover:bg-gray-100 rounded-full"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center hover:bg-gray-100 rounded-full"
               >
                 <ChevronRight className="w-5 h-5" />
               </button>
@@ -724,7 +724,7 @@ const AgendarCitaPage = () => {
                   disabled={item.disabled || !item.day}
                   onClick={() => item.date && handleDateSelect(item.date)}
                   className={`
-                    aspect-square flex items-center justify-center rounded-lg text-sm transition
+                    aspect-square min-h-[44px] flex items-center justify-center rounded-lg text-sm transition
                     ${!item.day ? 'invisible' : ''}
                     ${item.disabled ? 'text-gray-300 cursor-not-allowed' : 'hover:bg-primary/10'}
                     ${item.isToday ? 'border-2 border-primary' : ''}

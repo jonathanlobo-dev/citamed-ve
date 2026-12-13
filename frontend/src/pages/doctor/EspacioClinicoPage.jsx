@@ -573,6 +573,11 @@ export default function EspacioClinicoPage() {
               apt.status = 'in_progress';
             } catch (startErr) {
               console.warn('[EspacioClinico] Auto-start no aplicable o ya iniciada:', startErr);
+              // Otra consulta abierta: se avisa en vez de fallar en silencio
+              const data = startErr?.response?.data;
+              if (data?.code === 'CONSULTATION_IN_PROGRESS' || startErr?.response?.status === 409) {
+                toast.error(data?.message || 'Ya tienes otra consulta en curso. Finalízala antes de iniciar esta.', { id: 'consultation-in-progress', duration: 7000 });
+              }
             }
           }
 

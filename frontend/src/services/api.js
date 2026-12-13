@@ -7,6 +7,7 @@ import axios from 'axios';
 import toast from 'react-hot-toast';
 import { withTurnstileHeader, afterProtectedRequest } from '../utils/turnstile';
 import { shouldRetryRequest, isNetworkFailure, NETWORK_ERROR_MESSAGE } from '../utils/networkRetry';
+import { hasStrippedMarkup, STRIPPED_MARKUP_MESSAGE } from '../utils/strippedMarkup';
 
 // URL del backend (configurable por entorno, puerto 5000 en desarrollo)
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
@@ -53,6 +54,12 @@ api.interceptors.request.use(
       config.headers.Authorization = `Bearer ${token}`;
     }
     withTurnstileHeader(config);
+
+    // Aviso si el texto trae etiquetas HTML, que el servidor quita por seguridad
+    const method = String(config.method || 'get').toLowerCase();
+    if (method !== 'get' && config.data && typeof config.data === 'object' && hasStrippedMarkup(config.data)) {
+      toast(STRIPPED_MARKUP_MESSAGE, { id: 'stripped-markup', icon: 'ℹ️' });
+    }
 
     // Cabecera X-Acting-Doctor solo si el usuario es assistant y hay un médico activo guardado
     const savedUser = localStorage.getItem('citamed_user');

@@ -426,6 +426,7 @@ class AppointmentController {
       const status = error.statusCode || 400;
       res.status(status).json({
         success: false,
+        ...(error.code ? { code: error.code } : {}),
         message: error.message
       });
     }

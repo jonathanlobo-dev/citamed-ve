@@ -109,3 +109,12 @@ describe('cierre de la cola al reprogramar y cancelar', () => {
     expect(entry.status).toBe('cancelled');
   });
 });
+
+describe('finalizar sin iniciar (DEF-12)', () => {
+  test('una cita confirmada de un día futuro no se puede finalizar', async () => {
+    jest.spyOn(appointmentService, '_assertDoctorOwnership').mockImplementation(() => {});
+    db.Appointment.findByPk.mockResolvedValue({ id: 1, status: 'confirmed', appointmentDate: '2099-03-10' });
+    await expect(appointmentService.completeAppointment(1, { id: 2, role: 'doctor' }))
+      .rejects.toMatchObject({ statusCode: 400, code: 'APPOINTMENT_NOT_TODAY' });
+  });
+});

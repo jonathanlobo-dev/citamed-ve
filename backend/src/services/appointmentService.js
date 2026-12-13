@@ -1240,6 +1240,15 @@ class AppointmentService {
       throw err;
     }
 
+    // Sin iniciar, no se puede finalizar una cita de un día que todavía no llega
+    const aptDate = String(appointment.appointmentDate || '').slice(0, 10);
+    if (appointment.status === 'confirmed' && aptDate && aptDate > todayCaracas()) {
+      const err = new Error('Esta cita es de un día que todavía no llega. Podrás finalizarla el día de la cita.');
+      err.statusCode = 400;
+      err.code = 'APPOINTMENT_NOT_TODAY';
+      throw err;
+    }
+
     // Validar datos clínicos si vienen
     const validated = validateClinicalNoteData({ soapNote, vitalSigns, physicalExam, doctorNotes });
     if (validated.soapNote) appointment.soapNote = validated.soapNote;
