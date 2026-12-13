@@ -299,8 +299,8 @@ const DoctorWaitingRoomPage = () => {
           {user?.role !== 'assistant' && (
             <Link
               to="/medico/consulta/nueva"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-primary text-white text-xs sm:text-sm font-semibold rounded-lg hover:bg-primary/90 transition shadow-sm mr-2"
-              style={{ backgroundColor: 'var(--primary, #0284c7)', color: '#fff', padding: '6px 12px', borderRadius: '8px', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '6px', fontWeight: '600', fontSize: '13px' }}
+              className="btn-new-consult inline-flex items-center gap-1.5 px-3 py-1.5 bg-primary text-white text-xs sm:text-sm font-semibold rounded-lg hover:bg-primary/90 transition shadow-sm mr-2"
+              style={{ backgroundColor: 'var(--primary, #0284c7)', color: '#fff', padding: '6px 12px', minHeight: '44px', borderRadius: '8px', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '6px', fontWeight: '600', fontSize: '13px', whiteSpace: 'nowrap' }}
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" width="16" height="16" strokeWidth="2.5">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
@@ -309,19 +309,19 @@ const DoctorWaitingRoomPage = () => {
             </Link>
           )}
           <nav className="header-nav">
-            <Link to={user?.role === 'assistant' ? '/asistente' : '/medico/dashboard'} className="nav-link">
+            <Link to={user?.role === 'assistant' ? '/asistente' : '/medico/dashboard'} className="nav-link" title={user?.role === 'assistant' ? 'Portal' : 'Dashboard'} aria-label={user?.role === 'assistant' ? 'Portal' : 'Dashboard'}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" width="20" height="20">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
                   d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
               </svg>
-              {user?.role === 'assistant' ? 'Portal' : 'Dashboard'}
+              <span className="nav-label">{user?.role === 'assistant' ? 'Portal' : 'Dashboard'}</span>
             </Link>
-            <Link to="/medico/agenda" className="nav-link">
+            <Link to="/medico/agenda" className="nav-link" title="Agenda" aria-label="Agenda">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" width="20" height="20">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
                   d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
               </svg>
-              Agenda
+              <span className="nav-label">Agenda</span>
             </Link>
           </nav>
 

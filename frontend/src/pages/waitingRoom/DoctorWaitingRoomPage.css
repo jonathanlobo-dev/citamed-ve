@@ -43,8 +43,8 @@
 }
 
 .btn-back {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -147,6 +147,7 @@
 }
 
 .nav-link {
+  min-height: 44px;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -182,8 +183,8 @@
 }
 
 .btn-logout {
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -259,6 +260,14 @@
    RESPONSIVE
 ======================================== */
 
+@media (max-width: 1200px) {
+  /* El indicador de conexión baja a su propia fila para no montarse sobre "Nueva consulta" (QA 13/12) */
+  .doctor-wr-header { flex-wrap: wrap; }
+  .header-center { order: 3; flex: 0 0 100%; }
+  .user-name { display: none; }
+  .user-menu { padding-left: 12px; }
+}
+
 @media (max-width: 900px) {
   .doctor-wr-header {
     flex-wrap: wrap;
@@ -275,9 +284,11 @@
     justify-content: center;
   }
 
-  .header-nav {
-    display: none;
-  }
+  /* Dashboard y Agenda quedan como íconos en celular, no se ocultan (QA 13/12) */
+  .header-right { gap: 8px; margin-left: auto; }
+  .header-nav { gap: 6px; }
+  .nav-link { padding: 0; width: 44px; height: 44px; justify-content: center; }
+  .nav-link .nav-label { display: none; }
 
   .user-menu {
     padding-left: 12px;
@@ -324,3 +335,9 @@
   .connection-status { padding: 6px 10px; font-size: 0.75rem; white-space: nowrap; }
 }
 .doctor-waiting-room { overflow-x: clip; }
+
+/* Celular: las acciones pueden bajar de línea en vez de desbordar (QA 13/12) */
+@media (max-width: 640px) {
+  .header-right { flex-wrap: wrap; justify-content: flex-end; row-gap: 8px; }
+  .header-right .btn-new-consult { margin-right: 0 !important; }
+}

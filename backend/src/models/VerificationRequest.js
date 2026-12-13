@@ -194,16 +194,17 @@ module.exports = (sequelize) => {
   VerificationRequest.getStats = async function() {
     const [results] = await sequelize.query(`
       SELECT
+        -- Lo que está en cola se cuenta completo (una solicitud vieja sin revisar sigue pendiente);
+        -- lo ya resuelto, solo de los últimos 30 días (QA 13/12: los contadores no cuadraban)
         COUNT(*) FILTER (WHERE status = 'submitted') as pending,
         COUNT(*) FILTER (WHERE status = 'in_review') as in_review,
-        COUNT(*) FILTER (WHERE status = 'approved') as approved,
-        COUNT(*) FILTER (WHERE status = 'rejected') as rejected,
+        COUNT(*) FILTER (WHERE status = 'approved' AND created_at >= NOW() - INTERVAL '30 days') as approved,
+        COUNT(*) FILTER (WHERE status = 'rejected' AND created_at >= NOW() - INTERVAL '30 days') as rejected,
         COUNT(*) FILTER (WHERE status = 'on_hold') as on_hold,
-        COUNT(*) as total,
+        COUNT(*) FILTER (WHERE created_at >= NOW() - INTERVAL '30 days') as total,
         AVG(EXTRACT(EPOCH FROM (COALESCE(completed_at, NOW()) - request_date)) / 86400)
-          FILTER (WHERE status IN ('approved', 'rejected')) as avg_completion_days
+          FILTER (WHERE status IN ('approved', 'rejected') AND created_at >= NOW() - INTERVAL '30 days') as avg_completion_days
       FROM verification_requests
-      WHERE created_at >= NOW() - INTERVAL '30 days'
     `);
 
     return results[0] || {

@@ -68,7 +68,7 @@ const PatientWaitingRoomPage = () => {
   const [localQueue, setLocalQueue] = useState([]); // Cola cargada via API
   const [myQueueEntry, setMyQueueEntry] = useState(null); // Entrada en cola del paciente
   const [doctorStatus, setDoctorStatus] = useState({
-    avgConsultationTime: 20,
+    avgConsultationTime: null, // null = el servidor aún no tiene dato real (no se inventa "20 min")
     isAhead: false,
     isDelayed: false,
     delayMinutes: 0
@@ -196,7 +196,7 @@ const PatientWaitingRoomPage = () => {
           if (queueData.data?.stats) {
             setDoctorStatus(prev => ({
               ...prev,
-              avgConsultationTime: queueData.data.stats.avgConsultationTime || 20
+              avgConsultationTime: queueData.data.stats.avgConsultationTime || null
             }));
           }
         }
@@ -252,10 +252,10 @@ const PatientWaitingRoomPage = () => {
   // Actualizar estado del doctor basado en stats
   useEffect(() => {
     if (stats) {
-      const avgTime = stats.avgConsultationTime || 20;
+      const avgTime = stats.avgConsultationTime || null;
       const scheduledTime = appointment?.appointmentTime;
 
-      if (scheduledTime && myPosition?.position) {
+      if (avgTime && scheduledTime && myPosition?.position) {
         // Calcular si va adelantado o atrasado
         const now = new Date();
         const [hours, mins] = scheduledTime.split(':').map(Number);
@@ -274,6 +274,8 @@ const PatientWaitingRoomPage = () => {
           isDelayed: diffMinutes > 5,
           delayMinutes: Math.abs(diffMinutes)
         });
+      } else if (avgTime) {
+        setDoctorStatus(prev => (prev.avgConsultationTime === avgTime ? prev : { ...prev, avgConsultationTime: avgTime }));
       }
     }
   }, [stats, appointment, myPosition]);
@@ -455,9 +457,11 @@ const PatientWaitingRoomPage = () => {
   // Calcular hora estimada de entrada
   const getEstimatedEntryTime = () => {
     if (!myPosition?.position) return null;
+    // Con gente delante y sin duración real no se inventa una hora
+    if (myPosition.position > 1 && !doctorStatus.avgConsultationTime) return null;
 
     const now = new Date();
-    const waitMinutes = (myPosition.position - 1) * doctorStatus.avgConsultationTime;
+    const waitMinutes = (myPosition.position - 1) * (doctorStatus.avgConsultationTime || 0);
     let entry = new Date(now.getTime() + waitMinutes * 60000);
     // La hora estimada nunca es antes de la hora de la cita
     const [h, m] = String(appointment?.appointmentTime || '').split(':').map(Number);
@@ -511,7 +515,7 @@ const PatientWaitingRoomPage = () => {
   // Usar myQueueEntry primero, luego myPosition del WebSocket
   const position = myQueueEntry?.position || myPosition?.position || 0;
   const currentStatus = myQueueEntry?.status || myPosition?.status || 'scheduled';
-  const estimatedMinutes = myQueueEntry?.estimatedWaitMinutes || myPosition?.estimatedMinutes || ((position - 1) * doctorStatus.avgConsultationTime);
+  const estimatedMinutes = myQueueEntry?.estimatedWaitMinutes || myPosition?.estimatedMinutes || ((position - 1) * (doctorStatus.avgConsultationTime || 0));
   // Igual que el semáforo y la tarjeta de afuera: los que van antes según el puesto
   // (appointmentsAhead del servidor podía venir en 0 y decía "0 personas delante").
   const peopleAhead = Math.max(0, position - 1);
@@ -706,6 +710,7 @@ const PatientWaitingRoomPage = () => {
                 <h3>Estado de la Consulta</h3>
 
                 <div className="stats-grid">
+                  {doctorStatus.avgConsultationTime && (
                   <div className="stat-item">
                     <span className="stat-icon">⏱️</span>
                     <div className="stat-content">
@@ -713,14 +718,17 @@ const PatientWaitingRoomPage = () => {
                       <span className="stat-label">Duración promedio</span>
                     </div>
                   </div>
+                  )}
 
+                  {getEstimatedEntryTime() && (
                   <div className="stat-item">
                     <span className="stat-icon">🕐</span>
                     <div className="stat-content">
-                      <span className="stat-value">{getEstimatedEntryTime() || '--:--'}</span>
+                      <span className="stat-value">{getEstimatedEntryTime()}</span>
                       <span className="stat-label">Hora estimada entrada</span>
                     </div>
                   </div>
+                  )}
 
                   <div className="stat-item">
                     <span className="stat-icon">👥</span>

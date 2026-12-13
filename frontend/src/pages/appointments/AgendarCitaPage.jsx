@@ -458,7 +458,8 @@ const AgendarCitaPage = () => {
             )}
 
             {/* Info de Cola Virtual */}
-            {queueInfo && (
+            {/* La posición en cola solo aplica a citas de hoy; en otro día confunde */}
+            {queueInfo && selectedDate && formatLocalDate(selectedDate) === new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Caracas' }).format(new Date()) && (
               <motion.div
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}

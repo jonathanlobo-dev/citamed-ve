@@ -301,3 +301,21 @@
     flex-direction: column;
   }
 }
+
+/* Botón para volver a pedir la ubicación (QA 13/12), alto táctil de 44 px */
+.btn-retry-location {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin-top: 10px;
+  padding: 10px 18px;
+  border: none;
+  border-radius: 12px;
+  background: #0D304B;
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+.btn-retry-location:hover { background: #0a2740; }

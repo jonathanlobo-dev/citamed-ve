@@ -25,6 +25,7 @@ const LocationTracker = ({
   const [shouldLeaveNow, setShouldLeaveNow] = useState(false);
   const [hasArrived, setHasArrived] = useState(false);
   const [showNotification, setShowNotification] = useState(false);
+  const [attempt, setAttempt] = useState(0); // sube al tocar "Activar ubicación" para volver a pedirla
 
   // Calcular distancia entre dos puntos (Haversine formula)
   const calculateDistance = useCallback((lat1, lon1, lat2, lon2) => {
@@ -52,9 +53,15 @@ const LocationTracker = ({
       return;
     }
 
+    // Si el aviso del navegador queda sin responder, no dejamos "Obteniendo..." para siempre
+    const giveUp = setTimeout(() => {
+      setLocationStatus((s) => (s === 'requesting' ? 'unavailable' : s));
+    }, 12000);
+
     const watchId = navigator.geolocation.watchPosition(
       (position) => {
         const { latitude, longitude } = position.coords;
+        clearTimeout(giveUp);
         setUserLocation({ lat: latitude, lng: longitude });
         setLocationStatus('granted');
 
@@ -74,6 +81,7 @@ const LocationTracker = ({
         }
       },
       (error) => {
+        clearTimeout(giveUp);
         console.error('Geolocation error:', error);
         if (error.code === error.PERMISSION_DENIED) {
           setLocationStatus('denied');
@@ -88,8 +96,13 @@ const LocationTracker = ({
       }
     );
 
-    return () => navigator.geolocation.clearWatch(watchId);
-  }, [clinicLocation, calculateDistance, estimateTravelTime, onArrived]);
+    return () => { clearTimeout(giveUp); navigator.geolocation.clearWatch(watchId); };
+  }, [clinicLocation, calculateDistance, estimateTravelTime, onArrived, attempt]);
+
+  const retryLocation = () => {
+    setLocationStatus('requesting');
+    setAttempt((n) => n + 1);
+  };
 
   // Lógica de "Sal ahora"
   useEffect(() => {
@@ -147,7 +160,7 @@ const LocationTracker = ({
     );
   }
 
-  if (locationStatus === 'denied') {
+  if (locationStatus === 'denied' || locationStatus === 'unavailable') {
     return (
       <div className="location-tracker denied">
         <div className="location-icon">
@@ -157,8 +170,13 @@ const LocationTracker = ({
           </svg>
         </div>
         <div className="denied-content">
-          <p>Ubicación no disponible</p>
-          <span>Activa la ubicación para ver la distancia al consultorio</span>
+          <p>No pudimos obtener tu ubicación</p>
+          <span>
+            {locationStatus === 'denied'
+              ? 'Permite la ubicación en tu navegador para ver la distancia al consultorio.'
+              : 'Revisa que la ubicación esté activa en tu teléfono y vuelve a intentar.'}
+          </span>
+          <button type="button" onClick={retryLocation} className="btn-retry-location">Activar ubicación</button>
         </div>
       </div>
     );

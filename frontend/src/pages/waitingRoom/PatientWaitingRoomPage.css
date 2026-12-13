@@ -115,8 +115,8 @@
 }
 
 .btn-back {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border: none;
   background: rgba(255, 255, 255, 0.1);
   border-radius: 10px;
@@ -175,6 +175,9 @@
 }
 
 .nav-link {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
   padding: 8px 16px;
   color: rgba(255, 255, 255, 0.8);
   text-decoration: none;
@@ -190,8 +193,8 @@
 }
 
 .btn-logout {
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;

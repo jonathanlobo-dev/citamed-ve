@@ -110,8 +110,11 @@ function Navbar() {
   // El médico ve el mismo marco (menú lateral) en todas sus pantallas
   if (usesDoctorShell(location.pathname, user?.role)) return <DoctorShell />;
 
+  // El usuario puede traer el nombre en `name` o en firstName/lastName
+  const fullName = user ? (user.name || [user.firstName, user.lastName].filter(Boolean).join(' ')) : '';
+
   return (
-    <nav className="bg-white/90 backdrop-blur border-b border-slate-200 sticky z-50" style={{ top: 'var(--patient-top-h, 0px)' }}>
+    <nav className={`${mobileMenuOpen ? 'bg-white' : 'bg-white/90'} backdrop-blur border-b border-slate-200 sticky z-50`} style={{ top: 'var(--patient-top-h, 0px)' }}>
       <div className="container mx-auto px-4 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* LOGO */}
@@ -272,7 +275,7 @@ function Navbar() {
                   <div className="flex flex-col">
                     <span className="text-sm font-bold text-gray-900">
                       {user.role === 'doctor' ? `${doctorTitle(user.gender)} ` : ''}
-                      {user.name?.split(' ')[0]}
+                      {fullName.split(' ')[0]}
                     </span>
                     <span className="text-xs text-gray-500 capitalize">
                       {user.role === 'doctor'
@@ -369,7 +372,14 @@ function Navbar() {
 
         {/* MOBILE MENU */}
         {mobileMenuOpen && (
-          <div className="lg:hidden pb-4 border-t border-gray-200 mt-2">
+          <>
+          {/* Cubre la página detrás del menú, como en el del médico */}
+          <div
+            className="lg:hidden absolute left-0 right-0 top-full h-screen bg-slate-900/40"
+            onClick={() => setMobileMenuOpen(false)}
+            aria-hidden="true"
+          />
+          <div className="lg:hidden pb-4 border-t border-gray-200 mt-2 bg-white max-h-[calc(100dvh-5rem)] overflow-y-auto">
             <div className="flex flex-col gap-2 pt-4">
               {/* MOBILE SEARCH BAR */}
               <div className="px-4 pb-4">
@@ -405,7 +415,7 @@ function Navbar() {
                       <User className="w-5 h-5 text-primary" />
                       <span className="text-sm font-bold text-gray-900">
                         {user.role === 'doctor' ? `${doctorTitle(user.gender)} ` : ''}
-                        {user.name?.split(' ')[0]} {user.name?.split(' ')[1]}
+                        {fullName.split(' ')[0]} {fullName.split(' ')[1]}
                       </span>
                     </div>
                     <span className="text-xs text-gray-600 capitalize">
@@ -502,6 +512,7 @@ function Navbar() {
               )}
             </div>
           </div>
+          </>
         )}
       </div>
 

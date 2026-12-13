@@ -223,15 +223,15 @@ export default function VerificationQueuePage() {
           <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
             <div className="bg-white rounded-xl p-4 shadow-sm border">
               <p className="text-sm text-gray-500">Pendientes</p>
-              <p className="text-2xl font-bold text-blue-600">{stats.requests?.pending || 0}</p>
+              <p className="text-2xl font-bold text-blue-600">{Number(stats.requests?.pending) || 0}</p>
             </div>
             <div className="bg-white rounded-xl p-4 shadow-sm border">
               <p className="text-sm text-gray-500">En Revisión</p>
-              <p className="text-2xl font-bold text-yellow-600">{stats.requests?.in_review || 0}</p>
+              <p className="text-2xl font-bold text-yellow-600">{Number(stats.requests?.in_review) || 0}</p>
             </div>
             <div className="bg-white rounded-xl p-4 shadow-sm border">
               <p className="text-sm text-gray-500">Sin Asignar</p>
-              <p className="text-2xl font-bold text-orange-600">{stats.unassignedRequests || 0}</p>
+              <p className="text-2xl font-bold text-orange-600">{Number(stats.unassignedRequests) || 0}</p>
             </div>
             <div className="bg-white rounded-xl p-4 shadow-sm border">
               <p className="text-sm text-gray-500">Hoy Completadas</p>
@@ -340,7 +340,7 @@ export default function VerificationQueuePage() {
                     <td className="px-6 py-4 text-right">
                       <button
                         onClick={() => handleViewDetails(request)}
-                        className="text-teal-600 hover:text-teal-700 font-medium flex items-center gap-1"
+                        className="text-teal-600 hover:text-teal-700 font-medium flex items-center gap-1 min-h-[44px] px-2"
                       >
                         <Eye className="h-4 w-4" />
                         Ver

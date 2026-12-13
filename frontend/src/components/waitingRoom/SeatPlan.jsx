@@ -116,7 +116,7 @@ export default function SeatPlan({ position, total, called: calledProp, inConsul
           type="button"
           onClick={arrive}
           disabled={sending}
-          className={`w-full flex items-center justify-center gap-2 rounded-xl py-3.5 text-base font-bold text-white shadow-md disabled:opacity-60 ${called ? 'bg-emerald-600 hover:bg-emerald-700 animate-pulse' : 'bg-[#00B9A5] hover:bg-[#00a593]'}`}
+          className={`w-full flex items-center justify-center gap-2 rounded-xl py-3.5 min-h-[44px] text-base font-bold text-white shadow-md disabled:opacity-60 ${called ? 'bg-emerald-600 hover:bg-emerald-700 animate-pulse' : 'bg-[#00B9A5] hover:bg-[#00a593]'}`}
         >
           <MapPin className="w-5 h-5" />
           {sending ? 'Avisando...' : called ? 'Ya voy' : 'Ya estoy en el consultorio'}
@@ -124,11 +124,11 @@ export default function SeatPlan({ position, total, called: calledProp, inConsul
       )}
 
       {/* Turno en el teléfono: barra compacta */}
-      <div className="md:hidden grid grid-cols-4 items-center rounded-xl px-3 py-2.5 text-white text-center divide-x divide-white/20" style={{ backgroundColor: NAVY }}>
+      <div className={`md:hidden grid ${estimatedTime ? 'grid-cols-4' : 'grid-cols-3'} items-center rounded-xl px-3 py-2.5 text-white text-center divide-x divide-white/20`} style={{ backgroundColor: NAVY }}>
         <div className="text-left"><span className="block text-[11px] text-slate-300">Turno</span><strong className="text-3xl font-extrabold leading-none">{turn}</strong></div>
         <div className="flex flex-col items-center gap-0.5">{signal}<span className={`text-[11px] ${called ? 'font-bold text-emerald-300' : ''}`}>{statusText}</span></div>
         <div className="text-[11px] leading-tight px-1">{aheadText}</div>
-        <div className="text-[11px] leading-tight px-1">Entrada estimada<strong className="block text-sm">{estimatedTime || '--:--'}</strong></div>
+        {estimatedTime && <div className="text-[11px] leading-tight px-1">Entrada estimada<strong className="block text-sm">{estimatedTime}</strong></div>}
       </div>
 
       <div className="grid gap-3 md:grid-cols-[minmax(220px,1fr)_minmax(0,2.4fr)]">
@@ -141,10 +141,12 @@ export default function SeatPlan({ position, total, called: calledProp, inConsul
             <span className="flex flex-col items-center gap-1 text-sm">{signal}<span className={called ? 'font-bold text-emerald-300' : ''}>{statusText}</span></span>
           </div>
           <p className="mt-5 text-lg font-bold">{aheadText}</p>
+          {(estimatedTime || avgMinutes) && (
           <div className="mt-5 pt-5 border-t border-white/25 space-y-4">
-            <p className="flex items-center gap-3"><Clock className="w-6 h-6 shrink-0" /><span className="text-sm leading-tight">Entrada estimada<strong className="block text-xl">{estimatedTime || '--:--'}</strong></span></p>
-            <p className="flex items-center gap-3"><Hourglass className="w-6 h-6 shrink-0" /><span className="text-sm leading-tight">Duración promedio<strong className="block text-xl">{avgMinutes ? `${avgMinutes} min` : '--'}</strong></span></p>
+            {estimatedTime && <p className="flex items-center gap-3"><Clock className="w-6 h-6 shrink-0" /><span className="text-sm leading-tight">Entrada estimada<strong className="block text-xl">{estimatedTime}</strong></span></p>}
+            {avgMinutes && <p className="flex items-center gap-3"><Hourglass className="w-6 h-6 shrink-0" /><span className="text-sm leading-tight">Duración promedio<strong className="block text-xl">{avgMinutes} min</strong></span></p>}
           </div>
+          )}
         </div>
 
         {/* Plano de la sala */}
