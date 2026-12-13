@@ -454,7 +454,7 @@ const DoctorProfilePage = () => {
                   )}
                 </div>
 
-                {profile.hasSchedule === false ? (
+                {(profile.hasSchedule === false || profile.isVerified === false) ? (
                   <div className="mb-3 rounded-xl bg-amber-50 border border-amber-200 p-3 text-center">
                     <p className="text-sm font-semibold text-amber-800">Aún no tiene agenda abierta</p>
                     <p className="text-xs text-amber-700 mt-1">Este médico todavía no ha publicado sus horarios.</p>
@@ -869,7 +869,7 @@ const DoctorProfilePage = () => {
       {/* CTA Flotante móvil */}
       <div className="lg:hidden fixed left-0 right-0 bg-white border-t shadow-lg p-4 z-30" style={{ bottom: 'var(--patient-bottom-h, 0px)' }}>
         <div className="flex gap-3">
-          {profile.hasSchedule === false ? (
+          {(profile.hasSchedule === false || profile.isVerified === false) ? (
             <p className="flex-1 text-center text-sm font-semibold text-amber-700 self-center">Aún no tiene agenda abierta</p>
           ) : (
             <button
