@@ -9,6 +9,9 @@ const doctorProfileService = require('../services/doctorProfileService');
 const storageService = require('../services/storageService');
 const db = require('../models');
 const { uniquePublicSlug } = require('../utils/publicSlug');
+const { getPlanContext, doctorHasFeature } = require('../services/doctorPlanService');
+const { serializeDoctorPlan, planRequiredBody } = require('../utils/planAccess');
+const { DEFAULT_PUBLIC_THEME } = require('../utils/publicTheme');
 
 const { DoctorProfile, User } = db;
 
@@ -229,7 +232,12 @@ async function getMyProfile(req, res) {
     // Solo se dice si ya dio la cédula (para "Prepara tu consultorio"); el número no sale de aquí
     const withCedula = await DoctorProfile.scope('withCedula').findByPk(doctorProfile.id, { attributes: ['cedulaNumber'] });
     const data = profile && typeof profile === 'object'
-      ? { ...(typeof profile.toJSON === 'function' ? profile.toJSON() : profile), hasCedula: Boolean(withCedula?.cedulaNumber) }
+      ? {
+        ...(typeof profile.toJSON === 'function' ? profile.toJSON() : profile),
+        hasCedula: Boolean(withCedula?.cedulaNumber),
+        // Plan del médico y funciones que incluye (si no existe, se trata como Básico)
+        plan: await getPlanContext(userId).then((c) => serializeDoctorPlan(c.plan, c.overrides))
+      }
       : profile;
 
     res.json({
@@ -273,6 +281,13 @@ async function updateProfile(req, res) {
         code: 'MPPS_NOT_EDITABLE',
         message: 'El número MPPS no se puede cambiar desde el perfil. Escríbenos a soporte@citamedve.app para cambiarlo.'
       });
+    }
+
+    // Estilo de la página pública: función del plan Pro (el estilo por defecto siempre se puede dejar)
+    const askedTheme = req.body?.publicTheme;
+    if (askedTheme && askedTheme !== DEFAULT_PUBLIC_THEME && askedTheme !== doctorProfile.publicTheme
+      && !(await doctorHasFeature(userId, 'publicTheme'))) {
+      return res.status(403).json(planRequiredBody('publicTheme'));
     }
 
     const updatedProfile = await doctorProfileService.updateBasicInfo(

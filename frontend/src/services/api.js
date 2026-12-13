@@ -120,6 +120,12 @@ api.interceptors.response.use(
       toast.error(error.response.data.message, { id: 'doctor-not-verified', duration: 7000 });
     } else if (
       error.response?.status === 403 &&
+      ['PLAN_REQUIRED', 'ASSISTANT_LIMIT_REACHED'].includes(error.response?.data?.code)
+    ) {
+      // Función o tope del plan: se dice claro en vez de dejar un botón que no responde
+      toast.error(error.response.data.message, { id: 'plan-required', duration: 6000 });
+    } else if (
+      error.response?.status === 403 &&
       error.response?.data?.code === 'ACCOUNT_SUSPENDED'
     ) {
       // Cuenta suspendida

@@ -10,6 +10,7 @@ const router = express.Router();
 const service = require('../services/doctorFinanceService');
 const { authenticateToken } = require('../middleware/auth');
 const { requireRoles } = require('../middleware/rbacMiddleware');
+const { requirePlanFeature } = require('../middleware/planLimits');
 const { creationLimiter, generalLimiter } = require('../middleware/rateLimiter');
 
 const statusOf = (error) => error.statusCode || 500;
@@ -27,7 +28,7 @@ function handler(action) {
   };
 }
 
-router.use(authenticateToken, requireRoles(['doctor']));
+router.use(authenticateToken, requireRoles(['doctor']), requirePlanFeature('reports'));
 
 router.get('/report', generalLimiter, handler((req) => service.getReport(req.user, req.query)));
 router.get('/expenses', generalLimiter, handler((req) => service.listExpenses(req.user, req.query)));

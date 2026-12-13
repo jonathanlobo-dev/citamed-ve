@@ -16,23 +16,25 @@ import BrandLogo from '../common/BrandLogo';
 import useDoctorProfile from '../../hooks/useDoctorProfile';
 import { doctorTitle, genderOf } from '../../utils/doctorTitle';
 import NotificationsBell from '../common/NotificationsBell';
+import usePlanLimits from '../../hooks/usePlanLimits';
 
 const NAVY = '#0D304B';
 const TEAL = '#00B9A5';
 
-const MY_SPACE = [
+// Reportes y Mi asistente son del plan Pro: en Básico (con los límites encendidos) no aparecen
+const buildMySpace = (can) => [
   { to: '/medico/dashboard', label: 'Mi consultorio', icon: LayoutGrid },
   { to: '/medico/consulta/nueva', label: 'Nueva consulta', icon: Plus },
   { to: '/medico/agenda', label: 'Mi agenda', icon: CalendarDays },
   { to: '/medico/sala-espera', label: 'Sala de espera', icon: Armchair },
   { to: '/medico/pacientes', label: 'Mis pacientes', icon: Users },
   { to: '/medico/cobros', label: 'Cobros', icon: Wallet },
-  ...(FEATURES.doctorReports ? [{ to: '/medico/reportes', label: 'Reportes', icon: BarChart3 }] : [])
+  ...(FEATURES.doctorReports && can('reports') ? [{ to: '/medico/reportes', label: 'Reportes', icon: BarChart3 }] : [])
 ];
 
-const MY_ACCOUNT = [
+const buildMyAccount = (can) => [
   { to: '/medico/perfil/editar', label: 'Perfil médico', icon: User },
-  ...(FEATURES.assistant ? [{ to: '/medico/asistentes', label: 'Mi asistente', icon: UserCheck }] : []),
+  ...(FEATURES.assistant && can('assistant') ? [{ to: '/medico/asistentes', label: 'Mi asistente', icon: UserCheck }] : []),
   { to: '/cuenta', label: 'Mi cuenta', icon: Settings },
   { to: '/directorio', label: 'Directorio médico', icon: Search }
 ];
@@ -57,6 +59,9 @@ function SideLink({ item, onClick }) {
 }
 
 function Sidebar({ onNavigate, onLogout }) {
+  const { can } = usePlanLimits();
+  const MY_SPACE = buildMySpace(can);
+  const MY_ACCOUNT = buildMyAccount(can);
   return (
     <div className="flex flex-col h-full px-3 py-6 overflow-y-auto" style={{ backgroundColor: NAVY }}>
       <p className="px-3 mb-2 text-[11px] font-semibold tracking-wider text-slate-400">MI ESPACIO</p>

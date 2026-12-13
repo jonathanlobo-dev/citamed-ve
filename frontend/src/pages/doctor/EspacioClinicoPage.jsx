@@ -995,6 +995,8 @@ export default function EspacioClinicoPage() {
     const code = err.response?.data?.code || err.code;
     const status = err.response?.status;
     if (status === 402 || code === 'AI_QUOTA_EXCEEDED') {
+      // Con los límites por plan encendidos el servidor explica cuántas usó y cuántas trae el plan Pro
+      if (FEATURES.planLimits && err.response?.data?.message) return err.response.data.message;
       return 'Se agotaron tus acciones de IA de este mes.';
     }
     if (status === 503 || code === 'AI_UNAVAILABLE') {
@@ -2389,6 +2391,11 @@ export default function EspacioClinicoPage() {
                     <span className="text-[11px] text-slate-500">
                       Dicta o escribe la consulta completa en bruto; la IA organizará y estructurará los campos.
                     </span>
+                    {FEATURES.planLimits && Number.isFinite(aiStatus.monthlyLimit) && (
+                      <span className="block text-[11px] font-semibold text-sky-800 mt-0.5" data-testid="ai-remaining">
+                        Te quedan {aiStatus.remaining} de {aiStatus.monthlyLimit} acciones de IA este mes.
+                      </span>
+                    )}
                   </div>
                 </div>
 

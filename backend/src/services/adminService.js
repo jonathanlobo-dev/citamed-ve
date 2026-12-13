@@ -373,6 +373,8 @@ class AdminService {
         mppsNumber: docProfile?.mppsNumber || null,
         colegioMedicoNumber: docProfile?.colegioMedicoNumber || null,
         verificationStatus: docProfile?.verificationStatus || 'unverified',
+        planId: docProfile?.planId || 'basico',
+        planOverrides: docProfile?.planOverrides || {},
         specialty: docProfile?.specialty?.name || null,
         isDirectoryListed: directoryRows.length > 0,
         city: docProfile?.city || null,
@@ -515,7 +517,7 @@ class AdminService {
           as: 'doctorProfile',
           where: Object.keys(profileWhere).length > 0 ? profileWhere : undefined,
           required: true,
-          attributes: ['id', 'city', 'verificationStatus', 'mppsNumber', 'licenseNumber'],
+          attributes: ['id', 'city', 'verificationStatus', 'mppsNumber', 'licenseNumber', 'planId'],
           include: [
             {
               model: Specialty,
@@ -584,6 +586,7 @@ class AdminService {
         colegioMedicoNumber: doc.doctorProfile?.licenseNumber || null,
         city: doc.doctorProfile?.city || null,
         verificationStatus: doc.doctorProfile?.verificationStatus || 'unverified',
+        planId: doc.doctorProfile?.planId || 'basico',
         isActive: doc.isActive,
         inDirectory: directorySet.has(doc.id),
         totalAppointments: appointmentsMap[doc.id] || 0,

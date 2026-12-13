@@ -286,6 +286,20 @@ module.exports = (sequelize) => {
       defaultValue: 'citamed',
       comment: 'Estilo de la página pública: citamed, lila o sobrio'
     },
+    planId: {
+      type: DataTypes.STRING(40),
+      allowNull: false,
+      defaultValue: 'basico',
+      field: 'plan_id',
+      comment: 'Plan de suscripción del médico (tabla plans)'
+    },
+    planOverrides: {
+      type: DataTypes.JSONB,
+      allowNull: false,
+      defaultValue: {},
+      field: 'plan_overrides',
+      comment: 'Excepciones de límites que pisan las del plan para este médico'
+    },
     bio: {
       type: DataTypes.TEXT,
       allowNull: true,

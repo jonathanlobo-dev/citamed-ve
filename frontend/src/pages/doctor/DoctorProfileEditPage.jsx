@@ -43,10 +43,12 @@ import {
   Search,
   Eye,
   Loader2,
+  Lock,
   Image as ImageIcon
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import Navbar from '../../components/common/Navbar/Navbar';
+import usePlanLimits from '../../hooks/usePlanLimits';
 import SignatureSealCard from '../../components/doctor/SignatureSealCard';
 import useDoctorProfile from '../../hooks/useDoctorProfile';
 import specialtiesService from '../../services/specialtiesService';
@@ -201,6 +203,9 @@ const SectionHeader = ({ icon: Icon, title, color = 'teal', onEdit, editable = t
 
 // Editor de Información Básica
 const BasicInfoEditor = ({ profile, onSave, saving }) => {
+  // El estilo de la página pública es del plan Pro: en Básico solo se usa el estilo CitaMed
+  const { can } = usePlanLimits();
+  const themeLocked = !can('publicTheme');
   const [formData, setFormData] = useState({
     publicSlug: profile?.publicSlug || '',
     bio: profile?.bio || '',
@@ -461,17 +466,23 @@ const BasicInfoEditor = ({ profile, onSave, saving }) => {
       {/* Estilo de la página pública: tres opciones fijas */}
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-1">Estilo de tu página pública</label>
-        <p className="text-xs text-gray-500 mb-3">Así la ven tus pacientes cuando abren tu enlace.</p>
+        <p className="text-xs text-gray-500 mb-3">
+          Así la ven tus pacientes cuando abren tu enlace.
+          {themeLocked && ' Elegir otro estilo está disponible en Pro; mientras tanto se usa el estilo CitaMed.'}
+        </p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {Object.entries(PUBLIC_THEMES).map(([key, theme]) => {
-            const selected = formData.publicTheme === key;
+            const locked = themeLocked && key !== 'citamed';
+            const selected = (themeLocked ? 'citamed' : formData.publicTheme) === key;
             return (
               <button
                 key={key}
                 type="button"
-                onClick={() => setFormData(prev => ({ ...prev, publicTheme: key }))}
+                onClick={() => !locked && setFormData(prev => ({ ...prev, publicTheme: key }))}
                 aria-pressed={selected}
-                className={`text-left p-3 rounded-xl border-2 transition-colors ${selected ? 'border-teal-500 bg-teal-50/40' : 'border-gray-200 hover:border-gray-300'}`}
+                aria-disabled={locked}
+                disabled={locked}
+                className={`text-left p-3 rounded-xl border-2 transition-colors ${locked ? 'border-gray-200 opacity-60 cursor-not-allowed' : selected ? 'border-teal-500 bg-teal-50/40' : 'border-gray-200 hover:border-gray-300'}`}
               >
                 <div className="flex gap-1.5 mb-2">
                   {['--pt-primary', '--pt-accent', '--pt-soft', '--pt-page'].map((v) => (
@@ -482,7 +493,11 @@ const BasicInfoEditor = ({ profile, onSave, saving }) => {
                   {theme.label}
                   {selected && <CheckCircle className="w-4 h-4 text-teal-500" />}
                 </p>
-                <p className="text-xs text-gray-500">{theme.description}</p>
+                {locked ? (
+                  <p className="text-xs font-semibold text-amber-700 flex items-center gap-1"><Lock className="w-3 h-3" aria-hidden="true" /> Disponible en Pro</p>
+                ) : (
+                  <p className="text-xs text-gray-500">{theme.description}</p>
+                )}
               </button>
             );
           })}

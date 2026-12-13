@@ -13,6 +13,7 @@ const auditService = require('../services/auditService');
 const accountService = require('../services/accountService');
 const db = require('../models');
 const { serializePlan, validatePlanUpdate } = require('../utils/plans');
+const { pickValidLimits, validateLimitsInput } = require('../utils/planAccess');
 
 // Todas las rutas requieren autenticación y rol de administrador
 router.use(authenticateToken, requireRoles(['admin']));
@@ -112,6 +113,69 @@ router.put('/plans/:id', async (req, res) => {
     return res.json({ success: true, data: after });
   } catch (error) {
     return res.status(500).json({ success: false, message: 'No se pudo guardar el plan' });
+  }
+});
+
+// Plan de un médico y sus excepciones de límites (todo queda en auditoría)
+router.get('/doctors/:id/plan', async (req, res) => {
+  try {
+    const doctorId = parseInt(req.params.id, 10);
+    const profile = await db.DoctorProfile.findOne({ where: { userId: doctorId }, attributes: ['id', 'planId', 'planOverrides'] });
+    if (!profile) return res.status(404).json({ success: false, message: 'Médico no encontrado' });
+    const { getPlanContext } = require('../services/doctorPlanService');
+    const ctx = await getPlanContext(doctorId);
+    return res.json({ success: true, data: { doctorId, planId: profile.planId || 'basico', overrides: ctx.overrides, effectiveLimits: ctx.limits } });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: 'No se pudo leer el plan del médico' });
+  }
+});
+
+router.put('/doctors/:id/plan', async (req, res) => {
+  try {
+    const doctorId = parseInt(req.params.id, 10);
+    if (!doctorId) return res.status(400).json({ success: false, message: 'Indica el médico.' });
+    const body = req.body || {};
+    const profile = await db.DoctorProfile.findOne({ where: { userId: doctorId }, attributes: ['id', 'userId', 'planId', 'planOverrides'] });
+    if (!profile) return res.status(404).json({ success: false, message: 'Médico no encontrado' });
+
+    const before = { planId: profile.planId || 'basico', overrides: pickValidLimits(profile.planOverrides) };
+    const patch = {};
+
+    if (body.planId !== undefined) {
+      const planId = typeof body.planId === 'string' ? body.planId.trim() : '';
+      const plan = planId ? await db.Plan.findByPk(planId) : null;
+      if (!plan) return res.status(400).json({ success: false, message: 'Ese plan no existe.' });
+      patch.planId = plan.id;
+    }
+    if (body.overrides !== undefined) {
+      const { errors, values, removed } = validateLimitsInput(body.overrides, { partial: true });
+      if (errors.length) return res.status(400).json({ success: false, message: errors[0], errors });
+      const next = { ...before.overrides, ...values };
+      removed.forEach((k) => delete next[k]);
+      patch.planOverrides = next;
+    }
+    if (!Object.keys(patch).length) return res.status(400).json({ success: false, message: 'No hay nada que cambiar.' });
+
+    await profile.update(patch);
+    const after = { planId: profile.planId || 'basico', overrides: pickValidLimits(profile.planOverrides) };
+    if (JSON.stringify(before) !== JSON.stringify(after)) {
+      try {
+        await auditService.log({
+          userId: req.user.id,
+          action: 'doctor.plan_changed',
+          resource: 'doctor_profile',
+          resourceId: profile.id,
+          changesBefore: before,
+          changesAfter: after,
+          metadata: { doctorUserId: doctorId }
+        });
+      } catch (e) { /* la auditoría no debe impedir el cambio de plan */ }
+    }
+    const { getPlanContext } = require('../services/doctorPlanService');
+    const ctx = await getPlanContext(doctorId);
+    return res.json({ success: true, data: { doctorId, planId: after.planId, overrides: after.overrides, effectiveLimits: ctx.limits } });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: 'No se pudo cambiar el plan' });
   }
 });
 

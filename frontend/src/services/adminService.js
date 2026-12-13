@@ -158,6 +158,18 @@ export const adminService = {
   async updatePlan(id, payload) {
     const res = await api.put(`/admin/plans/${encodeURIComponent(id)}`, payload);
     return res.data;
+  },
+
+  /** Plan de un médico y sus excepciones de límites */
+  async getDoctorPlan(doctorId) {
+    const res = await api.get(`/admin/doctors/${doctorId}/plan`);
+    return res.data;
+  },
+
+  /** payload: { planId?, overrides? } (en overrides, null quita la excepción) */
+  async updateDoctorPlan(doctorId, payload) {
+    const res = await api.put(`/admin/doctors/${doctorId}/plan`, payload);
+    return res.data;
   }
 };
 

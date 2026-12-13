@@ -39,6 +39,12 @@ module.exports = (sequelize) => {
       allowNull: false,
       defaultValue: []
     },
+    // Límites del plan: aiActionsPerMonth, maxAssistants, hasReports, hasPublicTheme
+    limits: {
+      type: DataTypes.JSONB,
+      allowNull: false,
+      defaultValue: []
+    },
     isPopular: {
       type: DataTypes.BOOLEAN,
       allowNull: false,

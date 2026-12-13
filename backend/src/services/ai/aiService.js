@@ -10,6 +10,7 @@ const { getCaracasParts } = require('../../utils/dateCaracas');
 const { VITAL_RANGES, PHYSICAL_EXAM_SYSTEMS } = require('../../utils/clinicalNote');
 const { deidentify } = require('./deidentify');
 const aiChain = require('./aiChain');
+const { isPlanLimitsEnabled, aiQuotaMessage, INITIAL_LIMITS } = require('../../utils/planAccess');
 const transcriptionService = require('./transcription');
 const { correctMedicalText, correctSoapProposal, correctRxProposal, enforceRxFidelity } = require('./medicalVocabulary');
 const {
@@ -22,6 +23,25 @@ const {
 const RX_ALLOWED_FIELDS = ['medication', 'presentation', 'dose', 'frequency', 'duration', 'instructions'];
 
 class AiService {
+  /**
+   * Tope mensual de acciones de IA del médico. Con PLAN_LIMITS_ENABLED encendida lo da su plan
+   * (más sus excepciones); si no, queda el tope global de siempre.
+   * @returns {Promise<{ limit: number, proLimit: number|null }>}
+   */
+  async resolveMonthlyLimit(userId, globalLimit) {
+    if (!isPlanLimitsEnabled()) return { limit: globalLimit, proLimit: null };
+    const { getPlanContext } = require('../doctorPlanService');
+    const { Plan } = require('../../models');
+    const ctx = await getPlanContext(userId);
+    const limit = ctx.limits.aiActionsPerMonth;
+    let proLimit = null;
+    if (ctx.plan?.id !== 'pro') {
+      const pro = await Plan.findByPk('pro');
+      proLimit = Number(pro?.limits?.aiActionsPerMonth ?? INITIAL_LIMITS.pro.aiActionsPerMonth);
+    }
+    return { limit, proLimit };
+  }
+
   /**
    * Obtiene el estado y límites de uso del usuario para el mes actual en Caracas
    */
@@ -53,9 +73,10 @@ class AiService {
       }
     });
 
-    const monthlyLimit = typeof limits.monthlyActionsPerDoctor === 'number'
+    const globalLimit = typeof limits.monthlyActionsPerDoctor === 'number'
       ? limits.monthlyActionsPerDoctor
       : 200;
+    const { limit: monthlyLimit } = await this.resolveMonthlyLimit(userId, globalLimit);
 
     return {
       enabled: limits.enabled !== false,
@@ -165,12 +186,15 @@ class AiService {
       }
     });
 
-    const maxAllowed = typeof limits.monthlyActionsPerDoctor === 'number'
+    const globalLimit = typeof limits.monthlyActionsPerDoctor === 'number'
       ? limits.monthlyActionsPerDoctor
       : 200;
+    const { limit: maxAllowed, proLimit } = await this.resolveMonthlyLimit(userId, globalLimit);
 
     if (usedThisMonth >= maxAllowed) {
-      const err = new Error('Has alcanzado el límite mensual de acciones de IA permitidas');
+      const err = new Error(isPlanLimitsEnabled()
+        ? aiQuotaMessage(maxAllowed, proLimit)
+        : 'Has alcanzado el límite mensual de acciones de IA permitidas');
       err.code = 'AI_QUOTA_EXCEEDED';
       err.status = 402;
       throw err;

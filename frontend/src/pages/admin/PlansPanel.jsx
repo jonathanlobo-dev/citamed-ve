@@ -9,6 +9,7 @@ import toast from 'react-hot-toast';
 import { Pencil, Plus, Trash2, ArrowUp, ArrowDown, Star, Check } from 'lucide-react';
 import SideDrawer from '../../components/common/SideDrawer/SideDrawer';
 import adminService from '../../services/adminService';
+import { LIMIT_FIELDS, limitsToForm, formToLimits } from '../../utils/planLimitFields';
 
 const inputCls = 'w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none';
 const labelCls = 'block text-sm font-semibold text-gray-700 mb-1';
@@ -25,6 +26,7 @@ function toForm(plan) {
     priceMonthlyUsd: String(plan.priceMonthlyUsd),
     annualMonths: String(plan.annualMonths),
     features: [...plan.features],
+    limits: limitsToForm(plan.limits),
     isPopular: plan.isPopular,
     active: plan.active,
     sortOrder: String(plan.sortOrder)
@@ -76,6 +78,8 @@ export default function PlansPanel() {
     if (!form.name.trim()) return toast.error('El nombre es obligatorio');
     if (form.priceMonthlyUsd.trim() === '' || !Number.isFinite(price) || price < 0) return toast.error('El precio mensual debe ser 0 o mayor');
     if (!Number.isInteger(months) || months < 1 || months > 12) return toast.error('Los meses del plan anual deben ser de 1 a 12');
+    const parsed = formToLimits(form.limits);
+    if (parsed.error) return toast.error(parsed.error);
     setSaving(true);
     try {
       const res = await adminService.updatePlan(selected.id, {
@@ -84,6 +88,7 @@ export default function PlansPanel() {
         priceMonthlyUsd: price,
         annualMonths: months,
         features: form.features.map((f) => f.trim()).filter(Boolean),
+        limits: parsed.limits,
         isPopular: form.isPopular,
         active: form.active,
         sortOrder: Number(form.sortOrder) || 0
@@ -103,7 +108,7 @@ export default function PlansPanel() {
       <div className="mb-4">
         <h2 className="text-lg font-bold text-gray-900">Planes de suscripción del médico</h2>
         <p className="text-sm text-gray-600">
-          Aquí defines nombre, precio y funciones. Por ahora son solo datos: no se cobra ni se limita nada según el plan.
+          Aquí defines nombre, precio y funciones. Los límites de cada plan solo se aplican cuando el servidor tiene PLAN_LIMITS_ENABLED encendida; todavía no se cobra.
         </p>
       </div>
 
@@ -142,6 +147,12 @@ export default function PlansPanel() {
                 {money(p.annualTotalUsd)} USD al año, pagas {p.annualMonths} {p.annualMonths === 1 ? 'mes' : 'meses'}
                 {p.annualSavingsUsd > 0 && <span className="text-emerald-700 font-semibold"> (ahorras {money(p.annualSavingsUsd)} USD)</span>}
               </p>
+
+              {p.limits && (
+                <p className="mt-3 text-xs text-gray-600 bg-gray-50 rounded-lg px-3 py-2">
+                  IA {p.limits.aiActionsPerMonth}/mes, asistentes {p.limits.maxAssistants}, reportes {p.limits.hasReports ? 'sí' : 'no'}, estilo de página {p.limits.hasPublicTheme ? 'sí' : 'no'}
+                </p>
+              )}
 
               <ul className="mt-4 space-y-1.5 text-sm text-gray-700">
                 {p.features.map((f, i) => (
@@ -217,7 +228,39 @@ export default function PlansPanel() {
             </div>
 
             <div>
-              <p className={labelCls}>Funciones del plan</p>
+              <p className={labelCls}>Límites del plan</p>
+              <div className="space-y-3 bg-gray-50 rounded-xl p-3">
+                {LIMIT_FIELDS.map((f) => (
+                  f.type === 'bool' ? (
+                    <label key={f.key} className="flex items-center gap-2 text-sm text-gray-800">
+                      <input
+                        type="checkbox"
+                        checked={!!form.limits[f.key]}
+                        onChange={(e) => set({ limits: { ...form.limits, [f.key]: e.target.checked } })}
+                      />
+                      {f.label}
+                    </label>
+                  ) : (
+                    <div key={f.key}>
+                      <label htmlFor={`limit-${f.key}`} className="block text-sm text-gray-800 mb-1">{f.label}</label>
+                      <input
+                        id={`limit-${f.key}`}
+                        type="number"
+                        min={f.min}
+                        max={f.max}
+                        step="1"
+                        className={inputCls}
+                        value={form.limits[f.key]}
+                        onChange={(e) => set({ limits: { ...form.limits, [f.key]: e.target.value } })}
+                      />
+                    </div>
+                  )
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <p className={labelCls}>Funciones del plan (texto que ve el público)</p>
               <ul className="space-y-2">
                 {form.features.map((f, i) => (
                   <li key={i} className="flex items-center gap-1.5">

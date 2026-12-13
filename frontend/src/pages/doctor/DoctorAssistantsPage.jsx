@@ -23,11 +23,12 @@ import {
   MessageCircle
 } from 'lucide-react';
 import Navbar from '../../components/common/Navbar/Navbar';
+import PlanFeatureGate from '../../components/common/PlanFeatureGate';
 import SideDrawer from '../../components/common/SideDrawer/SideDrawer';
 import assistantService from '../../services/assistantService';
 import toast from 'react-hot-toast';
 
-export default function DoctorAssistantsPage() {
+function DoctorAssistantsContent() {
   const [loading, setLoading] = useState(true);
   const [assistants, setAssistants] = useState([]);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -621,5 +622,14 @@ export default function DoctorAssistantsPage() {
         </form>
       </SideDrawer>
     </div>
+  );
+}
+
+// Mi asistente es del plan Pro (con los límites encendidos): por enlace directo se muestra el aviso de plan
+export default function DoctorAssistantsPage() {
+  return (
+    <PlanFeatureGate feature="assistant" title="Mi asistente">
+      <DoctorAssistantsContent />
+    </PlanFeatureGate>
   );
 }

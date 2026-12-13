@@ -8,6 +8,8 @@ const { Op } = require('sequelize');
 const db = require('../models');
 const auditService = require('../services/auditService');
 const assistantInviteService = require('../services/assistantInviteService');
+const { isPlanLimitsEnabled, assistantLimitBody } = require('../utils/planAccess');
+const { getEffectiveLimits } = require('../services/doctorPlanService');
 
 const { DoctorAssistant, User, DoctorProfile, Specialty } = db;
 
@@ -74,6 +76,15 @@ class AssistantController {
           success: false,
           message: 'El apellido es obligatorio (entre 2 y 60 caracteres)'
         });
+      }
+
+      // Tope de asistentes del plan (con PLAN_LIMITS_ENABLED encendida). Cuentan las activas y las pendientes.
+      if (isPlanLimitsEnabled() && req.user.role === 'doctor') {
+        const { maxAssistants } = await getEffectiveLimits(doctorId);
+        const current = await DoctorAssistant.count({ where: { doctorId, status: { [Op.ne]: 'revoked' } } });
+        if (current >= maxAssistants) {
+          return res.status(403).json(assistantLimitBody(maxAssistants));
+        }
       }
 
       const cleanEmail = require('../utils/canonicalEmail').canonicalEmail(email);

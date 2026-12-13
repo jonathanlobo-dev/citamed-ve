@@ -8,6 +8,7 @@
 import { useState, useCallback, useEffect } from 'react';
 import doctorService from '../services/doctorService';
 import toast from 'react-hot-toast';
+import { setDoctorPlan } from './usePlanLimits';
 
 /**
  * Hook para gestión del perfil médico
@@ -85,6 +86,7 @@ const useDoctorProfile = (options = {}) => {
       const response = await doctorService.getMyProfile();
       if (response.success) {
         setProfile(response.data);
+        setDoctorPlan(response.data.plan);
         if (response.data.completeness) {
           setCompleteness(response.data.completeness);
         }

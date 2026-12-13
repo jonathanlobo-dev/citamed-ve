@@ -20,6 +20,7 @@ import {
   Stethoscope
 } from 'lucide-react';
 import Navbar from '../../components/common/Navbar/Navbar';
+import PlanFeatureGate from '../../components/common/PlanFeatureGate';
 import ExpenseDrawer from '../../components/reports/ExpenseDrawer';
 import doctorFinanceService from '../../services/doctorFinanceService';
 import {
@@ -83,7 +84,7 @@ function BarList({ rows, emptyText }) {
   );
 }
 
-export default function ReportesPage() {
+function ReportesContent() {
   const thisMonth = currentMonthCaracas();
   const [mode, setMode] = useState('month');
   const [month, setMonth] = useState(thisMonth);
@@ -350,5 +351,14 @@ export default function ReportesPage() {
         onSaved={handleSaved}
       />
     </div>
+  );
+}
+
+// Reportes es del plan Pro (con los límites encendidos): por enlace directo se muestra el aviso de plan
+export default function ReportesPage() {
+  return (
+    <PlanFeatureGate feature="reports" title="Reportes">
+      <ReportesContent />
+    </PlanFeatureGate>
   );
 }

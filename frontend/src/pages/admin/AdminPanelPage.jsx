@@ -40,6 +40,7 @@ import SideDrawer from '../../components/common/SideDrawer/SideDrawer';
 import adminService from '../../services/adminService';
 import ChangeRequestsPanel from './ChangeRequestsPanel';
 import PlansPanel from './PlansPanel';
+import DoctorPlanSection from './DoctorPlanSection';
 import { FEATURES } from '../../config/features';
 import './AdminPanelPage.css';
 
@@ -2110,6 +2111,10 @@ export default function AdminPanelPage() {
                     </button>
                   </div>
                 </div>
+              )}
+
+              {selectedUser.role === 'doctor' && FEATURES.subscriptionPlans && (
+                <DoctorPlanSection key={selectedUser.id} doctorId={selectedUser.id} />
               )}
 
               {/* Acciones de Suspensión / Reactivación */}

@@ -8,6 +8,7 @@ const router = express.Router();
 const assistantController = require('../controllers/assistantController');
 const { authenticateToken } = require('../middleware/auth');
 const { requireRoles } = require('../middleware/rbacMiddleware');
+const { requirePlanFeature } = require('../middleware/planLimits');
 const rateLimit = require('express-rate-limit');
 
 // Enlace de activación (público): pocas peticiones por IP para evitar adivinar tokens
@@ -29,6 +30,7 @@ router.get(
   '/',
   authenticateToken,
   requireRoles(['doctor', 'admin']),
+  requirePlanFeature('assistant'),
   assistantController.getMyAssistants.bind(assistantController)
 );
 
@@ -37,6 +39,7 @@ router.post(
   '/invite',
   authenticateToken,
   requireRoles(['doctor', 'admin']),
+  requirePlanFeature('assistant'),
   assistantController.inviteAssistant.bind(assistantController)
 );
 
@@ -45,6 +48,7 @@ router.post(
   '/:linkId/resend-invite',
   authenticateToken,
   requireRoles(['doctor', 'admin']),
+  requirePlanFeature('assistant'),
   assistantController.resendInvite.bind(assistantController)
 );
 
@@ -53,6 +57,7 @@ router.put(
   '/:linkId/permissions',
   authenticateToken,
   requireRoles(['doctor', 'admin']),
+  requirePlanFeature('assistant'),
   assistantController.updatePermissions.bind(assistantController)
 );
 
@@ -61,6 +66,7 @@ router.delete(
   '/:linkId',
   authenticateToken,
   requireRoles(['doctor', 'admin']),
+  requirePlanFeature('assistant'),
   assistantController.revokeAssistant.bind(assistantController)
 );
 

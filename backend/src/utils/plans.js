@@ -4,6 +4,8 @@
  * Anual: se paga como N meses (por defecto 10) y el ahorro es lo que se deja de pagar frente a 12 meses.
  */
 
+const { normalizeLimits, validateLimitsInput } = require('./planAccess');
+
 const DEFAULT_ANNUAL_MONTHS = 10;
 const MAX_FEATURES = 30;
 const MAX_FEATURE_LENGTH = 200;
@@ -31,6 +33,7 @@ function serializePlan(plan) {
     annualMonths: p.annualMonths,
     ...computeAnnual(priceMonthlyUsd, p.annualMonths),
     features: Array.isArray(p.features) ? p.features : [],
+    limits: normalizeLimits(p.limits),
     isPopular: !!p.isPopular,
     active: !!p.active,
     sortOrder: p.sortOrder
@@ -79,6 +82,12 @@ function validatePlanUpdate(body = {}) {
       else if (list.some((f) => f.length > MAX_FEATURE_LENGTH)) errors.push(`Cada función admite máximo ${MAX_FEATURE_LENGTH} caracteres.`);
       else values.features = list;
     }
+  }
+
+  if (body.limits !== undefined) {
+    const r = validateLimitsInput(body.limits);
+    if (r.errors.length) errors.push(...r.errors);
+    else values.limits = r.values;
   }
 
   for (const key of ['isPopular', 'active']) {

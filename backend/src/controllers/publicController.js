@@ -10,7 +10,8 @@
  */
 
 const { DoctorProfile, User, Specialty, DoctorSpecialty, Appointment } = require('../models');
-const { normalizePublicTheme } = require('../utils/publicTheme');
+const { normalizePublicTheme, DEFAULT_PUBLIC_THEME } = require('../utils/publicTheme');
+const { doctorHasFeature } = require('../services/doctorPlanService');
 const appointmentService = require('../services/appointmentService');
 const doctorProfileService = require('../services/doctorProfileService');
 const sharedDocumentService = require('../services/sharedDocumentService');
@@ -73,7 +74,8 @@ async function getDoctorBySlug(req, res) {
       doctorId: profile.userId,
       doctorProfileId: profile.id,
       publicSlug: profile.publicSlug,
-      publicTheme: normalizePublicTheme(profile.publicTheme),
+      // En Básico (con límites encendidos) la página pública usa siempre el estilo CitaMed
+      publicTheme: (await doctorHasFeature(profile.userId, 'publicTheme')) ? normalizePublicTheme(profile.publicTheme) : DEFAULT_PUBLIC_THEME,
       name: `${doctorTitle(profile.user?.gender)} ${profile.firstName} ${profile.lastName}`,
       firstName: profile.firstName,
       lastName: profile.lastName,

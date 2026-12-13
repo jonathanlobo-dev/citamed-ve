@@ -4,6 +4,7 @@
  */
 
 const { DoctorAssistant, User } = require('../models');
+const { isPlanLimitsEnabled, canUseFeature, planRequiredBody } = require('../utils/planAccess');
 
 // Campos clínicos que la asistente nunca debe recibir, en ninguna respuesta
 const CLINICAL_KEYS = new Set([
@@ -104,6 +105,14 @@ function allowAssistant(requiredPermission) {
           code: 'DOCTOR_UNAVAILABLE',
           message: 'El médico especificado no está disponible o su cuenta no está activa'
         });
+      }
+
+      // 3b. La asistente hereda el plan del médico: si ya no incluye asistente, no puede actuar por él
+      if (isPlanLimitsEnabled()) {
+        const limits = await require('../services/doctorPlanService').getEffectiveLimits(doctor.id);
+        if (!canUseFeature({ enforced: true, role: 'doctor', limits, feature: 'assistant' })) {
+          return res.status(403).json(planRequiredBody('assistant'));
+        }
       }
 
       // 4. Reemplazar req.user para que toda la lógica existente del médico funcione
