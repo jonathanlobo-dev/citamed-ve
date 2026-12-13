@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Download, X, Smartphone, Share2, PlusSquare, MoreVertical } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 
 /**
@@ -50,6 +51,7 @@ function recentlyDismissed() {
 
 export default function InstallAppBanner() {
   const { user } = useAuth();
+  const { pathname } = useLocation();
   const [visible, setVisible] = useState(false);
   const [showSteps, setShowSteps] = useState(false);
   const [platform] = useState(() => detectPlatform());
@@ -95,7 +97,10 @@ export default function InstallAppBanner() {
     }
   };
 
-  if (!visible || !user) return null;
+  // En pantallas con formularios o botones abajo (agendar, horarios, consulta, edición) la tarjeta
+  // tapaba botones en el teléfono: ahí no se muestra.
+  const busyScreen = /\/(agendar|agenda|consulta|disponibilidad|horario|editar|perfil|verificacion|registro|cobros|nueva|mi-cuenta|recuperar)/i.test(pathname || '');
+  if (!visible || !user || busyScreen) return null;
 
   const steps =
     platform === 'ios'
