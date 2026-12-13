@@ -533,7 +533,14 @@ class WaitingRoomService {
     }
 
     const cancelledBy = user && user.role === 'doctor' ? 'doctor' : 'patient';
-    await appointmentService.cancelAppointment(entry.appointmentId, cancelledBy, reason);
+    if (cancelledBy === 'patient') {
+      // Regla de la sala (13/12): el paciente que cancela su turno sale de la cola de hoy,
+      // pero su cita NO se cancela (cancelar la cita es otra acción, en Mis citas).
+      const appointment = await Appointment.findByPk(entry.appointmentId);
+      await appointmentService._closeQueueEntry(appointment || { id: entry.appointmentId });
+    } else {
+      await appointmentService.cancelAppointment(entry.appointmentId, cancelledBy, reason);
+    }
 
     this._emitQueueUpdate(entry.doctorId);
     this._emitPublicQueue(entry.doctorId);

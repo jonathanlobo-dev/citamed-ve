@@ -99,7 +99,7 @@ export default function InstallAppBanner() {
 
   // En pantallas con formularios o botones abajo (agendar, horarios, consulta, edición) la tarjeta
   // tapaba botones en el teléfono: ahí no se muestra.
-  const busyScreen = /\/(agendar|agenda|consulta|disponibilidad|horario|editar|perfil|verificacion|registro|cobros|nueva|mi-cuenta|recuperar)/i.test(pathname || '');
+  const busyScreen = /\/(sala-espera|admin|agendar|agenda|consulta|disponibilidad|horario|editar|perfil|verificacion|registro|cobros|nueva|mi-cuenta|recuperar)/i.test(pathname || '');
   if (!visible || !user || busyScreen) return null;
 
   const steps =

@@ -202,7 +202,7 @@ export default function VerificationQueuePage() {
               <ArrowLeft className="h-5 w-5 text-gray-600" />
             </Link>
             <div>
-              <h1 className="text-xl font-bold text-gray-900">Cola de Verificación KYC</h1>
+              <h1 className="text-xl font-bold text-gray-900">Cola de verificación de médicos</h1>
               <p className="text-sm text-gray-500">Revisa y aprueba solicitudes de médicos</p>
             </div>
           </div>
@@ -262,7 +262,7 @@ export default function VerificationQueuePage() {
         </div>
 
         {/* Lista de solicitudes */}
-        <div className="bg-white rounded-xl shadow-sm border overflow-hidden">
+        <div className="bg-white rounded-xl shadow-sm border overflow-x-auto">
           {loading && queue.length === 0 ? (
             <div className="p-8 text-center">
               <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-teal-600 mx-auto"></div>
@@ -274,7 +274,7 @@ export default function VerificationQueuePage() {
               <p className="text-gray-500">No hay solicitudes pendientes</p>
             </div>
           ) : (
-            <table className="w-full">
+            <table className="w-full min-w-[760px]">
               <thead className="bg-gray-50 border-b">
                 <tr>
                   <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase">Médico</th>

@@ -4,7 +4,7 @@
  * (panel, agenda, perfil, cobros...), para que no parezca que se cambia de sistema.
  * En computadora el menú queda fijo a la izquierda; en el teléfono se abre como panel lateral.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import {
   LayoutGrid, CalendarDays, Wallet, User, Search, LogOut, Plus, Armchair, Users,
@@ -113,6 +113,21 @@ export default function DoctorShell({ profile }) {
     navigate('/login');
   };
 
+  // El menú fijo empieza donde termina la barra superior: si arriba hay un aviso
+  // (por ejemplo, el de verificación), la barra baja y el menú no debe quedar tapado (QA 13/12).
+  const headerRef = useRef(null);
+  const [sidebarTop, setSidebarTop] = useState(64);
+  useEffect(() => {
+    const update = () => {
+      const bottom = headerRef.current?.getBoundingClientRect().bottom;
+      if (bottom) setSidebarTop(Math.max(0, Math.round(bottom)));
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => { window.removeEventListener('scroll', update); window.removeEventListener('resize', update); };
+  }, []);
+
   const handleSearch = (e) => {
     e.preventDefault();
     const q = query.trim();
@@ -121,7 +136,7 @@ export default function DoctorShell({ profile }) {
 
   return (
     <>
-      <header className="doctor-topbar sticky top-0 z-30 bg-white border-b border-slate-200">
+      <header ref={headerRef} className="doctor-topbar sticky top-0 z-30 bg-white border-b border-slate-200">
         <div className="flex items-center gap-4 px-4 lg:px-6 h-16">
           <button type="button" className="lg:hidden p-2 -ml-2 text-slate-600" onClick={() => setMenuOpen(true)} aria-label="Abrir menú">
             <Menu className="w-6 h-6" />
@@ -149,7 +164,7 @@ export default function DoctorShell({ profile }) {
       </header>
 
       {/* Menú fijo en computadora */}
-      <aside className="hidden lg:block fixed left-0 top-16 bottom-0 w-56 z-20">
+      <aside className="hidden lg:block fixed left-0 bottom-0 w-56 z-20" style={{ top: sidebarTop }}>
         <Sidebar onLogout={handleLogout} />
       </aside>
 

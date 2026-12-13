@@ -317,7 +317,7 @@ const PatientWaitingRoomPage = () => {
       alert('Todavía estamos cargando tu turno. Intenta de nuevo en unos segundos.');
       return;
     }
-    if (!(await confirmar({ mensaje: '¿Seguro que deseas cancelar tu turno?', aceptar: 'Cancelar turno', cancelar: 'Volver', peligro: true }))) return;
+    if (!(await confirmar({ mensaje: '¿Salir de la sala de espera de hoy? Tu cita no se cancela; si quieres cancelarla hazlo desde Mis citas.', aceptar: 'Salir de la sala', cancelar: 'Volver', peligro: true }))) return;
 
     try {
       const response = await fetch(
@@ -647,6 +647,19 @@ const PatientWaitingRoomPage = () => {
               inConsultation={localQueue?.some(q => q.status === 'in_consultation')}
               myPosition={null}
             />
+          </div>
+        ) : (String(appointment?.status || '').startsWith('cancelled') || ['cancelled', 'no_show'].includes(currentStatus)) ? (
+          /* Cita cancelada o turno retirado: la sala ya no está activa (QA 13/12) */
+          <div className="mb-6 rounded-2xl border border-slate-200 bg-white p-6 text-center">
+            <p className="text-xl font-bold text-[#0D304B]">
+              {String(appointment?.status || '').startsWith('cancelled') ? 'Esta cita fue cancelada' : 'Saliste de la sala de espera de hoy'}
+            </p>
+            <p className="mt-1 text-sm text-slate-700">
+              {String(appointment?.status || '').startsWith('cancelled')
+                ? 'Si necesitas atención, agenda una cita nueva.'
+                : 'Tu cita sigue registrada. Si quieres cancelarla o cambiarla, hazlo desde Mis citas.'}
+            </p>
+            <Link to="/paciente/mis-citas" className="mt-4 inline-block rounded-xl bg-[#00B9A5] px-5 py-3 font-bold text-white">Ir a Mis citas</Link>
           </div>
         ) : (
           /* Vista Post Check-in - En cola */
