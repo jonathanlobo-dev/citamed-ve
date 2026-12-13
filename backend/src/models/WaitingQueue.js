@@ -502,6 +502,28 @@ module.exports = (sequelize) => {
     const shouldCommit = !existingTransaction;
 
     try {
+      // Un médico llama a un paciente a la vez: bloquear su cola del día mientras se decide
+      // (dos pestañas o dos toques simultáneos no pueden llamar a dos personas).
+      await sequelize.query('SELECT pg_advisory_xact_lock(hashtext(:k))', {
+        replacements: { k: `wq-call-${doctorId}-${dateToFilter}` }, transaction
+      });
+
+      // Si ya hay alguien llamado o en consulta hoy, no se llama a otro
+      const active = await this.findOne({
+        where: { doctorId, status: { [Op.in]: ['called', 'in_consultation'] } },
+        include: [{
+          model: sequelize.models.Appointment,
+          as: 'appointment',
+          where: { appointmentDate: dateToFilter },
+          required: true
+        }],
+        transaction
+      });
+      if (active) {
+        if (shouldCommit) await transaction.rollback();
+        return null;
+      }
+
       // Obtener el siguiente en la cola (filtrado por la cita del día de hoy)
       const next = await this.findOne({
         where: {

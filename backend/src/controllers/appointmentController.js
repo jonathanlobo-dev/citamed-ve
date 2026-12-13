@@ -95,6 +95,16 @@ class AppointmentController {
       const doctorProfile = targetDoctorProfileId ? await DoctorProfile.findByPk(targetDoctorProfileId) : null;
       const consultationFee = doctorProfile?.consultationFee || 0;
 
+      // El médico de la cita sale SIEMPRE de su perfil, nunca del doctorId que mande el cliente
+      // (antes se podía crear una cita a nombre de otro usuario y ese usuario la podía leer).
+      if (!doctorProfile) {
+        return res.status(400).json({ success: false, code: 'DOCTOR_REQUIRED', message: 'Indica el médico de la cita.' });
+      }
+      if (isAssistant && doctorProfile.userId !== targetDoctorId) {
+        return res.status(403).json({ success: false, message: 'Solo puedes agendar citas del médico con el que trabajas.' });
+      }
+      targetDoctorId = doctorProfile.userId;
+
       // Un paciente no puede pedir cita a un médico que CitaMed aún no verificó (la reserva sin cuenta ya lo bloqueaba)
       if (req.user.role === 'patient' && doctorProfile && doctorProfile.isVerified !== true) {
         return res.status(400).json({ success: false, code: 'DOCTOR_NOT_VERIFIED', message: 'Este médico aún no recibe citas en CitaMed.' });

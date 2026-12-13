@@ -32,9 +32,7 @@ const DoctorWaitingRoomPage = () => {
     queue,
     stats,
     goOnline,
-    goOffline,
-    callNextPatient,
-    callSpecificPatient
+    goOffline
   } = useWaitingRoom(token, 'doctor');
 
   // Persistir estado online en localStorage
@@ -129,8 +127,8 @@ const DoctorWaitingRoomPage = () => {
   const handleCallNext = async () => {
     setActionLoading(true);
     try {
+      // Una sola vía: antes también se emitía por la conexión en vivo y se llamaba a dos pacientes
       await api.post('/waiting-room/call-next');
-      callNextPatient();
       await refreshQueue();
     } catch (err) {
       console.error('Error calling next:', err);
@@ -143,7 +141,6 @@ const DoctorWaitingRoomPage = () => {
     setActionLoading(true);
     try {
       await api.post(`/waiting-room/call/${queueEntryId}`);
-      callSpecificPatient(queueEntryId);
       await refreshQueue();
     } catch (err) {
       console.error('Error calling patient:', err);
