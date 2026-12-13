@@ -145,6 +145,19 @@ export const adminService = {
   async setExchangeRateManual(rate, pair = 'USD/VES') {
     const res = await api.post('/admin/exchange-rate/manual', { rate, pair });
     return res.data;
+  },
+
+  /**
+   * Planes de suscripción del médico (todos, también los inactivos)
+   */
+  async getPlans() {
+    const res = await api.get('/admin/plans');
+    return res.data;
+  },
+
+  async updatePlan(id, payload) {
+    const res = await api.put(`/admin/plans/${encodeURIComponent(id)}`, payload);
+    return res.data;
   }
 };
 

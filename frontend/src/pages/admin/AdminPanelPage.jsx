@@ -31,13 +31,16 @@ import {
   Calendar,
   Lock,
   ExternalLink,
-  Landmark
+  Landmark,
+  CreditCard
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import Navbar from '../../components/common/Navbar/Navbar';
 import SideDrawer from '../../components/common/SideDrawer/SideDrawer';
 import adminService from '../../services/adminService';
 import ChangeRequestsPanel from './ChangeRequestsPanel';
+import PlansPanel from './PlansPanel';
+import { FEATURES } from '../../config/features';
 import './AdminPanelPage.css';
 
 const TEXT_PROVIDERS = ['gemini', 'groq', 'openai', 'anthropic', 'mock'];
@@ -673,9 +676,20 @@ export default function AdminPanelPage() {
             <FileText className="w-4 h-4" />
             <span>Solicitudes</span>
           </button>
+          {FEATURES.subscriptionPlans && (
+            <button
+              type="button"
+              onClick={() => setActiveTab('plans')}
+              className={`admin-tab-btn ${activeTab === 'plans' ? 'active' : ''}`}
+            >
+              <CreditCard className="w-4 h-4" />
+              <span>Planes</span>
+            </button>
+          )}
         </nav>
 
         {activeTab === 'requests' && <ChangeRequestsPanel />}
+        {activeTab === 'plans' && FEATURES.subscriptionPlans && <PlansPanel />}
 
         {/* ========================================================= */}
         {/* PESTAÑA 1: RESUMEN (OVERVIEW) */}

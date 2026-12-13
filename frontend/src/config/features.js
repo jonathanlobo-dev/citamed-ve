@@ -19,7 +19,8 @@ const RELEASED_IN_PRODUCTION = {
   AI_PATIENT_INSTRUCTIONS: false, // Indicaciones para el paciente con IA (mejora futura)
   EXCEL_IMPORT: true, // Importar pacientes desde Excel (liberada)
   DOCTOR_REPORTS: true, // Reportes del médico: ingresos, egresos y utilidad (liberado 22/11)
-  GUEST_BOOKING: true // Primera cita sin registro (liberado 22/11; el servidor también pide GUEST_BOOKING_ENABLED=true)
+  GUEST_BOOKING: true, // Primera cita sin registro (liberado 22/11; el servidor también pide GUEST_BOOKING_ENABLED=true)
+  SUBSCRIPTION_PLANS: false // Planes de suscripción del médico y su edición en el superadmin (solo datos, en dev)
 };
 
 const branch = typeof __BUILD_BRANCH__ !== 'undefined' ? __BUILD_BRANCH__ : 'local';
@@ -42,7 +43,8 @@ export const FEATURES = {
   aiPatientInstructions: flag('AI_PATIENT_INSTRUCTIONS'),
   excelImport: flag('EXCEL_IMPORT'),
   doctorReports: flag('DOCTOR_REPORTS'),
-  guestBooking: flag('GUEST_BOOKING')
+  guestBooking: flag('GUEST_BOOKING'),
+  subscriptionPlans: flag('SUBSCRIPTION_PLANS')
 };
 
 // Secciones que todavía no existen de verdad (módulos MarketMed, Telemedicina y Citamed Paga,

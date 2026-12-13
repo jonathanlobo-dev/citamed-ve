@@ -11,6 +11,8 @@ const { requireRoles } = require('../middleware/rbacMiddleware');
 const exchangeRateService = require('../services/exchangeRateService');
 const auditService = require('../services/auditService');
 const accountService = require('../services/accountService');
+const db = require('../models');
+const { serializePlan, validatePlanUpdate } = require('../utils/plans');
 
 // Todas las rutas requieren autenticación y rol de administrador
 router.use(authenticateToken, requireRoles(['admin']));
@@ -75,6 +77,41 @@ router.put('/change-requests/:id/review', async (req, res) => {
     return res.json({ success: true, data });
   } catch (error) {
     return res.status(error.statusCode || 500).json({ success: false, code: error.code, message: error.message });
+  }
+});
+
+// Planes de suscripción del médico (solo datos: todavía no se cobra ni se bloquea por plan)
+router.get('/plans', async (req, res) => {
+  try {
+    const plans = await db.Plan.findAll({ order: [['sortOrder', 'ASC'], ['id', 'ASC']] });
+    return res.json({ success: true, data: plans.map(serializePlan) });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: 'Error al obtener los planes' });
+  }
+});
+
+router.put('/plans/:id', async (req, res) => {
+  try {
+    const plan = await db.Plan.findByPk(req.params.id);
+    if (!plan) return res.status(404).json({ success: false, message: 'Plan no encontrado' });
+    const { errors, values } = validatePlanUpdate(req.body || {});
+    if (errors.length) return res.status(400).json({ success: false, message: errors[0], errors });
+    const before = serializePlan(plan);
+    await plan.update(values);
+    const after = serializePlan(plan);
+    try {
+      await auditService.log({
+        userId: req.user.id,
+        action: 'plan.updated',
+        resource: 'plan',
+        resourceId: plan.id,
+        changesBefore: before,
+        changesAfter: after
+      });
+    } catch (e) { /* la auditoría no debe impedir guardar el plan */ }
+    return res.json({ success: true, data: after });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: 'No se pudo guardar el plan' });
   }
 });
 

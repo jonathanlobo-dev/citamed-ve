@@ -8,6 +8,7 @@ const router = express.Router();
 const rateLimit = require('express-rate-limit');
 const { generalLimiter } = require('../middleware/rateLimiter');
 const publicController = require('../controllers/publicController');
+const { serializePlan } = require('../utils/plans');
 
 // Limitador de ráfaga para confirmación y cancelación pública (15 peticiones por 15 min por IP)
 const publicActionLimiter = rateLimit({
@@ -31,6 +32,21 @@ const publicActionLimiter = rateLimit({
  * @access  Público (con limitador general)
  */
 router.get('/doctors/:slug', generalLimiter, publicController.getDoctorBySlug);
+
+/**
+ * @route   GET /api/public/plans
+ * @desc    Planes de suscripción activos, con total anual y ahorro calculados
+ * @access  Público (con limitador general)
+ */
+router.get('/plans', generalLimiter, async (req, res) => {
+  try {
+    const db = require('../models');
+    const plans = await db.Plan.findAll({ where: { active: true }, order: [['sortOrder', 'ASC'], ['id', 'ASC']] });
+    return res.json({ success: true, data: plans.map(serializePlan) });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: 'Error al obtener los planes' });
+  }
+});
 
 // ==========================================
 // BLOQUE C: CONFIRMACIÓN Y CANCELACIÓN DE CITAS

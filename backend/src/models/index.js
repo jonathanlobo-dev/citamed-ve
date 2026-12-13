@@ -183,6 +183,11 @@ try {
   db.PlatformSetting = PlatformSettingModel(sequelize);
   console.log('  ✅ PlatformSetting cargado');
 
+  // Planes de suscripción del médico
+  const PlanModel = require('./Plan');
+  db.Plan = PlanModel(sequelize);
+  console.log('  ✅ Plan cargado');
+
   // M03 / Semana 7 - Registro de Uso de IA
   const AiUsageModel = require('./AiUsage');
   db.AiUsage = AiUsageModel(sequelize);
