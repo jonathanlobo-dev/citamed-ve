@@ -137,7 +137,7 @@ const DoctorQueueDashboard = ({
           <span className="time-label">Espera promedio</span>
         </div>
         <div className="time-stat">
-          <span className="time-value">{stats.avgConsultationTime || 20} min</span>
+          <span className="time-value">{stats.avgConsultationTime ? `${stats.avgConsultationTime} min` : 'Sin datos aún'}</span>
           <span className="time-label">Consulta promedio</span>
         </div>
       </div>

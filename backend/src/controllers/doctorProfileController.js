@@ -264,6 +264,17 @@ async function updateProfile(req, res) {
     // Obtener o crear perfil si no existe
     const doctorProfile = await getOrCreateDoctorProfile(userId);
 
+    // El MPPS no se cambia desde el perfil: está atado a la verificación. Avisar en vez de ignorarlo.
+    const sentMpps = req.body?.mppsNumber;
+    if (sentMpps !== undefined && sentMpps !== null
+      && String(sentMpps).trim().toUpperCase() !== String(doctorProfile.mppsNumber || '').trim().toUpperCase()) {
+      return res.status(400).json({
+        success: false,
+        code: 'MPPS_NOT_EDITABLE',
+        message: 'El número MPPS no se puede cambiar desde el perfil. Escríbenos a soporte@citamedve.app para cambiarlo.'
+      });
+    }
+
     const updatedProfile = await doctorProfileService.updateBasicInfo(
       doctorProfile.id,
       req.body

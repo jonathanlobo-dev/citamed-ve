@@ -370,6 +370,23 @@ const AgendarCitaPage = () => {
     );
   }
 
+  // Médico sin verificar: avisar antes de que el paciente elija fecha, hora y motivo
+  if (doctor && doctor.isVerified === false && !bookingSuccess) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
+        <Navbar />
+        <div className="container mx-auto px-4 py-12 text-center max-w-lg">
+          <AlertCircle className="w-14 h-14 text-amber-500 mx-auto mb-4" />
+          <h2 className="text-2xl font-bold text-gray-800 mb-2">Este médico aún no recibe citas</h2>
+          <p className="text-gray-600 mb-6">Está terminando la verificación de su MPPS. Vuelve pronto o busca otro médico en el directorio.</p>
+          <button onClick={() => navigate('/directorio')} className="text-primary underline">
+            Ir al directorio
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   if (bookingSuccess) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">

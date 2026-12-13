@@ -38,6 +38,12 @@ const socketAuthMiddleware = async (socket, next) => {
       return next(new Error('Authentication failed: Invalid token payload'));
     }
 
+    // Sesión cerrada (logout): la llave ya no sirve
+    const { UserSession } = require('../models');
+    if (UserSession && await UserSession.isTokenRevoked(token)) {
+      return next(new Error('Authentication failed: Session closed'));
+    }
+
     // Asociar datos del usuario al socket
     socket.userId = decoded.id;
     socket.userRole = decoded.role;

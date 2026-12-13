@@ -120,14 +120,27 @@ const generalLimiter = rateLimit({
  * 5 requests / 15 minutos por IP
  * Para login, register, password reset
  */
+// Por red y correo: varios pacientes en el mismo Wi-Fi no se bloquean entre sí,
+// pero los intentos contra una misma cuenta siguen limitados.
+const keyGeneratorAuth = (req) => {
+  const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+  return email ? `${getClientIP(req)}:${email}` : getClientIP(req);
+};
+// Consultas con sesión ya abierta (ver mi cuenta, cerrar sesión, renovar) no son intentos de acceso
+const AUTH_NOT_ATTEMPTS = ['/me', '/logout', '/refresh', '/refresh-token'];
+const baseAuthSkip = createSkipFunction(shouldSkipRateLimit);
+const authSkip = (req, res) => req.method === 'GET'
+  || AUTH_NOT_ATTEMPTS.includes((req.path || '').replace(/\/$/, ''))
+  || baseAuthSkip(req, res);
+
 const authLimiter = rateLimit({
   store: createStore('auth'),
   windowMs: rateLimitConfig.auth.windowMs,
   limit: rateLimitConfig.auth.max,
   standardHeaders: headerConfig.standardHeaders,
   legacyHeaders: headerConfig.legacyHeaders,
-  keyGenerator: keyGeneratorByIP,
-  skip: createSkipFunction(shouldSkipRateLimit),
+  keyGenerator: keyGeneratorAuth,
+  skip: authSkip,
   handler: createHandler('auth')
 });
 

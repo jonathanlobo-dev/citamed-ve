@@ -1,5 +1,5 @@
 const jwt = require('jsonwebtoken');
-const { User } = require('../models/index');
+const { User, UserSession } = require('../models/index');
 const { passwordFingerprint } = require('../utils/tokenFingerprint');
 const { stripForPatient } = require('../utils/stripPrivateFields');
 
@@ -30,6 +30,14 @@ const authMiddleware = async (req, res, next) => {
         success: false,
         code: 'SESSION_EXPIRED',
         message: 'Tu sesión venció. Inicia sesión de nuevo.'
+      });
+    }
+
+    if (UserSession && await UserSession.isTokenRevoked(token)) {
+      return res.status(401).json({
+        success: false,
+        code: 'SESSION_EXPIRED',
+        message: 'Tu sesión fue cerrada. Inicia sesión de nuevo.'
       });
     }
 

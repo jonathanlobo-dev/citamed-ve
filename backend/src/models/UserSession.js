@@ -163,6 +163,15 @@ module.exports = (sequelize) => {
   };
 
   /**
+   * true si el token pertenece a una sesión cerrada (logout o revocada).
+   * Un token sin sesión registrada no se considera cerrado.
+   */
+  UserSession.isTokenRevoked = async function(token) {
+    const row = await this.findOne({ where: { tokenHash: this.hashToken(token) }, attributes: ['isActive', 'revokedAt'] });
+    return !!row && (row.isActive === false || !!row.revokedAt);
+  };
+
+  /**
    * Encuentra sesión por hash de token
    */
   UserSession.findByToken = async function(token) {
