@@ -40,9 +40,14 @@ function compare(a, b) {
     || String(a.id).localeCompare(String(b.id), undefined, { numeric: true });
 }
 
-/** Devuelve una copia ordenada; no cambia el arreglo recibido. */
+/** Cita aún sin confirmar por el médico: no ocupa número, silla ni "personas delante" (decisión 14/12). */
+function isPendingAppointment(entry) {
+  return entry?.appointment?.status === 'pending';
+}
+
+/** Devuelve una copia ordenada, sin citas pendientes; no cambia el arreglo recibido. */
 function sortByRoomRule(entries) {
-  return [...(entries || [])].sort(compare);
+  return (entries || []).filter((e) => !isPendingAppointment(e)).sort(compare);
 }
 
 /** Lugar en la sala (sin contar a quien está en consulta). 1 = el siguiente. */
@@ -50,4 +55,4 @@ function waitingOrder(entries) {
   return sortByRoomRule(entries).filter((e) => e.status !== 'in_consultation');
 }
 
-module.exports = { sortByRoomRule, waitingOrder, rankOf };
+module.exports = { sortByRoomRule, waitingOrder, rankOf, compare, isPendingAppointment };

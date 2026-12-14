@@ -311,9 +311,9 @@ const PatientWaitingRoomPage = () => {
         }
       } catch { /* sin red: siguiente ciclo */ }
     };
-    // Respaldo de la conexión en vivo: cada 8 s, al volver a la pestaña y al volver la red
+    // Respaldo de la conexión en vivo: cada 4 s (meta DEC-14: máximo 5 s), al volver a la pestaña y al volver la red
     load();
-    const id = setInterval(load, 8000);
+    const id = setInterval(load, 4000);
     document.addEventListener('visibilitychange', load);
     window.addEventListener('online', load);
     return () => {

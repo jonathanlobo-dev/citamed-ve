@@ -191,7 +191,6 @@ function drawFooter(doc, x, ctx) {
 }
 
 function drawColumn(doc, x, title, lines, ctx) {
-  if (ctx.isVoided) drawVoided(doc, x);
   drawLetterhead(doc, x, ctx.doctorData, ctx.images.logo);
   drawPatient(doc, x, ctx.patientData);
 
@@ -204,6 +203,15 @@ function drawColumn(doc, x, title, lines, ctx) {
       .text(l.line, x + 6 + l.indent, BODY_TOP + l.offset, { lineBreak: false });
   }
   drawFooter(doc, x, ctx);
+  // DEF-32: la marca va encima del contenido (antes quedaba tapada) y lleva un aviso rojo arriba
+  if (ctx.isVoided) {
+    drawVoided(doc, x);
+    doc.save();
+    doc.rect(x, 4, COLUMN_WIDTH, 14).fill('#fee2e2');
+    doc.fillColor('#b91c1c').font('Helvetica-Bold').fontSize(7)
+      .text('RÉCIPE ANULADO: no tiene validez. Verifica su estado con el QR.', x, 8, { width: COLUMN_WIDTH, align: 'center', lineBreak: false });
+    doc.restore();
+  }
 }
 
 function drawRecipe(doc, prescription, ctx) {

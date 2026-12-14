@@ -403,7 +403,7 @@ const MisCitasPage = () => {
         return;
       }
       setInstructionsDrawerDoc({
-        verificationCode: list.map((p) => p.verificationCode).filter(Boolean).join(', '),
+        verificationCode: list.filter((p) => p.status !== 'voided').map((p) => p.verificationCode).filter(Boolean).join(', '),
         patientInstructions: texts.join('\n\n'),
       });
     } catch (err) {

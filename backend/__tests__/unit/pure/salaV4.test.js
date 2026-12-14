@@ -45,6 +45,13 @@ describe('orden de la sala (DEF-22, DEF-31)', () => {
     ];
     expect(waitingOrder(q).map((e) => e.id)).toEqual([2, 3]);
   });
+  test('las citas pendientes no ocupan número ni silla', () => {
+    const q = [
+      { id: 1, status: 'waiting', appointment: { appointmentTime: '09:00:00', status: 'pending' } },
+      { id: 2, status: 'waiting', appointment: { appointmentTime: '10:00:00', status: 'confirmed' } }
+    ];
+    expect(waitingOrder(q).map((e) => e.id)).toEqual([2]);
+  });
   test('no cambia el arreglo original', () => {
     const q = [{ id: 1, status: 'waiting', appointment: t('10:00:00') }, { id: 2, status: 'waiting', appointment: t('09:00:00') }];
     sortByRoomRule(q);

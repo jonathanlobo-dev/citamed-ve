@@ -269,11 +269,12 @@ module.exports = (sequelize) => {
     const aptDate = entry.appointment?.appointmentDate || todayCaracas();
 
     // Misma regla y mismo cálculo que la lista del médico y las sillas (DEF-19, DEF-22, DEF-31)
-    const { waitingOrder } = require('../utils/queueOrder');
+    const { waitingOrder, compare } = require('../utils/queueOrder');
     const dayQueue = await this.getActiveQueue(entry.doctorId, true, String(aptDate).slice(0, 10));
     const ordered = waitingOrder(dayQueue);
     const idx = ordered.findIndex((e) => e.id === entry.id);
-    const aheadCount = idx >= 0 ? idx : 0;
+    // Cita pendiente (vista previa): no está en la cuenta; se muestra dónde quedaría si la confirman
+    const aheadCount = idx >= 0 ? idx : ordered.filter((e) => compare(e, entry) < 0).length;
 
     return {
       entry,
