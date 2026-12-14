@@ -9,7 +9,11 @@
  */
 const { todayCaracas } = require('./dateCaracas');
 
-const state = new Map(); // doctorId(string) -> { online: bool, day: 'YYYY-MM-DD', since: Date }
+const state = new Map();
+// QA-080: al reiniciar el servidor la memoria queda vacía. Mientras los médicos se reconectan,
+// "sin dato" no significa "cerrado": se responde null y la pantalla mantiene lo que ya mostraba.
+const BOOTED_AT = Date.now();
+const WARMUP_MS = 3 * 60 * 1000; // doctorId(string) -> { online: bool, day: 'YYYY-MM-DD', since: Date }
 
 const key = (id) => String(parseInt(id, 10));
 
@@ -30,6 +34,7 @@ function presenceOf(doctorId) {
   const s = state.get(key(doctorId));
   if (s?.online) return 'attending';
   if (s && s.day === todayCaracas()) return 'paused';
+  if (!s && Date.now() - BOOTED_AT < WARMUP_MS) return null;
   return 'closed';
 }
 

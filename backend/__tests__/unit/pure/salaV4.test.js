@@ -62,7 +62,7 @@ describe('orden de la sala (DEF-22, DEF-31)', () => {
 describe('estado de la sala del médico (DEF-23)', () => {
   beforeEach(() => presence._reset());
   test('cerrada, atendiendo y en pausa', () => {
-    expect(presence.presenceOf(7)).toBe('closed');
+    expect(presence.presenceOf(7)).toBeNull(); // recién arrancado: sin dato no es cerrado (QA-080)
     presence.setOnline(7);
     expect(presence.presenceOf('7')).toBe('attending');
     expect(presence.isOnline(7)).toBe(true);

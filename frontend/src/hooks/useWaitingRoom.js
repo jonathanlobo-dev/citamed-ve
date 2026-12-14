@@ -53,7 +53,11 @@ const useWaitingRoom = (token, userRole, initialOptions = {}) => {
   useEffect(() => {
     if (!token) return;
 
+    // DEF-34: conexión propia. Sin forceNew compartía el gestor con la campanita (utils/socket.js,
+    // creado con autoConnect: false) y heredaba esa opción: la sala nunca se conectaba en vivo y
+    // la pausa del médico solo llegaba por el respaldo de la API.
     const socketInstance = io(`${SOCKET_URL}/waiting-room`, {
+      forceNew: true,
       auth: { token },
       transports: ['websocket', 'polling'],
       reconnection: true,
