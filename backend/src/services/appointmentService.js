@@ -561,7 +561,6 @@ class AppointmentService {
 
       await transaction.commit();
       this._refreshDoctorQueue(doctorUserId);
-      try { require('./waitingRoomService')._emitPublicQueue(doctorUserId); } catch (e) { /* opcional */ }
 
       // 5. Auditoría
       try {
@@ -631,7 +630,6 @@ class AppointmentService {
 
     // DEF-40: la cita confirmada entra a la cuenta de la sala (DEC-21): avisar en vivo al médico y a la sala
     this._refreshDoctorQueue(appointment.doctorId);
-    try { require('./waitingRoomService')._emitPublicQueue(appointment.doctorId); } catch (e) { /* opcional */ }
 
     return appointment;
   }
@@ -680,7 +678,9 @@ class AppointmentService {
   /** Avisa al médico (sala en vivo) que su cola cambió; si falla no frena nada. */
   _refreshDoctorQueue(doctorId) {
     try {
-      require('./waitingRoomService')._emitQueueUpdate(doctorId);
+      const wr = require('./waitingRoomService');
+      wr._emitQueueUpdate(doctorId);
+      wr._emitPublicQueue(doctorId);
     } catch (e) { /* el aviso en vivo es opcional */ }
   }
 
@@ -1397,6 +1397,9 @@ class AppointmentService {
       }
     }
 
+    // DEF-43: avisar en vivo a la sala del médico y a la pública que la consulta salió de la sala
+    this._refreshDoctorQueue(appointment.doctorId);
+
     return appointment;
   }
 
@@ -1459,6 +1462,9 @@ class AppointmentService {
         );
       }
     }
+
+    // DEF-43: avisar en vivo a la sala del médico y a la pública que la consulta salió de la sala
+    this._refreshDoctorQueue(appointment.doctorId);
 
     return appointment;
   }
