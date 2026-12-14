@@ -536,11 +536,14 @@ module.exports = (sequelize) => {
         throw err;
       }
 
-      // Obtener el siguiente en la cola (filtrado por la cita del día de hoy)
-      const next = await this.findOne({
+      // Siguiente = el primero de la regla de la sala (DEC-04), la misma que ven el médico en su lista
+      // y el paciente en "personas delante" (DEF-31): llegados por hora de cita y luego no llegados por
+      // hora de cita; quien volvió a la sala va al final de su grupo.
+      const { waitingOrder } = require('../utils/queueOrder');
+      const candidates = await this.findAll({
         where: {
           doctorId,
-          status: { [Op.in]: ['waiting', 'checked_in'] }
+          status: { [Op.in]: ['scheduled', 'waiting', 'en_route', 'checked_in'] }
         },
         include: [{
           model: sequelize.models.Appointment,
@@ -548,15 +551,9 @@ module.exports = (sequelize) => {
           where: { appointmentDate: dateToFilter },
           required: true
         }],
-        // Regla de la sala (13/12): primero quienes ya llegaron al consultorio, luego por hora de
-        // cita (posición) y, a igual posición, quien llegó antes.
-        order: [
-          [sequelize.literal(`CASE WHEN "WaitingQueue"."status" = 'checked_in' THEN 0 ELSE 1 END`), 'ASC'],
-          ['position', 'ASC'],
-          ['checkInTime', 'ASC NULLS LAST']
-        ],
         transaction
       });
+      const next = waitingOrder(candidates)[0] || null;
 
       if (!next) {
         if (shouldCommit) await transaction.rollback();
