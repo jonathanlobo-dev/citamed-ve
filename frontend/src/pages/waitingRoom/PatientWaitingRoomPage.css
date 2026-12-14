@@ -1067,8 +1067,9 @@
     font-size: 0.75rem;
   }
 
+  /* En el teléfono también se lee el estado (QA cierre 14/12), en letra pequeña */
   .connection-text {
-    display: none;
+    font-size: 0.7rem;
   }
 
   .wr-content {

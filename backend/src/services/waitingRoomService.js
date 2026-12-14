@@ -376,6 +376,26 @@ class WaitingRoomService {
     const positionInfo = await WaitingQueue.getPatientPosition(appointmentId);
 
     if (!positionInfo) {
+      // DEF-41: cita pendiente de hoy sin turno en la cola (por ejemplo, la que deja una reprogramación):
+      // vista previa con el lugar que tendría si la confirman (DEC-21). No se crea nada en la cola.
+      const today = todayCaracas();
+      if (appointment.status === 'pending' && String(appointment.appointmentDate).slice(0, 10) === today) {
+        const { waitingOrder, compare } = require('../utils/queueOrder');
+        const ordered = waitingOrder(await WaitingQueue.getActiveQueue(appointment.doctorId, true, today));
+        const ghost = { id: `preview-${appointment.id}`, status: 'scheduled', appointment };
+        const ahead = ordered.filter((e) => compare(e, ghost) < 0).length;
+        return {
+          position: ahead + 1,
+          peopleAhead: ahead,
+          estimatedWaitMinutes: null,
+          status: 'scheduled',
+          queueEntryId: null,
+          checkInTime: null,
+          joinedAt: null,
+          preview: true,
+          appointment
+        };
+      }
       return null;
     }
 

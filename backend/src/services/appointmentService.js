@@ -544,7 +544,24 @@ class AppointmentService {
         }]
       }, { transaction });
 
+      // DEF-42: la consulta sin cita en curso se ve en la sala como "En consulta" (DEC-04), sin número.
+      // Al finalizar, completeAppointment cierra esta entrada.
+      await WaitingQueue.create({
+        appointmentId: appointment.id,
+        doctorId: doctorUserId,
+        patientId: targetUser.id,
+        position: 1, // no se muestra: quien está en consulta no lleva número (queueOrder)
+        originalPosition: 1,
+        status: 'in_consultation',
+        joinedQueueAt: new Date(),
+        checkInTime: new Date(),
+        consultationStart: new Date(),
+        metadata: { walkIn: true }
+      }, { transaction });
+
       await transaction.commit();
+      this._refreshDoctorQueue(doctorUserId);
+      try { require('./waitingRoomService')._emitPublicQueue(doctorUserId); } catch (e) { /* opcional */ }
 
       // 5. Auditoría
       try {
@@ -611,6 +628,10 @@ class AppointmentService {
       url: '/paciente/mis-citas',
       tag: `cita-${appointment.id}`
     });
+
+    // DEF-40: la cita confirmada entra a la cuenta de la sala (DEC-21): avisar en vivo al médico y a la sala
+    this._refreshDoctorQueue(appointment.doctorId);
+    try { require('./waitingRoomService')._emitPublicQueue(appointment.doctorId); } catch (e) { /* opcional */ }
 
     return appointment;
   }
