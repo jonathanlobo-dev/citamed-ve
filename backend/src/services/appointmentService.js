@@ -664,25 +664,45 @@ class AppointmentService {
    * Cancelar una cita
    */
   async cancelAppointment(appointmentId, cancelledBy, reason, actor = null) {
-    const appointment = await Appointment.findByPk(appointmentId);
+    const found = await Appointment.findByPk(appointmentId);
 
-    if (!appointment) {
+    if (!found) {
       throw new Error('Cita no encontrada');
     }
 
-    if (!appointment.canBeCancelled()) {
-      throw new Error('Esta cita no puede ser cancelada');
+    // DEF-24: mismo bloqueo que iniciar consulta, para que cancelar e iniciar a la vez no se crucen
+    const aptDate = String(found.appointmentDate || '').slice(0, 10);
+    const t = await db.sequelize.transaction();
+    let appointment;
+    try {
+      await db.sequelize.query('SELECT pg_advisory_xact_lock(hashtext(:k))', {
+        replacements: { k: `consult-${found.doctorId}-${aptDate}` }, transaction: t
+      });
+      appointment = await Appointment.findByPk(appointmentId, { transaction: t });
+
+      if (!appointment.canBeCancelled()) {
+        const err = new Error(appointment.status === 'in_progress'
+          ? 'La consulta ya comenzó; no se puede cancelar.'
+          : 'Esta cita no puede ser cancelada');
+        err.statusCode = 409;
+        throw err;
+      }
+
+      const cancelStatus = cancelledBy === 'patient' ? 'cancelled_patient' : 'cancelled_doctor';
+
+      appointment._statusNote = { reason: reason || null, by: actorOf(actor, cancelledBy) };
+      appointment.status = cancelStatus;
+      appointment.cancellationReason = reason;
+      appointment.cancelledBy = cancelledBy;
+      appointment.cancelledAt = new Date();
+
+      await appointment.save({ transaction: t });
+      await this._closeQueueEntry(appointment, t);
+      await t.commit();
+    } catch (e) {
+      await t.rollback().catch(() => {});
+      throw e;
     }
-
-    const cancelStatus = cancelledBy === 'patient' ? 'cancelled_patient' : 'cancelled_doctor';
-
-    appointment._statusNote = { reason: reason || null, by: actorOf(actor, cancelledBy) };
-    appointment.status = cancelStatus;
-    appointment.cancellationReason = reason;
-    appointment.cancelledBy = cancelledBy;
-    appointment.cancelledAt = new Date();
-
-    await appointment.save();
 
     // Aviso a la otra parte
     const when = notificationService.whenText(appointment.appointmentDate, appointment.appointmentTime);
@@ -699,8 +719,7 @@ class AppointmentService {
       });
     }
 
-    // Sacar la cita de la cola del día y sincronizar posiciones
-    await this._closeQueueEntry(appointment);
+    // La cita ya salió de la cola del día dentro de la transacción; sincronizar pantallas
     this._refreshDoctorQueue(appointment.doctorId);
 
     return appointment;
@@ -1115,6 +1134,15 @@ class AppointmentService {
         include: [{ model: Appointment, as: 'appointment', where: { appointmentDate: today }, required: true, attributes: ['id'] }],
         transaction: t
       });
+      // DEF-24: una cita cancelada (o cerrada) no se puede iniciar. La cancelación toma el mismo
+      // bloqueo, así que cancelar e iniciar a la vez no se cruzan.
+      const target = await Appointment.findByPk(appointmentId, { attributes: ['id', 'status'], transaction: t });
+      if (target && !['confirmed', 'in_progress'].includes(target.status)) {
+        const err = new Error('Esta cita ya no está activa (fue cancelada o cerrada). No se puede iniciar.');
+        err.statusCode = 409;
+        err.code = 'APPOINTMENT_NOT_ACTIVE';
+        throw err;
+      }
       if (busyApt || busyQueue) {
         const who = busyApt?.patient ? `${busyApt.patient.firstName} ${busyApt.patient.lastName}` : 'otro paciente';
         const err = new Error(`Ya tienes en consulta a ${who}. Finaliza esa consulta antes de iniciar otra.`);

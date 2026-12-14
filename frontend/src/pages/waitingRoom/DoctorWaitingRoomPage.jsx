@@ -128,10 +128,13 @@ const DoctorWaitingRoomPage = () => {
     setActionLoading(true);
     try {
       // Una sola vía: antes también se emitía por la conexión en vivo y se llamaba a dos pacientes
-      await api.post('/waiting-room/call-next');
+      const res = await api.post('/waiting-room/call-next');
+      if (!res.data?.data) toast(res.data?.message || 'No hay más pacientes en la cola');
       await refreshQueue();
     } catch (err) {
       console.error('Error calling next:', err);
+      toast.error(err.response?.data?.message || 'No se pudo llamar al siguiente paciente');
+      await refreshQueue();
     } finally {
       setActionLoading(false);
     }
@@ -144,6 +147,8 @@ const DoctorWaitingRoomPage = () => {
       await refreshQueue();
     } catch (err) {
       console.error('Error calling patient:', err);
+      toast.error(err.response?.data?.message || 'No se pudo llamar a este paciente');
+      await refreshQueue();
     } finally {
       setActionLoading(false);
     }

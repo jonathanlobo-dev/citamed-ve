@@ -301,7 +301,9 @@ module.exports = (sequelize) => {
 
     return {
       entry,
-      position: entry.position,
+      // DEF-22: el turno que ve el paciente es su lugar real en la regla de la sala
+      position: aheadCount + 1,
+      storedPosition: entry.position,
       peopleAhead: aheadCount,
       estimatedWaitMinutes: entry.estimatedWaitMinutes
     };
@@ -512,6 +514,19 @@ module.exports = (sequelize) => {
   /**
    * Llamar al siguiente paciente
    */
+  // Mensaje para el médico cuando ya hay alguien llamado o en consulta (DEF-29)
+  async function activeCallMessage(active) {
+    let who = 'otro paciente';
+    try {
+      const u = await sequelize.models.User.findByPk(active.patientId, { attributes: ['firstName', 'lastName'] });
+      if (u) who = `${u.firstName || ''} ${u.lastName || ''}`.trim() || who;
+    } catch { /* el nombre es opcional */ }
+    return active.status === 'called'
+      ? `Ya llamaste a ${who}. Inicia su consulta o márcalo como No asistió antes de llamar a otro.`
+      : `Ya tienes en consulta a ${who}. Finaliza esa consulta antes de llamar a otro.`;
+  }
+  WaitingQueue.activeCallMessage = activeCallMessage;
+
   WaitingQueue.callNext = async function(doctorId, existingTransaction = null, targetDate = null) {
     const { todayCaracas } = require('../utils/dateCaracas');
     const dateToFilter = targetDate || todayCaracas();
@@ -538,7 +553,11 @@ module.exports = (sequelize) => {
       });
       if (active) {
         if (shouldCommit) await transaction.rollback();
-        return null;
+        // DEF-29: decir por qué no se llama a nadie, en vez de "no hay más pacientes"
+        const err = new Error(await activeCallMessage(active));
+        err.statusCode = 409;
+        err.code = active.status === 'called' ? 'PATIENT_ALREADY_CALLED' : 'CONSULTATION_IN_PROGRESS';
+        throw err;
       }
 
       // Obtener el siguiente en la cola (filtrado por la cita del día de hoy)

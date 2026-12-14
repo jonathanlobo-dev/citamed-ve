@@ -963,7 +963,7 @@ async function getPaymentForUser(id, user) {
           {
             model: DoctorProfile,
             as: 'doctorProfile',
-            attributes: ['firstName', 'lastName', 'mpps_number', 'licenseNumber', 'clinicName', 'clinicAddress', 'phoneNumber', 'whatsappNumber'],
+            attributes: ['firstName', 'lastName', 'mppsNumber', 'licenseNumber', 'clinicName', 'clinicAddress', 'phoneNumber', 'whatsappNumber'],
             include: [{ model: Specialty, as: 'specialty', attributes: ['id', 'name'] }]
           }
         ]

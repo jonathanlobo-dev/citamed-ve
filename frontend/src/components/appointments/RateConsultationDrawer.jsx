@@ -3,7 +3,7 @@
  * Panel lateral para calificar una consulta finalizada (antes el botón llevaba a una ruta inexistente).
  * Usa POST /api/reviews, que exige las cinco calificaciones de 1 a 5.
  */
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Star } from 'lucide-react';
 import toast from 'react-hot-toast';
 import SideDrawer from '../common/SideDrawer/SideDrawer';
@@ -35,6 +35,7 @@ export default function RateConsultationDrawer({ appointment, onClose, onRated }
   const [comment, setComment] = useState('');
   const [recommend, setRecommend] = useState(true);
   const [saving, setSaving] = useState(false);
+  const sendingRef = useRef(false); // DEF-21: el estado tarda un render; el ref frena el doble toque al instante
 
   useEffect(() => {
     if (appointment) { setRates(EMPTY); setComment(''); setRecommend(true); }
@@ -43,7 +44,8 @@ export default function RateConsultationDrawer({ appointment, onClose, onRated }
   const complete = FIELDS.every(([k]) => rates[k] > 0);
 
   const submit = async () => {
-    if (!complete || saving) return;
+    if (!complete || saving || sendingRef.current) return;
+    sendingRef.current = true;
     setSaving(true);
     try {
       await createReview({ appointmentId: appointment.id, ...rates, comment: comment.trim() || undefined, wouldRecommend: recommend });
@@ -52,9 +54,10 @@ export default function RateConsultationDrawer({ appointment, onClose, onRated }
       onClose();
     } catch (err) {
       const msg = err?.response?.data?.message || 'No se pudo guardar tu calificación';
-      if (/ya existe/i.test(msg)) { toast('Ya habías calificado esta consulta.'); onRated?.(appointment.id); onClose(); }
+      if (err?.response?.status === 409 || /ya existe|ya calificaste/i.test(msg)) { toast('Ya habías calificado esta consulta.'); onRated?.(appointment.id); onClose(); }
       else toast.error(msg);
     } finally {
+      sendingRef.current = false;
       setSaving(false);
     }
   };

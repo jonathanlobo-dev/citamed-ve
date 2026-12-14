@@ -11,6 +11,7 @@ const db = require('../models');
 const { getIO } = require('../config/socket');
 const { WAITING_ROOM_EVENTS } = require('../socket/events');
 const { todayCaracas, nowMinutesCaracas } = require('../utils/dateCaracas');
+const { sortByRoomRule } = require('../utils/queueOrder');
 const appointmentService = require('./appointmentService');
 const notificationService = require('./notificationService');
 const { actorOf } = require('../utils/statusHistory');
@@ -136,6 +137,29 @@ class WaitingRoomService {
         queueEntry.status = 'waiting';
         queueEntry.joinedQueueAt = new Date();
         await queueEntry.save();
+      } else if (queueEntry.status === 'cancelled') {
+        // DEF-30 / DEC-07: salió de la sala con "Salir de la sala" y su cita sigue activa.
+        // Puede volver el mismo día; entra al final de la cola.
+        const last = await WaitingQueue.max('position', {
+          where: { doctorId: appointment.doctorId, id: { [Op.ne]: queueEntry.id } },
+          include: [{ model: Appointment, as: 'appointment', where: { appointmentDate: today }, required: true, attributes: [] }]
+        });
+        queueEntry.status = 'waiting';
+        queueEntry.position = (Number(last) || 0) + 1;
+        queueEntry.joinedQueueAt = new Date();
+        queueEntry.calledTime = null;
+        await queueEntry.save();
+      } else if (['called', 'in_consultation', 'completed', 'no_show'].includes(queueEntry.status)) {
+        const msg = {
+          called: 'El médico ya te llamó. Dirígete al consultorio.',
+          in_consultation: 'Ya estás en consulta.',
+          completed: 'Tu consulta de hoy ya terminó.',
+          no_show: 'El consultorio marcó que no asististe hoy. Si ya llegaste, avísale en recepción.'
+        }[queueEntry.status];
+        const err = new Error(msg);
+        err.statusCode = 409;
+        err.code = 'QUEUE_ENTRY_CLOSED';
+        throw err;
       } else if (['waiting', 'en_route', 'checked_in'].includes(queueEntry.status)) {
         // Ya está activa en la cola
         return {
@@ -285,15 +309,15 @@ class WaitingRoomService {
     }
 
     const today = todayCaracas();
-    const queue = await WaitingQueue.getActiveQueue(doctorId, true, today);
+    const queue = sortByRoomRule(await WaitingQueue.getActiveQueue(doctorId, true, today));
     const stats = await this._dayStats(doctorId, today);
 
-    // Formatear para frontend
+    // Formatear para frontend. El turno sale del orden de la sala (DEF-22), no del número guardado
     const formattedQueue = queue.map((entry, index) => ({
       id: entry.id,
       appointmentId: entry.appointmentId || entry.appointment?.id,
       patientId: entry.patientId || entry.patient?.id,
-      position: entry.position,
+      position: index + 1,
       status: entry.status,
       patient: {
         id: entry.patient.id,
@@ -399,6 +423,19 @@ class WaitingRoomService {
   }
 
   /**
+   * DEF-24: la entrada debe seguir en la cola y su cita seguir confirmada o en curso.
+   */
+  async _assertCallable(entry, allowed = ['scheduled', 'waiting', 'en_route', 'checked_in', 'called']) {
+    const appointment = await Appointment.findByPk(entry.appointmentId, { attributes: ['id', 'status'] });
+    if (!allowed.includes(entry.status) || !appointment || !['confirmed', 'in_progress'].includes(appointment.status)) {
+      const err = new Error('Este paciente ya no está en la sala (su cita fue cancelada o cerrada).');
+      err.statusCode = 409;
+      err.code = 'APPOINTMENT_NOT_ACTIVE';
+      throw err;
+    }
+  }
+
+  /**
    * Llamar a un paciente específico (A4 & D1)
    */
   async callSpecificPatient(queueEntryId, user = null) {
@@ -412,6 +449,21 @@ class WaitingRoomService {
 
     if (user) {
       this._assertAccess(entry, user, ['doctor']);
+    }
+
+    // DEF-24: solo se llama a quien sigue en la cola y con la cita activa
+    await this._assertCallable(entry);
+
+    // DEF-29: uno a la vez; si hay otro llamado o en consulta hoy, se explica por qué no
+    const other = await WaitingQueue.findOne({
+      where: { doctorId: entry.doctorId, status: { [Op.in]: ['called', 'in_consultation'] }, id: { [Op.ne]: entry.id } },
+      include: [{ model: Appointment, as: 'appointment', where: { appointmentDate: todayCaracas() }, required: true, attributes: ['id'] }]
+    });
+    if (other) {
+      const err = new Error(await WaitingQueue.activeCallMessage(other));
+      err.statusCode = 409;
+      err.code = other.status === 'called' ? 'PATIENT_ALREADY_CALLED' : 'CONSULTATION_IN_PROGRESS';
+      throw err;
     }
 
     entry.status = 'called';
@@ -447,6 +499,8 @@ class WaitingRoomService {
     if (user) {
       this._assertAccess(entry, user, ['doctor']);
     }
+
+    await this._assertCallable(entry, ['scheduled', 'waiting', 'en_route', 'checked_in', 'called', 'in_consultation']);
 
     const updatedEntry = await WaitingQueue.startConsultation(queueEntryId);
 
@@ -589,8 +643,9 @@ class WaitingRoomService {
       const queueData = await this.getDoctorQueue(doctorId);
 
       const publicQueue = {
-        queue: queueData.queue.map(entry => ({
-          position: entry.position,
+        // DEF-22: mismo criterio que GET /queue/:doctorId
+        queue: queueData.queue.filter((entry) => entry.status !== 'in_consultation').map((entry, index) => ({
+          position: index + 1,
           status: entry.status,
           patient: {
             initials: entry.patient.initials
@@ -793,13 +848,15 @@ class WaitingRoomService {
         { model: User, as: 'patient', attributes: ['firstName', 'lastName'] },
         { model: Appointment, as: 'appointment', where: { appointmentDate: today }, required: true }
       ],
-      order: [['position', 'ASC']],
-      limit: maxChairs
+      order: [['position', 'ASC']]
     });
+    // DEF-22: silla = lugar en el orden de la sala (sin repetidos ni huecos)
+    // Quien está en consulta va en el consultorio, no en una silla
+    const ordered = sortByRoomRule(queue.filter((e) => e.status !== 'in_consultation'));
 
     const chairs = [];
     for (let i = 1; i <= maxChairs; i++) {
-      const occupant = queue.find(e => e.position === i);
+      const occupant = ordered[i - 1];
 
       chairs.push({
         position: i,

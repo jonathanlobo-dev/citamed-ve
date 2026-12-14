@@ -42,6 +42,8 @@ const useWaitingRoom = (token, userRole, initialOptions = {}) => {
   const [myPosition, setMyPosition] = useState(null);
   const [isMyTurn, setIsMyTurn] = useState(false);
   const [isDoctorOnline, setIsDoctorOnline] = useState(false);
+  // DEF-23: 'attending' | 'paused' | 'closed' (también llega por la API, ver PatientWaitingRoomPage)
+  const [doctorPresence, setDoctorPresence] = useState(null);
 
   const socketRef = useRef(null);
   const appointmentIdRef = useRef(initialOptions.appointmentId || null);
@@ -70,7 +72,10 @@ const useWaitingRoom = (token, userRole, initialOptions = {}) => {
 
       // Re-sincronización al conectar o reconectar (D8)
       if (userRole === 'doctor') {
-        socketInstance.emit(EVENTS.WR_DOCTOR_ONLINE);
+        // Solo si el médico dejó activado "Atendiendo pacientes" (antes se marcaba siempre)
+        if (localStorage.getItem('citamed_doctor_online') === 'true') {
+          socketInstance.emit(EVENTS.WR_DOCTOR_ONLINE);
+        }
       } else if (userRole === 'patient') {
         if (appointmentIdRef.current) {
           socketInstance.emit('get_position', { appointmentId: appointmentIdRef.current });
@@ -142,10 +147,12 @@ const useWaitingRoom = (token, userRole, initialOptions = {}) => {
 
     socketInstance.on(EVENTS.WR_DOCTOR_ONLINE, () => {
       setIsDoctorOnline(true);
+      setDoctorPresence('attending');
     });
 
-    socketInstance.on(EVENTS.WR_DOCTOR_OFFLINE, () => {
+    socketInstance.on(EVENTS.WR_DOCTOR_OFFLINE, (data) => {
       setIsDoctorOnline(false);
+      setDoctorPresence(data?.status || 'paused');
     });
 
     return () => {
@@ -258,6 +265,8 @@ const useWaitingRoom = (token, userRole, initialOptions = {}) => {
     myPosition,
     isMyTurn,
     isDoctorOnline,
+    doctorPresence,
+    setDoctorPresence,
 
     // Funciones paciente
     checkIn,

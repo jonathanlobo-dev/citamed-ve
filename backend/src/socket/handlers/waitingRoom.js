@@ -13,6 +13,7 @@ const { Appointment } = db;
 
 // Store de doctores online
 const onlineDoctors = new Map();
+const doctorPresence = require('../../utils/doctorPresence');
 
 /**
  * Handler principal para namespace /waiting-room
@@ -50,6 +51,7 @@ const waitingRoomHandler = (socket, nsp) => {
       socketId: socket.id,
       onlineSince: new Date()
     });
+    doctorPresence.setOnline(userId);
 
     console.log(`[WaitingRoom] Doctor ${userId} is now ONLINE`);
 
@@ -81,6 +83,7 @@ const waitingRoomHandler = (socket, nsp) => {
 
     const publicRoom = `queue-public:${userId}`;
     onlineDoctors.delete(userId);
+    doctorPresence.setOffline(userId);
 
     console.log(`[WaitingRoom] Doctor ${userId} is now OFFLINE`);
 
@@ -88,7 +91,8 @@ const waitingRoomHandler = (socket, nsp) => {
     nsp.to(publicRoom).emit(WAITING_ROOM_EVENTS.WR_DOCTOR_OFFLINE, {
       doctorId: userId,
       timestamp: new Date().toISOString(),
-      message: 'El doctor ha terminado las consultas del día'
+      status: 'paused',
+      message: 'El médico pausó la atención. Nadie pierde su lugar.'
     });
   });
 
@@ -344,12 +348,14 @@ const waitingRoomHandler = (socket, nsp) => {
     // Si es doctor, marcar como offline y avisar a pacientes en queue-public
     if (userRole === 'doctor' && onlineDoctors.has(userId)) {
       onlineDoctors.delete(userId);
+      doctorPresence.setOffline(userId);
       const publicRoom = `queue-public:${userId}`;
 
       nsp.to(publicRoom).emit(WAITING_ROOM_EVENTS.WR_DOCTOR_OFFLINE, {
         doctorId: userId,
         timestamp: new Date().toISOString(),
-        reason: 'disconnected'
+        reason: 'disconnected',
+        status: 'paused'
       });
 
       console.log(`[WaitingRoom] Doctor ${userId} marked as OFFLINE due to disconnect`);
@@ -361,7 +367,7 @@ const waitingRoomHandler = (socket, nsp) => {
  * Verificar si un doctor está online
  */
 const isDoctorOnline = (doctorId) => {
-  return onlineDoctors.has(parseInt(doctorId, 10));
+  return doctorPresence.isOnline(doctorId);
 };
 
 /**

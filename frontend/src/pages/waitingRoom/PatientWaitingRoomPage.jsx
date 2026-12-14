@@ -14,7 +14,7 @@
  */
 
 import { confirmar } from '../../components/common/confirmar';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import {
   LocationTracker,
@@ -51,6 +51,8 @@ const PatientWaitingRoomPage = () => {
     myPosition,
     isMyTurn,
     isDoctorOnline,
+    doctorPresence: socketPresence,
+    setDoctorPresence,
     queue,
     stats,
     checkIn,
@@ -67,6 +69,11 @@ const PatientWaitingRoomPage = () => {
   const [hasArrived, setHasArrived] = useState(false);
   const [localQueue, setLocalQueue] = useState([]); // Cola cargada via API
   const [myQueueEntry, setMyQueueEntry] = useState(null); // Entrada en cola del paciente
+  // DEF-26: si falla la carga de mi turno, no se muestra "no estás en la sala" ni el botón de llegada
+  const [loadError, setLoadError] = useState(false);
+  const [rejoining, setRejoining] = useState(false);
+  // DEF-25: aviso visible cuando se pierde la conexión (solo después de haber conectado una vez)
+  const everConnectedRef = useRef(false);
   const [doctorStatus, setDoctorStatus] = useState({
     avgConsultationTime: null, // null = el servidor aún no tiene dato real (no se inventa "20 min")
     isAhead: false,
@@ -122,6 +129,7 @@ const PatientWaitingRoomPage = () => {
         }
       } catch (err) {
         console.error('Error fetching appointment:', err);
+        setLoadError(true);
       } finally {
         setLoading(false);
       }
@@ -137,7 +145,9 @@ const PatientWaitingRoomPage = () => {
           }
         );
 
+        if (!response.ok && response.status !== 404) setLoadError(true);
         if (response.ok) {
+          setLoadError(false);
           const data = await response.json();
           if (data.data) {
             setMyQueueEntry(data.data);
@@ -149,6 +159,7 @@ const PatientWaitingRoomPage = () => {
         }
       } catch (err) {
         console.error('Error fetching queue entry:', err);
+        setLoadError(true);
       }
     };
 
@@ -193,6 +204,7 @@ const PatientWaitingRoomPage = () => {
           if (queueData.data?.queue) {
             setLocalQueue(queueData.data.queue);
           }
+          if (queueData.data?.doctorStatus) setDoctorPresence(queueData.data.doctorStatus);
           if (queueData.data?.stats) {
             setDoctorStatus(prev => ({
               ...prev,
@@ -236,6 +248,7 @@ const PatientWaitingRoomPage = () => {
         ]);
         if (p.ok) {
           const d = await p.json();
+          setLoadError(false);
           if (d.data) setMyQueueEntry((prev) => ({ ...prev, ...d.data }));
         }
         if (a.ok) {
@@ -281,6 +294,52 @@ const PatientWaitingRoomPage = () => {
   }, [stats, appointment, myPosition]);
 
   // Check-in físico: cuando el paciente llega al consultorio el día de la cita
+  useEffect(() => {
+    if (connected) everConnectedRef.current = true;
+  }, [connected]);
+
+  // DEF-23: el estado del médico también se consulta por la API (por si la conexión en vivo falla)
+  useEffect(() => {
+    const doctorId = appointment?.doctorId;
+    if (!doctorId || !token) return undefined;
+    const load = async () => {
+      if (document.visibilityState === 'hidden') return;
+      try {
+        const r = await fetch(`${API_URL}/api/waiting-room/queue/${doctorId}`, { headers: { Authorization: `Bearer ${token}` } });
+        if (r.ok) {
+          const d = await r.json();
+          if (d.data?.doctorStatus) setDoctorPresence(d.data.doctorStatus);
+        }
+      } catch { /* sin red: siguiente ciclo */ }
+    };
+    const id = setInterval(load, 20000);
+    return () => clearInterval(id);
+  }, [appointment?.doctorId, token, setDoctorPresence]);
+
+  // DEF-30 / DEC-07: quien salió de la sala puede volver el mismo día; entra al final de la cola
+  const handleRejoin = async () => {
+    setRejoining(true);
+    try {
+      const response = await fetch(`${API_URL}/api/waiting-room/check-in`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ appointmentId })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        alert(data.message || 'No pudimos devolverte a la sala. Intenta de nuevo.');
+        return;
+      }
+      const entry = data.data?.queueEntry || {};
+      setMyQueueEntry((prev) => ({ ...(prev || {}), status: entry.status || 'waiting' }));
+      checkIn(appointmentId, appointment.doctorId);
+    } catch {
+      alert('No pudimos devolverte a la sala. Revisa tu conexión e intenta de nuevo.');
+    } finally {
+      setRejoining(false);
+    }
+  };
+
   const handlePhysicalCheckIn = async () => {
     if (!appointment) return;
 
@@ -519,7 +578,9 @@ const PatientWaitingRoomPage = () => {
   // Igual que el semáforo y la tarjeta de afuera: los que van antes según el puesto
   // (appointmentsAhead del servidor podía venir en 0 y decía "0 personas delante").
   // El servidor ya cuenta con la regla de la sala (primero los que llegaron); si no lo trae, por puesto
-  const peopleAhead = Number.isFinite(myQueueEntry?.peopleAhead) ? myQueueEntry.peopleAhead : Math.max(0, position - 1);
+  // DEF-19: la API de mi turno lo manda como appointmentsAhead; el socket como peopleAhead
+  const aheadFromServer = [myQueueEntry?.appointmentsAhead, myQueueEntry?.peopleAhead, myPosition?.peopleAhead].find((v) => Number.isFinite(v));
+  const peopleAhead = Number.isFinite(aheadFromServer) ? aheadFromServer : Math.max(0, position - 1);
   const peopleBehind = Math.max(0, (queue?.length || localQueue?.length || 0) - position);
 
   const isToday = isAppointmentToday();
@@ -532,6 +593,12 @@ const PatientWaitingRoomPage = () => {
   // Pendiente o de otro día: se ve la sala, sin llegada, demora ni hora estimada (QA Nacho 08/12)
   const isPreview = isPending || !isToday;
   const isTurnActive = (isMyTurn || currentStatus === 'called') && !consultationStarted;
+  // DEF-23 / DEC-09: estado de la sala del médico
+  const presence = socketPresence || (isDoctorOnline ? 'attending' : 'closed');
+  const presenceText = presence === 'attending' ? 'Médico atendiendo'
+    : presence === 'paused' ? 'Médico en pausa: nadie pierde su lugar'
+      : 'El médico aún no abre su sala';
+  const showConnectionLost = everConnectedRef.current && !connected && !isPreview;
 
   return (
     <div className="waiting-room-page enterprise">
@@ -580,6 +647,12 @@ const PatientWaitingRoomPage = () => {
         </div>
       )}
 
+      {showConnectionLost && (
+        <div role="status" className="mx-4 mt-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900">
+          Conexión perdida. Reconectando... Tu lugar en la sala se mantiene.
+        </div>
+      )}
+
       <main className="wr-content">
         {/* Banner prominente cuando es tu turno */}
         {isTurnActive && (
@@ -593,7 +666,16 @@ const PatientWaitingRoomPage = () => {
         )}
 
         {/* Vista cuando NO tienes entrada en cola (caso raro - cita sin cola) */}
-        {!myQueueEntry ? (
+        {loadError && !myQueueEntry ? (
+          /* DEF-26: un fallo de carga no es "no estás en la sala" */
+          <div className="mb-6 rounded-2xl border border-slate-200 bg-white p-6 text-center">
+            <p className="text-xl font-bold text-[#0D304B]">No pudimos cargar tu sala</p>
+            <p className="mt-1 text-sm text-slate-700">Revisa tu conexión. Tu lugar no cambia mientras tanto.</p>
+            <button type="button" onClick={() => window.location.reload()} className="mt-4 min-h-[44px] rounded-xl bg-[#00B9A5] px-5 py-3 font-bold text-white">
+              Reintentar
+            </button>
+          </div>
+        ) : !myQueueEntry ? (
           <div className="pre-checkin no-queue">
             <div className="checkin-card">
               <div className="card-header warning">
@@ -664,6 +746,12 @@ const PatientWaitingRoomPage = () => {
                 ? 'Si necesitas atención, agenda una cita nueva.'
                 : 'Tu cita sigue registrada. Si quieres cancelarla o cambiarla, hazlo desde Mis citas.'}
             </p>
+            {!String(appointment?.status || '').startsWith('cancelled') && currentStatus === 'cancelled' && isToday && isConfirmed && (
+              <button type="button" onClick={handleRejoin} disabled={rejoining}
+                className="mt-4 mr-2 inline-block min-h-[44px] rounded-xl border-2 border-[#00B9A5] px-5 py-3 font-bold text-[#00B9A5] disabled:opacity-50">
+                {rejoining ? 'Volviendo...' : 'Volver a la sala'}
+              </button>
+            )}
             <Link to="/paciente/mis-citas" className="mt-4 inline-block rounded-xl bg-[#00B9A5] px-5 py-3 font-bold text-white">Ir a Mis citas</Link>
           </div>
         ) : (
@@ -760,23 +848,28 @@ const PatientWaitingRoomPage = () => {
                       <span className="timing-icon">🚀</span>
                       <span>El doctor va {doctorStatus.delayMinutes} min adelantado</span>
                     </>
-                  ) : isDoctorOnline ? (
+                  ) : presence === 'attending' ? (
                     <>
                       <span className="timing-icon">✅</span>
-                      <span>El doctor va a tiempo</span>
+                      <span>El médico está atendiendo</span>
+                    </>
+                  ) : presence === 'paused' ? (
+                    <>
+                      <span className="timing-icon">⏸️</span>
+                      <span>El médico pausó la atención. Nadie pierde su lugar.</span>
                     </>
                   ) : (
                     <>
                       <span className="timing-icon">⏳</span>
-                      <span>Te avisaremos cuando el doctor abra su sala</span>
+                      <span>Te avisaremos cuando el médico abra su sala</span>
                     </>
                   )}
                 </div>
 
                 {/* Estado online del doctor */}
-                <div className={`doctor-online-status ${isDoctorOnline ? 'online' : 'offline'}`}>
+                <div className={`doctor-online-status ${presence === 'attending' ? 'online' : 'offline'}`}>
                   <span className="status-dot"></span>
-                  <span>{isDoctorOnline ? 'Doctor atendiendo' : 'Doctor no disponible'}</span>
+                  <span>{presenceText}</span>
                 </div>
               </div>
             </div>

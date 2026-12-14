@@ -374,7 +374,28 @@ const sessionService = {
       const session = await UserSession.findByToken(token);
 
       if (!session) {
-        return { success: false, message: 'Sesión no encontrada' };
+        // DEF-27: token sin sesión registrada (emitido antes del registro de sesiones) o ya cerrada.
+        // Se deja constancia del token como cerrado para que no vuelva a servir.
+        const tokenHash = UserSession.hashToken(token);
+        const existing = await UserSession.findOne({ where: { tokenHash } });
+        if (existing) {
+          if (existing.isActive) await existing.revoke('logout');
+          return { success: true, message: 'Sesión cerrada correctamente' };
+        }
+        const jwt = require('jsonwebtoken');
+        let decoded = null;
+        try { decoded = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'] }); } catch { decoded = null; }
+        if (!decoded?.id) return { success: false, message: 'Sesión no encontrada' };
+        await UserSession.create({
+          userId: decoded.id,
+          tokenHash,
+          expiresAt: decoded.exp ? new Date(decoded.exp * 1000) : new Date(Date.now() + 7 * 864e5),
+          isActive: false,
+          revokedAt: new Date(),
+          revokedReason: 'logout'
+        });
+        logger.info(`Logout de token sin sesión registrada (usuario ${decoded.id}): token marcado como cerrado`);
+        return { success: true, message: 'Sesión cerrada correctamente' };
       }
 
       await session.revoke('logout');

@@ -33,6 +33,15 @@ exports.createReview = async (req, res) => {
   } catch (error) {
     logger.error('Error creando review:', error);
 
+    // DEF-21: doble envío. La segunda petición choca con la reseña ya creada: 409, no 500
+    if (error.name === 'SequelizeUniqueConstraintError' || /ya existe/i.test(error.message || '')) {
+      return res.status(409).json({
+        success: false,
+        code: 'REVIEW_EXISTS',
+        message: 'Ya calificaste esta consulta.'
+      });
+    }
+
     if (error.message.includes('no encontrada') ||
         error.message.includes('No tienes permiso') ||
         error.message.includes('completada') ||

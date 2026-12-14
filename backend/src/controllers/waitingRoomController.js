@@ -9,11 +9,14 @@ const waitingRoomService = require('../services/waitingRoomService');
 const appointmentService = require('../services/appointmentService');
 const { WaitingQueue } = require('../models');
 
+const doctorPresence = require('../utils/doctorPresence');
+
 const sendError = (res, error, defaultMessage = 'Error en sala de espera', defaultCode = 400) => {
   console.error(`[WaitingRoomController] ${defaultMessage}:`, error.message);
   const status = error.statusCode || (error.message && error.message.includes('No tienes permiso') ? 403 : defaultCode);
   return res.status(status).json({
     success: false,
+    ...(error.code ? { code: error.code } : {}),
     message: error.message || defaultMessage
   });
 };
@@ -140,8 +143,9 @@ class WaitingRoomController {
 
       // Para pacientes, ocultar información sensible (solo iniciales)
       const publicQueue = {
-        queue: queueData.queue.map(entry => ({
-          position: entry.position,
+        // DEF-22: sillas sin repetidos; quien está en consulta va en el consultorio, no en una silla
+        queue: queueData.queue.filter((entry) => entry.status !== 'in_consultation').map((entry, index) => ({
+          position: index + 1,
           status: entry.status,
           patient: {
             initials: entry.patient.initials
@@ -150,8 +154,11 @@ class WaitingRoomController {
         })),
         stats: {
           totalWaiting: queueData.stats.totalWaiting,
-          avgWaitTime: queueData.stats.avgWaitTime
-        }
+          avgWaitTime: queueData.stats.avgWaitTime,
+          avgConsultationTime: queueData.stats.avgConsultationTime || null
+        },
+        // DEF-23: estado de la sala del médico ('attending' | 'paused' | 'closed')
+        doctorStatus: doctorPresence.presenceOf(doctorId)
       };
 
       res.json({

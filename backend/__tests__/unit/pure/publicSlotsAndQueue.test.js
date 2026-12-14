@@ -11,7 +11,7 @@ jest.mock('../../../src/models', () => ({
   Appointment: { findByPk: jest.fn(), findAll: jest.fn(), create: jest.fn() },
   WaitingQueue: { findOne: jest.fn(), findAll: jest.fn(), update: jest.fn() },
   User: {}, PatientProfile: {}, Specialty: {}, Clinic: {}, ClinicLocation: {}, ClinicDoctor: {},
-  sequelize: { transaction: jest.fn(), literal: jest.fn((x) => x) }
+  sequelize: { transaction: jest.fn(), query: jest.fn().mockResolvedValue([]), literal: jest.fn((x) => x) }
 }));
 jest.mock('../../../src/services/notificationService', () => ({
   nameOf: jest.fn().mockResolvedValue('Paciente'), notify: jest.fn(), notifyLater: jest.fn(), whenText: jest.fn(() => 'hoy')

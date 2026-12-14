@@ -207,6 +207,7 @@ export default function EspacioClinicoPage() {
   const [saveErrorMessage, setSaveErrorMessage] = useState('');
   const lastSavedPayloadRef = useRef('');
   const autoSaveTimerRef = useRef(null);
+  const pendingSaveRef = useRef(null);
 
   // Aviso de borrador local
   const [localDraftAlert, setLocalDraftAlert] = useState(null);
@@ -912,7 +913,10 @@ export default function EspacioClinicoPage() {
       doctorNotes
     };
 
+    // DEF-28: lo último escrito queda pendiente; si el médico sale antes de los 3 s, se guarda al salir
+    pendingSaveRef.current = { payload, run: executeAutoSave };
     autoSaveTimerRef.current = setTimeout(() => {
+      pendingSaveRef.current = null;
       executeAutoSave(payload);
     }, 3000);
 
@@ -920,6 +924,21 @@ export default function EspacioClinicoPage() {
       if (autoSaveTimerRef.current) clearTimeout(autoSaveTimerRef.current);
     };
   }, [soapNote, vitalSigns, physicalExam, doctorNotes, recipeItems, recipeIndications, aiDraftText, loading, isReadOnly, appointment, isDraftMode, executeAutoSave]);
+
+  // DEF-28: al salir de la pantalla (otra ruta, cerrar o recargar) se guarda lo pendiente
+  useEffect(() => {
+    const flush = () => {
+      const pending = pendingSaveRef.current;
+      if (!pending) return;
+      pendingSaveRef.current = null;
+      try { pending.run(pending.payload); } catch { /* el borrador local ya quedó escrito */ }
+    };
+    window.addEventListener('pagehide', flush);
+    return () => {
+      window.removeEventListener('pagehide', flush);
+      flush();
+    };
+  }, []);
 
   // Restaurar borrador local
   const handleRestoreLocalDraft = () => {
@@ -952,6 +971,7 @@ export default function EspacioClinicoPage() {
     }
     if (appointment) {
       try {
+        pendingSaveRef.current = null;
         localStorage.removeItem(`citamed_draft_apt_${appointment.id}`);
       } catch {
         // Ignorar error al limpiar storage
@@ -1087,6 +1107,7 @@ export default function EspacioClinicoPage() {
     setNewDraftAlert(null);
     try {
       if (appointment?.id) {
+        pendingSaveRef.current = null;
         localStorage.removeItem(`citamed_draft_apt_${appointment.id}`);
         localStorage.removeItem(`citamed_ai_draft_${appointment.id}`);
         localStorage.removeItem(`citamed_recipe_draft_${appointment.id}`);
@@ -1890,6 +1911,7 @@ export default function EspacioClinicoPage() {
 
       // 3.3 Borrar borrador local
       try {
+        pendingSaveRef.current = null;
         localStorage.removeItem(`citamed_draft_apt_${appointment.id}`);
         localStorage.removeItem(`citamed_ai_draft_${appointment.id}`);
         localStorage.removeItem(`citamed_recipe_draft_${appointment.id}`);
