@@ -303,7 +303,6 @@ const PatientWaitingRoomPage = () => {
     const doctorId = appointment?.doctorId;
     if (!doctorId || !token) return undefined;
     const load = async () => {
-      if (document.visibilityState === 'hidden') return;
       try {
         const r = await fetch(`${API_URL}/api/waiting-room/queue/${doctorId}`, { headers: { Authorization: `Bearer ${token}` } });
         if (r.ok) {
@@ -312,9 +311,27 @@ const PatientWaitingRoomPage = () => {
         }
       } catch { /* sin red: siguiente ciclo */ }
     };
-    const id = setInterval(load, 20000);
-    return () => clearInterval(id);
+    // Respaldo de la conexión en vivo: cada 8 s, al volver a la pestaña y al volver la red
+    load();
+    const id = setInterval(load, 8000);
+    document.addEventListener('visibilitychange', load);
+    window.addEventListener('online', load);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener('visibilitychange', load);
+      window.removeEventListener('online', load);
+    };
   }, [appointment?.doctorId, token, setDoctorPresence]);
+
+  // DEF-25: el navegador avisa al instante cuando se va la red (la conexión en vivo tarda ~20 s en notarlo)
+  const [browserOffline, setBrowserOffline] = useState(typeof navigator !== 'undefined' && navigator.onLine === false);
+  useEffect(() => {
+    const off = () => setBrowserOffline(true);
+    const on = () => setBrowserOffline(false);
+    window.addEventListener('offline', off);
+    window.addEventListener('online', on);
+    return () => { window.removeEventListener('offline', off); window.removeEventListener('online', on); };
+  }, []);
 
   // DEF-30 / DEC-07: quien salió de la sala puede volver el mismo día; entra al final de la cola
   const handleRejoin = async () => {
@@ -598,7 +615,7 @@ const PatientWaitingRoomPage = () => {
   const presenceText = presence === 'attending' ? 'Médico atendiendo'
     : presence === 'paused' ? 'Médico en pausa: nadie pierde su lugar'
       : 'El médico aún no abre su sala';
-  const showConnectionLost = everConnectedRef.current && !connected && !isPreview;
+  const showConnectionLost = !isPreview && (browserOffline || (everConnectedRef.current && !connected));
 
   return (
     <div className="waiting-room-page enterprise">

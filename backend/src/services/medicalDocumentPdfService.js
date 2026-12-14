@@ -41,6 +41,7 @@ async function generateMedicalDocumentPdf(document, images = {}) {
   return new Promise((resolve, reject) => {
     const doc = new PDFDocument({
       size: 'LETTER',
+      bufferPages: true,
       margins: { top: 36, bottom: 36, left: 40, right: 40 },
       info: {
         Title: `${docTitle} - ${document.verificationCode}`,
@@ -55,9 +56,6 @@ async function generateMedicalDocumentPdf(document, images = {}) {
     doc.on('error', reject);
 
     const isVoided = document.status === 'voided';
-    if (isVoided) {
-      drawVoidWatermark(doc);
-    }
 
     // Membrete del médico
     drawHeader(doc, doctorData, images.logo);
@@ -183,6 +181,21 @@ async function generateMedicalDocumentPdf(document, images = {}) {
       signature: images.signature,
       seal: images.seal
     });
+
+    // DEF-32: la marca de anulado va encima de todo y en cada página (antes se dibujaba primero y el
+    // contenido la tapaba), más un aviso legible arriba
+    if (isVoided) {
+      const range = doc.bufferedPageRange();
+      for (let i = range.start; i < range.start + range.count; i++) {
+        doc.switchToPage(i);
+        drawVoidWatermark(doc);
+        doc.save();
+        doc.rect(40, 14, 532, 18).fill('#fee2e2');
+        doc.fillColor('#b91c1c').fontSize(10).font('Helvetica-Bold')
+          .text('DOCUMENTO ANULADO: no tiene validez. Verifica su estado con el código QR.', 46, 19, { width: 520, lineBreak: false });
+        doc.restore();
+      }
+    }
 
     doc.end();
   });

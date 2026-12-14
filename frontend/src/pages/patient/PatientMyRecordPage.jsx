@@ -1116,6 +1116,7 @@ export default function PatientMyRecordPage() {
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-bold text-purple-900">
                           Récipe #{p.verificationCode}
+                          {p.status === 'voided' && <span className="ml-2 rounded bg-red-100 px-1.5 py-0.5 text-[10px] font-bold text-red-700">Anulado</span>}
                         </span>
                         <button
                           type="button"
@@ -1136,6 +1137,7 @@ export default function PatientMyRecordPage() {
                     <div key={d.id} className="flex items-center justify-between p-2 bg-teal-50/50 rounded border border-teal-100">
                       <span className="text-xs font-bold text-teal-900">
                         {d.type === 'attachment' ? (d.title || 'Archivo adjunto') : `${d.title || d.type}${d.verificationCode ? ` #${d.verificationCode}` : ''}`}
+                        {d.status === 'voided' && <span className="ml-2 rounded bg-red-100 px-1.5 py-0.5 text-[10px] font-bold text-red-700">Anulado</span>}
                       </span>
                       <button
                         type="button"

@@ -268,36 +268,12 @@ module.exports = (sequelize) => {
 
     const aptDate = entry.appointment?.appointmentDate || todayCaracas();
 
-    // Misma regla que el llamado (13/12): primero los que ya llegaron, por hora de cita.
-    // Si ya llegué, delante solo tengo a los llegados con hora anterior (y al llamado).
-    // Si no he llegado, delante tengo a todos los llegados y a los no llegados con hora anterior.
-    const arrived = entry.status === 'checked_in';
-    const aheadWhere = arrived
-      ? {
-        [Op.or]: [
-          { status: 'called' },
-          { status: 'checked_in', position: { [Op.lt]: entry.position } }
-        ]
-      }
-      : {
-        [Op.or]: [
-          { status: { [Op.in]: ['checked_in', 'called'] } },
-          { status: { [Op.in]: ['waiting', 'en_route'] }, position: { [Op.lt]: entry.position } }
-        ]
-      };
-    const aheadCount = await this.count({
-      where: {
-        doctorId: entry.doctorId,
-        id: { [Op.ne]: entry.id },
-        ...aheadWhere
-      },
-      include: [{
-        model: sequelize.models.Appointment,
-        as: 'appointment',
-        where: { appointmentDate: aptDate },
-        required: true
-      }]
-    });
+    // Misma regla y mismo cálculo que la lista del médico y las sillas (DEF-19, DEF-22, DEF-31)
+    const { waitingOrder } = require('../utils/queueOrder');
+    const dayQueue = await this.getActiveQueue(entry.doctorId, true, String(aptDate).slice(0, 10));
+    const ordered = waitingOrder(dayQueue);
+    const idx = ordered.findIndex((e) => e.id === entry.id);
+    const aheadCount = idx >= 0 ? idx : 0;
 
     return {
       entry,
@@ -552,7 +528,7 @@ module.exports = (sequelize) => {
         transaction
       });
       if (active) {
-        if (shouldCommit) await transaction.rollback();
+        // DEF-33: el rollback lo hace el catch de abajo (antes se hacía dos veces y salía un error técnico)
         // DEF-29: decir por qué no se llama a nadie, en vez de "no hay más pacientes"
         const err = new Error(await activeCallMessage(active));
         err.statusCode = 409;

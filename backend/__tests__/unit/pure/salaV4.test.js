@@ -13,23 +13,40 @@ jest.mock('../../../src/services/notificationService', () => ({
 }));
 jest.mock('../../../src/services/auditService', () => ({ log: jest.fn() }));
 
-const { sortByRoomRule } = require('../../../src/utils/queueOrder');
+const { sortByRoomRule, waitingOrder } = require('../../../src/utils/queueOrder');
 const presence = require('../../../src/utils/doctorPresence');
 
-describe('orden de la sala (DEF-22)', () => {
-  test('en consulta, llamado, llegados por hora y luego no llegados, sin repetidos', () => {
+describe('orden de la sala (DEF-22, DEF-31)', () => {
+  const t = (time) => ({ appointmentTime: time });
+  test('en consulta, llamado, llegados por hora de cita y no llegados por hora de cita', () => {
     const q = [
-      { id: 1, status: 'waiting', position: 1 },
-      { id: 2, status: 'checked_in', position: 5 },
-      { id: 3, status: 'called', position: 7 },
-      { id: 4, status: 'checked_in', position: 3 },
-      { id: 5, status: 'in_consultation', position: 2 },
-      { id: 6, status: 'waiting', position: 1 } // posición repetida guardada
+      { id: 1, status: 'waiting', position: 1, appointment: t('20:15:00') },
+      { id: 2, status: 'checked_in', position: 5, appointment: t('21:15:00') },
+      { id: 3, status: 'called', position: 7, appointment: t('21:30:00') },
+      { id: 4, status: 'checked_in', position: 3, appointment: t('20:30:00') },
+      { id: 5, status: 'in_consultation', position: 2, appointment: t('19:00:00') },
+      { id: 6, status: 'scheduled', position: 9, appointment: t('10:30:00') }
     ];
-    expect(sortByRoomRule(q).map((e) => e.id)).toEqual([5, 3, 4, 2, 1, 6]);
+    expect(sortByRoomRule(q).map((e) => e.id)).toEqual([5, 3, 4, 2, 6, 1]);
+  });
+  test('quien vuelve a la sala va al final de su grupo', () => {
+    const q = [
+      { id: 1, status: 'waiting', appointment: t('09:00:00'), metadata: { rejoinedAt: '2026-12-14T10:00:00Z' } },
+      { id: 2, status: 'waiting', appointment: t('11:00:00') },
+      { id: 3, status: 'checked_in', appointment: t('12:00:00') }
+    ];
+    expect(sortByRoomRule(q).map((e) => e.id)).toEqual([3, 2, 1]);
+  });
+  test('turno sin repetidos y sin contar a quien está en consulta', () => {
+    const q = [
+      { id: 1, status: 'in_consultation', appointment: t('08:00:00') },
+      { id: 2, status: 'waiting', appointment: t('09:00:00') },
+      { id: 3, status: 'waiting', appointment: t('09:00:00') }
+    ];
+    expect(waitingOrder(q).map((e) => e.id)).toEqual([2, 3]);
   });
   test('no cambia el arreglo original', () => {
-    const q = [{ id: 1, status: 'waiting', position: 2 }, { id: 2, status: 'waiting', position: 1 }];
+    const q = [{ id: 1, status: 'waiting', appointment: t('10:00:00') }, { id: 2, status: 'waiting', appointment: t('09:00:00') }];
     sortByRoomRule(q);
     expect(q[0].id).toBe(1);
   });

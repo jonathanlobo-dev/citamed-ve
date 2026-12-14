@@ -396,7 +396,7 @@ const MisCitasPage = () => {
       const res = await prescriptionAPI.getByAppointment(appointment.id);
       const list = res.data?.data || [];
       // Junta las indicaciones de todos los récipes de la consulta, incluido el adicional (QA Nacho 06/12)
-      const texts = list.map((p) => (p.patientInstructions || p.indications || '').trim()).filter(Boolean);
+      const texts = list.filter((p) => p.status !== 'voided').map((p) => (p.patientInstructions || p.indications || '').trim()).filter(Boolean);
       if (texts.length === 0) {
         // Sin récipe con indicaciones: abre la consulta, que muestra el plan del médico
         navigate(`/paciente/mi-historia?consulta=${appointment.id}`);

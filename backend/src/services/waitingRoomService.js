@@ -11,7 +11,7 @@ const db = require('../models');
 const { getIO } = require('../config/socket');
 const { WAITING_ROOM_EVENTS } = require('../socket/events');
 const { todayCaracas, nowMinutesCaracas } = require('../utils/dateCaracas');
-const { sortByRoomRule } = require('../utils/queueOrder');
+const { sortByRoomRule, waitingOrder } = require('../utils/queueOrder');
 const appointmentService = require('./appointmentService');
 const notificationService = require('./notificationService');
 const { actorOf } = require('../utils/statusHistory');
@@ -148,6 +148,8 @@ class WaitingRoomService {
         queueEntry.position = (Number(last) || 0) + 1;
         queueEntry.joinedQueueAt = new Date();
         queueEntry.calledTime = null;
+        // Quien vuelve va al final de su grupo (DEC-04 / DEF-31)
+        queueEntry.metadata = { ...(queueEntry.metadata || {}), rejoinedAt: new Date().toISOString() };
         await queueEntry.save();
       } else if (['called', 'in_consultation', 'completed', 'no_show'].includes(queueEntry.status)) {
         const msg = {
@@ -313,11 +315,14 @@ class WaitingRoomService {
     const stats = await this._dayStats(doctorId, today);
 
     // Formatear para frontend. El turno sale del orden de la sala (DEF-22), no del número guardado
+    // Turno = lugar entre los que esperan (quien está en consulta no cuenta: va con 0), igual que
+    // "personas delante" del paciente y sus sillas
+    const inConsult = queue.filter((e) => e.status === 'in_consultation').length;
     const formattedQueue = queue.map((entry, index) => ({
       id: entry.id,
       appointmentId: entry.appointmentId || entry.appointment?.id,
       patientId: entry.patientId || entry.patient?.id,
-      position: index + 1,
+      position: entry.status === 'in_consultation' ? 0 : index + 1 - inConsult,
       status: entry.status,
       patient: {
         id: entry.patient.id,
@@ -839,20 +844,9 @@ class WaitingRoomService {
    */
   async getChairsVisualization(doctorId, maxChairs = 10) {
     const today = todayCaracas();
-    const queue = await WaitingQueue.findAll({
-      where: {
-        doctorId,
-        status: { [Op.in]: ['waiting', 'checked_in', 'called', 'in_consultation'] }
-      },
-      include: [
-        { model: User, as: 'patient', attributes: ['firstName', 'lastName'] },
-        { model: Appointment, as: 'appointment', where: { appointmentDate: today }, required: true }
-      ],
-      order: [['position', 'ASC']]
-    });
-    // DEF-22: silla = lugar en el orden de la sala (sin repetidos ni huecos)
-    // Quien está en consulta va en el consultorio, no en una silla
-    const ordered = sortByRoomRule(queue.filter((e) => e.status !== 'in_consultation'));
+    // DEF-22 / DEF-31: mismas personas y mismo orden que la lista del médico y "personas delante"
+    const queue = await WaitingQueue.getActiveQueue(doctorId, true, today);
+    const ordered = waitingOrder(queue);
 
     const chairs = [];
     for (let i = 1; i <= maxChairs; i++) {

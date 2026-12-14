@@ -336,7 +336,7 @@ const DoctorQueueDashboard = ({
 
                 return (
                   <div key={patient.id} className={`queue-item status-${patient.status} ${isCurrent ? 'active' : ''}`}>
-                    <div className="queue-position">#{patient.position}</div>
+                    <div className="queue-position">{isCurrent ? 'En consulta' : `#${patient.position}`}</div>
                     <div className="patient-avatar">
                       {patient.patient.initials}
                     </div>
