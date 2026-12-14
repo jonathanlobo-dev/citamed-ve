@@ -196,7 +196,7 @@ class AppointmentController {
       });
     } catch (error) {
       console.error('[AppointmentController] confirm error:', error);
-      res.status(400).json({
+      res.status(error.statusCode || 400).json({
         success: false,
         message: error.message
       });
@@ -225,7 +225,7 @@ class AppointmentController {
       });
     } catch (error) {
       console.error('[AppointmentController] cancel error:', error);
-      res.status(400).json({
+      res.status(error.statusCode || 400).json({
         success: false,
         message: error.message
       });
@@ -266,7 +266,7 @@ class AppointmentController {
       });
     } catch (error) {
       console.error('[AppointmentController] reschedule error:', error);
-      res.status(400).json({
+      res.status(error.statusCode || 400).json({
         success: false,
         message: error.message
       });

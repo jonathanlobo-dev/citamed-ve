@@ -111,8 +111,12 @@ async function getPublicProfile(doctorProfileId) {
   const profile = await getCompleteProfile(doctorProfileId);
 
   // Remover datos sensibles
+  // DEF-38: el usuario puede llegar como instancia de Sequelize (delete no le quita el campo);
+  // se pasa a objeto plano y solo se dejan los datos públicos
   if (profile.user) {
-    delete profile.user.email;
+    const u = typeof profile.user.toJSON === 'function' ? profile.user.toJSON() : { ...profile.user };
+    delete u.email;
+    profile.user = u;
   }
   // El registro copia el teléfono personal a phoneNumber: el paciente solo ve el número del consultorio (whatsappNumber)
   delete profile.phoneNumber;

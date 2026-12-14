@@ -102,7 +102,7 @@ async function getDoctorPatients(doctorId, { search = '', page = 1, limit = 20 }
           patientId,
           status: 'completed'
         },
-        order: [['appointmentDate', 'DESC'], ['appointmentTime', 'DESC']],
+        order: [['appointmentDate', 'DESC'], ['appointmentTime', 'DESC'], ['createdAt', 'DESC'], ['id', 'DESC']],
         attributes: ['id', 'appointmentDate', 'appointmentTime', 'diagnosis']
       });
 
@@ -114,7 +114,7 @@ async function getDoctorPatients(doctorId, { search = '', page = 1, limit = 20 }
           status: { [Op.in]: ['pending', 'confirmed'] },
           appointmentDate: { [Op.gte]: today }
         },
-        order: [['appointmentDate', 'ASC'], ['appointmentTime', 'ASC']],
+        order: [['appointmentDate', 'ASC'], ['appointmentTime', 'ASC'], ['createdAt', 'ASC'], ['id', 'ASC']],
         attributes: ['id', 'appointmentDate', 'appointmentTime', 'status']
       });
 
@@ -239,7 +239,7 @@ async function getPatientRecordForDoctor(patientId, doctorId, userRole) {
         required: false
       }
     ],
-    order: [['appointmentDate', 'DESC'], ['appointmentTime', 'DESC']]
+    order: [['appointmentDate', 'DESC'], ['appointmentTime', 'DESC'], ['createdAt', 'DESC'], ['id', 'DESC']]
   });
 
   // 3. Documentos emitidos por ese médico para ese paciente
@@ -509,7 +509,7 @@ async function getMyClinicalRecord(patientUserId) {
         required: false
       }
     ],
-    order: [['appointmentDate', 'DESC'], ['appointmentTime', 'DESC']]
+    order: [['appointmentDate', 'DESC'], ['appointmentTime', 'DESC'], ['createdAt', 'DESC'], ['id', 'DESC']]
   });
 
   // Limpieza estricta: garantizar que doctorNotes no exista en ningún nivel

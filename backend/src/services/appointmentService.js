@@ -594,6 +594,9 @@ class AppointmentService {
       throw new Error('Cita no encontrada');
     }
 
+    // DEF-35: solo el médico de la cita (o su asistente) o un admin
+    if (actor) this._assertDoctorOwnership(appointment, actor);
+
     if (appointment.status !== 'pending') {
       throw new Error('Solo se pueden confirmar citas pendientes');
     }
@@ -669,6 +672,7 @@ class AppointmentService {
     if (!found) {
       throw new Error('Cita no encontrada');
     }
+    if (actor) this._assertParticipant(found, actor);
 
     // DEF-24: mismo bloqueo que iniciar consulta, para que cancelar e iniciar a la vez no se crucen
     const aptDate = String(found.appointmentDate || '').slice(0, 10);
@@ -734,6 +738,8 @@ class AppointmentService {
     if (!originalAppointment) {
       throw new Error('Cita no encontrada');
     }
+
+    if (actor) this._assertParticipant(originalAppointment, actor);
 
     if (!originalAppointment.canBeRescheduled()) {
       throw new Error('Esta cita no puede ser reprogramada');
@@ -1094,6 +1100,24 @@ class AppointmentService {
       customHours: true,
       reason: override.reason
     };
+  }
+
+  /**
+   * DEF-35: solo el paciente de la cita, su médico (o la asistente que actúa por él) o un admin
+   * pueden cambiarla. Misma regla que para verla (GET /appointments/:id).
+   */
+  _assertParticipant(appointment, user) {
+    if (!user) {
+      const err = new Error('No autenticado');
+      err.statusCode = 401;
+      throw err;
+    }
+    if (user.role === 'admin') return true;
+    if (user.role === 'doctor' && appointment.doctorId === user.id) return true;
+    if (user.role === 'patient' && appointment.patientId === user.id) return true;
+    const err = new Error('No tienes acceso a esta cita');
+    err.statusCode = 403;
+    throw err;
   }
 
   _assertDoctorOwnership(appointment, user) {
