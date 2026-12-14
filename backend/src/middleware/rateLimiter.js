@@ -122,9 +122,15 @@ const generalLimiter = rateLimit({
  */
 // Por red y correo: varios pacientes en el mismo Wi-Fi no se bloquean entre sí,
 // pero los intentos contra una misma cuenta siguen limitados.
+// DEF-39: con correo, un solo contador por cuenta. Antes la clave era IP + correo y, detrás de los
+// intermediarios de Render/Cloudflare, la IP vista cambiaba entre peticiones: cada IP abría su propio
+// contador y el bloqueo llegaba tarde o se saltaba. Sin correo, se usa la IP real del cliente.
+const realClientIP = (req) => req.headers['cf-connecting-ip']
+  || req.headers['true-client-ip']
+  || getClientIP(req);
 const keyGeneratorAuth = (req) => {
   const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
-  return email ? `${getClientIP(req)}:${email}` : getClientIP(req);
+  return email ? `acct:${email}` : `ip:${realClientIP(req)}`;
 };
 // Consultas con sesión ya abierta (ver mi cuenta, cerrar sesión, renovar) no son intentos de acceso
 const AUTH_NOT_ATTEMPTS = ['/me', '/logout', '/refresh', '/refresh-token'];
