@@ -276,7 +276,7 @@ export default function EspacioClinicoPage() {
 
   const handlePaymentRecorded = (payment) => {
     setDrawerRecordPayment(false);
-    toast.success(`Cobro registrado exitosamente (Recibo ${payment.receiptNumber || ''})`);
+    toast.success(`Cobro registrado (Recibo ${payment.receiptNumber || ''})`);
     if (appointment?.id) {
       paymentService.getAppointmentSummary(appointment.id).then((res) => {
         if (res?.success) setPaymentSummary(res.data);
@@ -1432,7 +1432,7 @@ export default function EspacioClinicoPage() {
       setAiSuggestedLabs([]);
       setLabIndication('');
       setLabDiagnosis('');
-      toast.success('Orden de exámenes emitida exitosamente.');
+      toast.success('Orden de exámenes emitida.');
     } catch (err) {
       console.error('Error emitiendo orden de exámenes:', err);
       toast.error(err.response?.data?.message || 'Error al emitir orden de exámenes');
@@ -1460,7 +1460,7 @@ export default function EspacioClinicoPage() {
       });
       addIssuedDocument(res.data);
       setDrawerRestNote(false);
-      toast.success('Reposo médico emitido exitosamente.');
+      toast.success('Reposo médico emitido.');
     } catch (err) {
       console.error('Error emitiendo reposo:', err);
       toast.error(err.response?.data?.message || 'Error al emitir reposo');
@@ -1487,7 +1487,7 @@ export default function EspacioClinicoPage() {
       });
       addIssuedDocument(res.data);
       setDrawerCertificate(false);
-      toast.success('Constancia médica emitida exitosamente.');
+      toast.success('Constancia médica emitida.');
     } catch (err) {
       console.error('Error emitiendo constancia:', err);
       toast.error(err.response?.data?.message || 'Error al emitir constancia');
@@ -1515,7 +1515,7 @@ export default function EspacioClinicoPage() {
       });
       addIssuedDocument(res.data);
       setDrawerReport(false);
-      toast.success('Informe médico emitido exitosamente.');
+      toast.success('Informe médico emitido.');
     } catch (err) {
       console.error('Error emitiendo informe:', err);
       toast.error(err.response?.data?.message || 'Error al emitir informe');
@@ -1544,7 +1544,7 @@ export default function EspacioClinicoPage() {
       setDrawerAttachment(false);
       setAttachmentFile(null);
       setAttachmentTitle('');
-      toast.success('Archivo adjuntado exitosamente.');
+      toast.success('Archivo adjuntado.');
     } catch (err) {
       console.error('Error subiendo adjunto:', err);
       if (err.response?.status === 503) {

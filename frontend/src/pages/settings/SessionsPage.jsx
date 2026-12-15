@@ -75,7 +75,7 @@ const SessionsPage = () => {
     const result = await revokeAllSessions();
     setShowRevokeAllModal(false);
     if (result.success) {
-      toast.success(`${result.revokedCount} sesión(es) cerrada(s)`);
+      toast.success(`${result.revokedCount} ${result.revokedCount === 1 ? 'sesión cerrada' : 'sesiones cerradas'}`);
     } else {
       toast.error(result.error || 'Error al cerrar sesiones');
     }
@@ -127,7 +127,7 @@ const SessionsPage = () => {
                 Sesiones sospechosas detectadas
               </h3>
               <p className="text-sm text-yellow-700 mt-1">
-                Se detectaron {suspiciousSessions.length} sesión(es) desde ubicaciones
+                Se detectaron {suspiciousSessions.length} {suspiciousSessions.length === 1 ? 'sesión' : 'sesiones'} desde ubicaciones
                 inusuales. Si no las reconoces, ciérralas inmediatamente.
               </p>
             </div>
@@ -179,7 +179,7 @@ const SessionsPage = () => {
               {/* Acciones */}
               <div className="flex justify-between items-center mb-4">
                 <div className="text-sm text-gray-500">
-                  {sessions.length} dispositivo(s) conectado(s)
+                  {sessions.length} {sessions.length === 1 ? 'dispositivo conectado' : 'dispositivos conectados'}
                 </div>
                 <div className="flex gap-2">
                   <Button

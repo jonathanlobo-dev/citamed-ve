@@ -5,10 +5,10 @@
 
 :root {
   /* COLORES DE MARCA */
-  --color-primary: #00D4C4;
-  --color-primary-hover: #00BFA6;
+  --color-primary: #0F766E;
+  --color-primary-hover: #0B5F59;
   --color-primary-light: #33E0D4;
-  --color-primary-dark: #00A896;
+  --color-primary-dark: #0A4F4A;
   
   --color-secondary: #0B2D4A;
   --color-secondary-hover: #0F3A5F;

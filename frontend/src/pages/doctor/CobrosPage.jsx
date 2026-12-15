@@ -218,7 +218,7 @@ export default function CobrosPage() {
     try {
       const res = await paymentService.approve(id);
       if (res.success) {
-        setActionSuccess(`Pago aprobado exitosamente. Se emitió el recibo ${res.data?.receiptNumber || ''}.`);
+        setActionSuccess(`Pago aprobado. Se emitió el recibo ${res.data?.receiptNumber || ''}.`);
         loadTabData();
         setTimeout(() => setActionSuccess(null), 4000);
       }
@@ -268,7 +268,7 @@ export default function CobrosPage() {
     try {
       const res = await paymentService.voidPayment(id, voidReason.trim());
       if (res.success) {
-        setActionSuccess('Recibo anulado exitosamente. La consulta volvió a estado por cobrar.');
+        setActionSuccess('Recibo anulado. La consulta volvió a estado por cobrar.');
         setVoidingId(null);
         setVoidReason('');
         loadTabData();
@@ -450,7 +450,7 @@ export default function CobrosPage() {
                   <div className="bg-white border border-slate-200 rounded-2xl p-12 text-center text-slate-500 space-y-2">
                     <CheckCircle2 className="w-12 h-12 text-emerald-400 mx-auto mb-2" />
                     <h3 className="text-base font-bold text-slate-800">
-                      No tienes pagos por validar
+                      Todo al día: no tienes pagos por validar
                     </h3>
                     <p className="text-xs text-slate-500 max-w-md mx-auto">
                       Cuando un paciente reporte su pago por Pago Móvil, Transferencia o Zelle,

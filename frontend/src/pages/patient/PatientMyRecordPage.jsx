@@ -521,10 +521,10 @@ export default function PatientMyRecordPage() {
                     <div className="patient-my-consultation-footer">
                       <div className="text-xs text-slate-500">
                         {c.prescriptions?.length > 0 && (
-                          <span className="mr-3">💊 {c.prescriptions.length} récipe(s)</span>
+                          <span className="mr-3">💊 {c.prescriptions.length} {c.prescriptions.length === 1 ? 'récipe' : 'récipes'}</span>
                         )}
                         {c.medicalDocuments?.length > 0 && (
-                          <span>📄 {c.medicalDocuments.length} doc(s)</span>
+                          <span>📄 {c.medicalDocuments.length} {c.medicalDocuments.length === 1 ? 'documento' : 'documentos'}</span>
                         )}
                       </div>
                       <span className="patient-my-link-more">Ver detalles →</span>

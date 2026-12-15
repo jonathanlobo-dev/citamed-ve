@@ -213,7 +213,7 @@ const useDoctorReputation = (options = {}) => {
     try {
       const response = await reviewsService.recalculateRatings(docId);
       if (response.success) {
-        toast.success('Ratings recalculados exitosamente');
+        toast.success('Calificaciones recalculadas');
         // Recargar datos
         await fetchPublicReputation(docId);
         await fetchPublicStats(docId);

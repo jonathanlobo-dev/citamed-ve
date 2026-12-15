@@ -31,3 +31,9 @@ export function formatTime12(time) {
   const hour = h % 12 === 0 ? 12 : h % 12;
   return `${hour}:${String(m || 0).padStart(2, '0')} ${suffix}`;
 }
+
+/** Parentesco del contacto de emergencia: nunca mostrar el valor interno («other»). */
+export const RELATION_LABELS = {
+  spouse: 'Esposo/a', parent: 'Padre/Madre', child: 'Hijo/a', sibling: 'Hermano/a', friend: 'Amigo/a', other: 'Otro',
+};
+export const relationLabel = (value) => RELATION_LABELS[value] || value || '';

@@ -275,7 +275,7 @@ export default function RecordPaymentDrawer({
 
             <div>
               <h3 className="font-bold text-gray-900 text-base">
-                Cobro registrado exitosamente
+                Cobro registrado
               </h3>
               <p className="text-xs text-gray-600 mt-1">
                 Se ha generado el recibo oficial con código QR de verificación.

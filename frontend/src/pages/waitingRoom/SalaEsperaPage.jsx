@@ -68,17 +68,17 @@ const SalaEsperaPage = () => {
       pending: { label: 'Por confirmar', color: 'bg-amber-100 text-amber-800', icon: AlertCircle },
       scheduled: { label: 'Programada', color: 'bg-blue-100 text-blue-800', icon: Calendar },
       confirmed: { label: 'Confirmada', color: 'bg-green-100 text-green-800', icon: CheckCircle },
-      in_progress: { label: 'En Curso', color: 'bg-purple-100 text-purple-800', icon: Clock }
+      in_progress: { label: 'En Curso', color: 'bg-teal-100 text-teal-800', icon: Clock }
     };
     return configs[status] || configs.scheduled;
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-white to-teal-50">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-teal-50">
       <Navbar />
 
       {/* Hero Section */}
-      <section className="relative overflow-hidden bg-gradient-to-r from-purple-600 via-indigo-600 to-teal-600 py-16">
+      <section className="relative overflow-hidden bg-gradient-to-r from-[#0B2D4A] to-[#0F766E] py-16">
         <div className="absolute inset-0 opacity-20">
           <div className="absolute inset-0" style={{
             backgroundImage: 'radial-gradient(circle at 20% 80%, rgba(255,255,255,0.3) 0%, transparent 50%)',
@@ -120,7 +120,7 @@ const SalaEsperaPage = () => {
           {loading && (
             <div className="flex items-center justify-center py-20">
               <div className="text-center">
-                <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-purple-600 mx-auto mb-4"></div>
+                <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-teal-600 mx-auto mb-4"></div>
                 <p className="text-gray-600">Cargando tus citas de hoy...</p>
               </div>
             </div>
@@ -147,30 +147,30 @@ const SalaEsperaPage = () => {
               animate={{ opacity: 1, scale: 1 }}
               className="bg-white rounded-2xl shadow-xl p-12 text-center"
             >
-              <div className="w-24 h-24 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-6">
-                <Calendar className="w-12 h-12 text-purple-500" />
+              <div className="w-24 h-24 bg-teal-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                <Calendar className="w-12 h-12 text-teal-500" />
               </div>
               <h2 className="text-2xl font-bold text-gray-800 mb-3">
                 No tienes citas para hoy
               </h2>
               <p className="text-gray-600 mb-8 max-w-md mx-auto">
-                Cuando tengas una cita programada para hoy, podrás entrar a la sala de espera virtual y ver tu posición en tiempo real.
+                El día de tu cita, aquí verás tu turno y cuántas personas tienes delante, en vivo.
               </p>
 
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <button
                   onClick={() => navigate('/directorio')}
-                  className="px-6 py-3 bg-purple-600 text-white rounded-xl font-semibold hover:bg-purple-700 transition flex items-center justify-center gap-2"
+                  className="px-6 py-3 bg-[#0F766E] text-white rounded-xl font-semibold hover:bg-[#0B5F59] transition flex items-center justify-center gap-2"
                 >
                   <User className="w-5 h-5" />
-                  Buscar Medico
+                  Buscar médico
                 </button>
                 <button
                   onClick={() => navigate('/paciente/mis-citas')}
-                  className="px-6 py-3 border border-purple-300 text-purple-700 rounded-xl font-semibold hover:bg-purple-50 transition flex items-center justify-center gap-2"
+                  className="px-6 py-3 border border-slate-300 text-[#0B2D4A] rounded-xl font-semibold hover:bg-slate-50 transition flex items-center justify-center gap-2"
                 >
                   <Calendar className="w-5 h-5" />
-                  Ver Mis Citas
+                  Ver mis citas
                 </button>
               </div>
             </motion.div>
@@ -204,7 +204,7 @@ const SalaEsperaPage = () => {
                       <div className="flex flex-wrap items-start justify-between gap-4 mb-4">
                         {/* Info del Doctor */}
                         <div className="flex items-center gap-4">
-                          <div className="w-16 h-16 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-full flex items-center justify-center text-white text-xl font-bold">
+                          <div className="w-16 h-16 bg-gradient-to-br from-[#0B2D4A] to-[#0F766E] rounded-full flex items-center justify-center text-white text-xl font-bold">
                             {appointment.doctor?.firstName?.[0] || 'D'}
                             {appointment.doctor?.lastName?.[0] || 'R'}
                           </div>
@@ -228,16 +228,16 @@ const SalaEsperaPage = () => {
                       {/* Detalles */}
                       <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-6">
                         <div className="flex items-center gap-2 text-gray-600">
-                          <Clock className="w-5 h-5 text-purple-500" />
+                          <Clock className="w-5 h-5 text-teal-500" />
                           <span className="font-medium">{formatTime12(appointment.appointmentTime)}</span>
                         </div>
                         <div className="flex items-center gap-2 text-gray-600">
-                          <Users className="w-5 h-5 text-purple-500" />
+                          <Users className="w-5 h-5 text-teal-500" />
                           <span>Consulta #{appointment.appointmentNumber?.slice(-4) || '---'}</span>
                         </div>
                         {appointment.locationAddress && (
                           <div className="flex items-center gap-2 text-gray-600 col-span-2 md:col-span-1">
-                            <MapPin className="w-5 h-5 text-purple-500" />
+                            <MapPin className="w-5 h-5 text-teal-500" />
                             <span className="truncate">{appointment.locationAddress}</span>
                           </div>
                         )}
@@ -256,7 +256,7 @@ const SalaEsperaPage = () => {
                       ) : (
                       <button
                         onClick={() => handleEnterWaitingRoom(appointment.id)}
-                        className="w-full py-4 bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-xl font-bold text-lg hover:from-purple-700 hover:to-indigo-700 transition-all flex items-center justify-center gap-3 shadow-lg"
+                        className="w-full py-4 bg-[#0F766E] text-white rounded-xl font-bold text-lg hover:bg-[#0B5F59] transition-all flex items-center justify-center gap-3 shadow-lg"
                       >
                         <Armchair className="w-6 h-6" />
                         Entrar a Sala de Espera
@@ -269,8 +269,8 @@ const SalaEsperaPage = () => {
               })}
 
               {/* Info adicional */}
-              <div className="bg-purple-50 rounded-xl p-6 text-center">
-                <p className="text-purple-800">
+              <div className="bg-teal-50 rounded-xl p-6 text-center">
+                <p className="text-teal-800">
                   <strong>Consejo:</strong> Entra a la sala de espera 15 minutos antes de tu cita
                   para asegurar tu lugar en la cola virtual.
                 </p>

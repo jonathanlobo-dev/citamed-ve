@@ -427,7 +427,7 @@ function DirectorioMedicoPage() {
                   </div>
                   <button
                     onClick={() => navigate('/buscar')}
-                    className="hidden md:flex items-center gap-2 px-6 py-4 mr-2 bg-[#00A38F] text-white font-bold rounded-xl hover:bg-[#008F7D] transition-all"
+                    className="hidden md:flex items-center gap-2 px-6 py-4 mr-2 bg-[#00A38F] text-white font-bold rounded-xl hover:bg-[#0B5F59] transition-all"
                   >
                     <SlidersHorizontal className="w-5 h-5" />
                     Avanzada

@@ -156,7 +156,7 @@ const useReviews = (options = {}) => {
     try {
       const response = await reviewsService.createReview(reviewData);
       if (response.success) {
-        toast.success('¡Reseña publicada exitosamente!');
+        toast.success('¡Reseña publicada!');
         // Agregar al principio de la lista si estamos viendo reviews de este doctor
         if (doctorProfileId) {
           setReviews(prev => [response.data, ...prev]);
@@ -183,7 +183,7 @@ const useReviews = (options = {}) => {
     try {
       const response = await reviewsService.updateReview(reviewId, updates);
       if (response.success) {
-        toast.success('Reseña actualizada exitosamente');
+        toast.success('Reseña actualizada');
         setReviews(prev =>
           prev.map(r => r.id === reviewId ? { ...r, ...response.data } : r)
         );

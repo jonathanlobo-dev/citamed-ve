@@ -102,7 +102,7 @@ const DoctorReputationPage = () => {
         {/* Header */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Mi Reputacion</h1>
+            <h1 className="text-2xl font-bold text-gray-900">Mi reputación</h1>
             <p className="text-gray-600 mt-1">
               Gestiona tus resenas y sigue tu progreso
             </p>
@@ -156,7 +156,7 @@ const DoctorReputationPage = () => {
               <div className="bg-gray-50 rounded-lg p-4">
                 <div className="flex items-center gap-2 text-gray-500 mb-1">
                   <MessageSquare className="w-4 h-4" />
-                  <span className="text-sm">Total Resenas</span>
+                  <span className="text-sm">Total de reseñas</span>
                 </div>
                 <p className="text-2xl font-bold text-gray-900">
                   {stats?.total || 0}
@@ -192,7 +192,7 @@ const DoctorReputationPage = () => {
             <nav className="flex -mb-px">
               {[
                 { id: 'overview', label: 'Resumen', icon: TrendingUp },
-                { id: 'reviews', label: 'Resenas', icon: MessageSquare },
+                { id: 'reviews', label: 'Reseñas', icon: MessageSquare },
                 { id: 'breakdown', label: 'Desglose', icon: Target }
               ].map(tab => (
                 <button
@@ -422,7 +422,7 @@ const DoctorReputationPage = () => {
         {/* Requisitos de Niveles */}
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
           <h3 className="text-lg font-semibold text-gray-900 mb-4">
-            Niveles de Reputacion
+            Niveles de reputación
           </h3>
           <div className="grid gap-4 md:grid-cols-5">
             {[

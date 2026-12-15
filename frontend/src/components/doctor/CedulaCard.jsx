@@ -88,7 +88,7 @@ export default function CedulaCard({ cedula, editable, onSaved }) {
         <button
           type="submit"
           disabled={saving}
-          className="px-4 py-2.5 rounded-lg bg-[#00B9A5] text-white font-semibold text-sm disabled:opacity-60 inline-flex items-center gap-1.5"
+          className="px-4 py-2.5 rounded-lg bg-[#0F766E] text-white font-semibold text-sm disabled:opacity-60 inline-flex items-center gap-1.5"
         >
           {saving && <Loader2 className="w-4 h-4 animate-spin" />} Guardar
         </button>

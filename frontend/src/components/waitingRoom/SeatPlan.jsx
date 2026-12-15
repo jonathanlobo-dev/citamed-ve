@@ -116,7 +116,7 @@ export default function SeatPlan({ position, total, called: calledProp, inConsul
           type="button"
           onClick={arrive}
           disabled={sending}
-          className={`w-full flex items-center justify-center gap-2 rounded-xl py-3.5 min-h-[44px] text-base font-bold text-white shadow-md disabled:opacity-60 ${called ? 'bg-emerald-600 hover:bg-emerald-700 animate-pulse' : 'bg-[#00B9A5] hover:bg-[#00a593]'}`}
+          className={`w-full flex items-center justify-center gap-2 rounded-xl py-3.5 min-h-[44px] text-base font-bold text-white shadow-md disabled:opacity-60 ${called ? 'bg-emerald-600 hover:bg-emerald-700 animate-pulse' : 'bg-[#0F766E] hover:bg-[#0B5F59]'}`}
         >
           <MapPin className="w-5 h-5" />
           {sending ? 'Avisando...' : called ? 'Ya voy' : 'Ya estoy en el consultorio'}

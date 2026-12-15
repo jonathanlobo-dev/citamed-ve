@@ -184,7 +184,7 @@ const useDoctorProfile = (options = {}) => {
           }
           return next;
         });
-        toast.success('Perfil actualizado exitosamente');
+        toast.success('Perfil actualizado');
         await fetchCompleteness();
       } else {
         toast.error(response.message || 'Error al actualizar perfil');
@@ -209,7 +209,7 @@ const useDoctorProfile = (options = {}) => {
       const response = await doctorService.updateLocation(locationData);
       if (response.success) {
         setProfile(prev => ({ ...prev, ...response.data }));
-        toast.success('Ubicación actualizada exitosamente');
+        toast.success('Ubicación actualizada');
         await fetchCompleteness();
       } else {
         toast.error(response.message || 'Error al actualizar ubicación');

@@ -57,6 +57,7 @@ import {
 import usePatientProfile from '../../hooks/usePatientProfile';
 import patientService from '../../services/patientService';
 import Navbar from '../../components/common/Navbar/Navbar';
+import { relationLabel } from '../../utils/appointmentLabels';
 
 // Componente de Barra de Progreso
 const ProgressBar = ({ percentage }) => (
@@ -715,7 +716,7 @@ const PatientProfilePage = () => {
                       className="flex items-center gap-2 bg-red-500/30 backdrop-blur-sm px-4 py-2 rounded-xl border border-red-400/30"
                     >
                       <AlertTriangle className="w-5 h-5 text-red-300" />
-                      <span className="font-medium">{criticalAllergies.length} alergia(s) crítica(s)</span>
+                      <span className="font-medium">{criticalAllergies.length} {criticalAllergies.length === 1 ? 'alergia crítica' : 'alergias críticas'}</span>
                     </motion.div>
                   )}
                   {chronicConditions.length > 0 && (
@@ -726,7 +727,7 @@ const PatientProfilePage = () => {
                       className="flex items-center gap-2 bg-orange-500/30 backdrop-blur-sm px-4 py-2 rounded-xl border border-orange-400/30"
                     >
                       <Activity className="w-5 h-5 text-orange-300" />
-                      <span className="font-medium">{chronicConditions.length} condición(es) crónica(s)</span>
+                      <span className="font-medium">{chronicConditions.length} {chronicConditions.length === 1 ? 'condición crónica' : 'condiciones crónicas'}</span>
                     </motion.div>
                   )}
                   {activeMeds.length > 0 && (
@@ -737,7 +738,7 @@ const PatientProfilePage = () => {
                       className="flex items-center gap-2 bg-blue-500/30 backdrop-blur-sm px-4 py-2 rounded-xl border border-blue-400/30"
                     >
                       <Pill className="w-5 h-5 text-blue-300" />
-                      <span className="font-medium">{activeMeds.length} medicamento(s) activo(s)</span>
+                      <span className="font-medium">{activeMeds.length} {activeMeds.length === 1 ? 'medicamento activo' : 'medicamentos activos'}</span>
                     </motion.div>
                   )}
                 </div>
@@ -801,14 +802,14 @@ const PatientProfilePage = () => {
                 <HealthSummaryCard
                   title="Alergias"
                   value={allergies.length}
-                  subtitle={criticalAllergies.length > 0 ? `${criticalAllergies.length} crítica(s)` : 'Ninguna crítica'}
+                  subtitle={criticalAllergies.length > 0 ? `${criticalAllergies.length} ${criticalAllergies.length === 1 ? 'crítica' : 'críticas'}` : 'Ninguna crítica'}
                   icon={AlertTriangle}
                   color={criticalAllergies.length > 0 ? 'red' : 'green'}
                 />
                 <HealthSummaryCard
                   title="Condiciones"
                   value={medicalHistory.length}
-                  subtitle={chronicConditions.length > 0 ? `${chronicConditions.length} crónica(s)` : 'Sin crónicas'}
+                  subtitle={chronicConditions.length > 0 ? `${chronicConditions.length} ${chronicConditions.length === 1 ? 'crónica' : 'crónicas'}` : 'Sin crónicas'}
                   icon={Heart}
                   color={chronicConditions.length > 0 ? 'orange' : 'teal'}
                 />
@@ -1085,7 +1086,7 @@ const PatientProfilePage = () => {
                     <p className="font-semibold text-gray-900">{profile.emergencyContactName}</p>
                     <p className="text-gray-600">{profile.emergencyContactPhone}</p>
                     {profile.emergencyContactRelationship && (
-                      <p className="text-sm text-gray-500">Relación: {profile.emergencyContactRelationship}</p>
+                      <p className="text-sm text-gray-500">Relación: {relationLabel(profile.emergencyContactRelationship)}</p>
                     )}
                   </div>
                 ) : (
@@ -1355,7 +1356,7 @@ const PatientProfilePage = () => {
                     navigator.clipboard.writeText(window.location.href);
                     setShowQRModal(false);
                   }}
-                  className="w-full flex items-center justify-center gap-2 bg-teal-500 text-white px-4 py-3 rounded-xl font-medium hover:bg-teal-600 transition-colors"
+                  className="w-full flex items-center justify-center gap-2 bg-teal-700 text-white px-4 py-3 rounded-xl font-medium hover:bg-teal-800 transition-colors"
                 >
                   <Copy className="w-4 h-4" />
                   Copiar enlace

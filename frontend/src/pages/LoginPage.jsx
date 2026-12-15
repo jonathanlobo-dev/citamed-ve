@@ -11,6 +11,7 @@ import toast from 'react-hot-toast';
 import TurnstileWidget from '../components/common/TurnstileWidget';
 
 import { turnstilePending, TURNSTILE_PENDING_MESSAGE } from '../utils/turnstile';
+import BrandLogo from '../components/common/BrandLogo';
 function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -202,10 +203,10 @@ function LoginPage() {
 
         <div className="bg-white rounded-2xl shadow-2xl p-8">
           <div className="text-center mb-8">
-            <h1 className="text-3xl font-extrabold text-primary mb-2">
-              Cita<span className="text-accent">Med</span>
+            <h1 className="mb-2 flex justify-center">
+              <BrandLogo textClassName="text-3xl" />
             </h1>
-            <p className="text-gray-600">Iniciar Sesión</p>
+            <p className="text-gray-600">Inicia sesión</p>
           </div>
 
           {errors.general && (
@@ -225,7 +226,7 @@ function LoginPage() {
           <form onSubmit={handleSubmit} className="space-y-6">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Correo Electrónico
+                Correo electrónico
               </label>
               <div className="relative">
                 <Mail className={`absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 ${errors.email ? 'text-red-400' : 'text-gray-400'}`} />

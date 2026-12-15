@@ -111,7 +111,7 @@ export default function CitaConfirmacionPage() {
       setActionLoading(true);
       const res = await publicService.confirmAppointment(token, 'whatsapp');
       if (res.success) {
-        toast.success('¡Asistencia confirmada exitosamente!');
+        toast.success('¡Asistencia confirmada!');
         setAppointment((prev) => ({
           ...prev,
           confirmedVia: 'whatsapp'

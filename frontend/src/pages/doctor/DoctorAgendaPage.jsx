@@ -1,6 +1,6 @@
 /**
  * DoctorAgendaPage - CITAMED.VE
- * Semana 3 + Semana 4 - Mi Agenda Médica
+ * Semana 3 + Semana 4 - Mi agenda
  *
  * Pestaña 1: Citas y Pre-Citas (consultar pacientes, confirmar solicitudes, cancelar turnos)
  * Pestaña 2: Configurar Disponibilidad (días de atención, bloques horarios, duración)
@@ -388,7 +388,7 @@ function DoctorAgendaPage() {
   const handleConfirmAppointment = async (id) => {
     try {
       await appointmentService.confirm(id);
-      toast.success('¡Cita confirmada exitosamente!');
+      toast.success('¡Cita confirmada!');
       fetchAppointments();
     } catch (err) {
       console.error('Error confirming appointment:', err);
@@ -461,7 +461,7 @@ function DoctorAgendaPage() {
     if (!(await confirmar({ titulo: 'Anular récipe', mensaje: '¿Seguro que deseas anular este récipe? Esta acción no se puede deshacer.', aceptar: 'Anular', peligro: true }))) return;
     try {
       await prescriptionAPI.void(prescriptionId);
-      toast.success('Récipe anulado exitosamente');
+      toast.success('Récipe anulado');
       const res = await prescriptionAPI.getByAppointment(appointmentId);
       setAppointmentPrescriptions((prev) => ({ ...prev, [appointmentId]: res.data?.data || [] }));
     } catch (err) {
@@ -659,7 +659,7 @@ function DoctorAgendaPage() {
     try {
       const response = await doctorService.setAvailability(schedules);
       if (response.success) {
-        setSuccess(response.message || 'Disponibilidad guardada exitosamente');
+        setSuccess(response.message || 'Disponibilidad guardada');
         toast.success('Disponibilidad guardada');
       } else {
         setError(response.message || 'Error al guardar la disponibilidad');
@@ -683,7 +683,7 @@ function DoctorAgendaPage() {
           <div>
           <h1 className="text-3xl font-bold text-gray-800 flex items-center gap-3">
             <Calendar className="h-8 w-8 text-primary" />
-            Mi Agenda Médica
+            Mi agenda
           </h1>
           <p className="text-gray-600 mt-1">
             Gestiona tus citas programadas y configura los horarios de atención para tus pacientes.
@@ -1375,7 +1375,7 @@ function DoctorAgendaPage() {
                           {pendingCountInDay > 0 && (
                             <span
                               className="w-2 h-2 rounded-full bg-amber-500 animate-pulse"
-                              title={`${pendingCountInDay} solicitud(es) pendiente(s)`}
+                              title={`${pendingCountInDay} ${pendingCountInDay === 1 ? 'solicitud pendiente' : 'solicitudes pendientes'}`}
                             />
                           )}
                         </div>

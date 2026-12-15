@@ -29,6 +29,7 @@ import './PatientWaitingRoomPage.css';
 import { doctorTitle } from '../../utils/doctorTitle';
 import PushOptIn from '../../components/common/PushOptIn';
 import { displayAddress } from '../../utils/clinicAddress';
+import { formatTime12 } from '../../utils/appointmentLabels';
 
 const API_URL = import.meta.env.VITE_SOCKET_URL || (import.meta.env.VITE_API_URL || '').replace(/\/api\/?$/, '') || 'http://localhost:5000';
 
@@ -688,7 +689,7 @@ const PatientWaitingRoomPage = () => {
           <div className="mb-6 rounded-2xl border border-slate-200 bg-white p-6 text-center">
             <p className="text-xl font-bold text-[#0D304B]">No pudimos cargar tu sala</p>
             <p className="mt-1 text-sm text-slate-700">Revisa tu conexión. Tu lugar no cambia mientras tanto.</p>
-            <button type="button" onClick={() => window.location.reload()} className="mt-4 min-h-[44px] rounded-xl bg-[#00B9A5] px-5 py-3 font-bold text-white">
+            <button type="button" onClick={() => window.location.reload()} className="mt-4 min-h-[44px] rounded-xl bg-[#0F766E] px-5 py-3 font-bold text-white">
               Reintentar
             </button>
           </div>
@@ -720,7 +721,7 @@ const PatientWaitingRoomPage = () => {
                   </div>
                   <div className="detail-item">
                     <span className="detail-label">Hora programada</span>
-                    <span className="detail-value highlight">{appointment.appointmentTime}</span>
+                    <span className="detail-value highlight">{formatTime12(appointment.appointmentTime)}</span>
                   </div>
                 </div>
               </div>
@@ -769,7 +770,7 @@ const PatientWaitingRoomPage = () => {
                 {rejoining ? 'Volviendo...' : 'Volver a la sala'}
               </button>
             )}
-            <Link to="/paciente/mis-citas" className="mt-4 inline-block rounded-xl bg-[#00B9A5] px-5 py-3 font-bold text-white">Ir a Mis citas</Link>
+            <Link to="/paciente/mis-citas" className="mt-4 inline-block rounded-xl bg-[#0F766E] px-5 py-3 font-bold text-white">Ir a Mis citas</Link>
           </div>
         ) : (
           /* Vista Post Check-in - En cola */
@@ -787,7 +788,7 @@ const PatientWaitingRoomPage = () => {
                 <p className="text-xl font-bold text-emerald-800">Consulta finalizada</p>
                 <p className="mt-1 text-sm text-slate-700">Gracias por venir. Tus documentos quedan guardados en Mi historia.</p>
                 <div className="mt-4 flex flex-col sm:flex-row gap-2 justify-center">
-                  <Link to={`/paciente/mi-historia?consulta=${appointmentId}`} className="rounded-xl bg-[#00B9A5] px-5 py-3 font-bold text-white">Ver esta consulta</Link>
+                  <Link to={`/paciente/mi-historia?consulta=${appointmentId}`} className="rounded-xl bg-[#0F766E] px-5 py-3 font-bold text-white">Ver esta consulta</Link>
                   <Link to="/paciente/mis-citas" className="rounded-xl border-2 border-slate-300 bg-white px-5 py-3 font-bold text-[#0D304B]">Calificar en Mis citas</Link>
                 </div>
               </div>
@@ -923,7 +924,7 @@ const PatientWaitingRoomPage = () => {
                     </svg>
                     <div>
                       <span className="row-label">Hora programada</span>
-                      <span className="row-value">{appointment.appointmentTime}</span>
+                      <span className="row-value">{formatTime12(appointment.appointmentTime)}</span>
                     </div>
                   </div>
                   <div className="info-row">
@@ -989,7 +990,7 @@ const PatientWaitingRoomPage = () => {
                   )}
                   {!consultationStarted && (
                     <button onClick={handleCancelTurn} className="btn-cancel">
-                      Cancelar turno
+                      Salir de la sala (no cancela tu cita)
                     </button>
                   )}
                 </div>

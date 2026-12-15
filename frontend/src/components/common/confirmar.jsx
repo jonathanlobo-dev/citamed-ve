@@ -59,7 +59,7 @@ export function ConfirmarHost() {
           <button ref={cancelarRef} type="button" onClick={() => responder(false)} className="outline-none focus-visible:ring-2 focus-visible:ring-slate-400/60 px-4 py-2.5 rounded-xl text-sm font-medium border border-slate-200 text-slate-700 hover:bg-slate-100">
             {pedido.cancelar ?? 'Cancelar'}
           </button>
-          <button ref={aceptarRef} type="button" onClick={() => responder(true)} className={`outline-none focus-visible:ring-2 focus-visible:ring-offset-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white ${pedido.peligro ? 'bg-rose-600 hover:bg-rose-500 focus-visible:ring-rose-400/60' : 'bg-teal-600 hover:bg-teal-500 focus-visible:ring-teal-400/60'}`}>
+          <button ref={aceptarRef} type="button" onClick={() => responder(true)} className={`outline-none focus-visible:ring-2 focus-visible:ring-offset-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white ${pedido.peligro ? 'bg-rose-600 hover:bg-rose-500 focus-visible:ring-rose-400/60' : 'bg-teal-700 hover:bg-teal-800 focus-visible:ring-teal-400/60'}`}>
             {pedido.aceptar ?? 'Aceptar'}
           </button>
         </div>

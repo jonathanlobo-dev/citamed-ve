@@ -24,7 +24,7 @@ export default function VerificarCodigoPage() {
         <span className="w-12 h-12 rounded-xl flex items-center justify-center mb-4" style={{ backgroundColor: '#E0F5F2', color: '#0D304B' }}>
           <ShieldCheck className="w-6 h-6" />
         </span>
-        <h1 className="text-2xl font-bold" style={{ color: '#0D304B' }}>Verificar un documento</h1>
+        <h1 className="text-2xl font-bold" style={{ color: '#0D304B' }}>¿Este récipe es real?</h1>
         <p className="mt-2 text-sm text-slate-600">
           Escribe el código que aparece junto al QR del récipe, informe, constancia o recibo.
           Te diremos si es auténtico, quién lo emitió y si está vigente o anulado.

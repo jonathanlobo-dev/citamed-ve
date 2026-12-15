@@ -61,7 +61,7 @@ function Navbar() {
             size="sm"
             onClick={() => scrollToSection('registro')}
           >
-            Iniciar Sesión
+            Iniciar sesión
           </Button>
           <Button 
             variant="primary" 
@@ -99,7 +99,7 @@ function Navbar() {
               fullWidth
               onClick={() => scrollToSection('registro')}
             >
-              Iniciar Sesión
+              Iniciar sesión
             </Button>
             <Button 
               variant="primary" 

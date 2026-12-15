@@ -23,6 +23,7 @@ import Navbar from '../../components/common/Navbar/Navbar';
 import PlanFeatureGate from '../../components/common/PlanFeatureGate';
 import ExpenseDrawer from '../../components/reports/ExpenseDrawer';
 import doctorFinanceService from '../../services/doctorFinanceService';
+import { plural } from '../../utils/plural';
 import {
   currentMonthCaracas,
   shiftMonth,
@@ -229,14 +230,21 @@ function ReportesContent() {
               </p>
             )}
 
+            {report.income.count > 0 && (
+              <p className={`text-lg font-semibold mb-2 ${profitNegative ? 'text-red-700' : 'text-slate-900'}`}>
+                {profitNegative
+                  ? `Este período gastaste ${formatUsd(Math.abs(report.profit.totalUsd))} más de lo que cobraste`
+                  : `Te quedaron ${formatUsd(report.profit.totalUsd)} de utilidad`}
+              </p>
+            )}
             <p className="text-sm text-slate-500 mb-3">
               Período: <strong className="text-slate-800">{periodText}</strong>
               {report.rate && <> · Tasa BCV guardada: <strong className="text-slate-800">{formatVes(report.rate)}</strong></>}
             </p>
 
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
-              <KpiCard icon={TrendingUp} tone="green" title="Ingresos cobrados" usd={report.income.totalUsd} ves={report.income.totalVes} hint={`${report.income.count} cobro(s) aprobado(s)`} />
-              <KpiCard icon={TrendingDown} tone="red" title="Egresos" usd={report.expenses.totalUsd} ves={report.expenses.totalVes} hint={`${report.expenses.count} egreso(s)`} />
+              <KpiCard icon={TrendingUp} tone="green" title="Ingresos cobrados" usd={report.income.totalUsd} ves={report.income.totalVes} hint={plural(report.income.count, 'cobro aprobado', 'cobros aprobados')} />
+              <KpiCard icon={TrendingDown} tone="red" title="Egresos" usd={report.expenses.totalUsd} ves={report.expenses.totalVes} hint={plural(report.expenses.count, 'egreso')} />
               <KpiCard
                 icon={Wallet}
                 tone={profitNegative ? 'red' : 'primary'}
@@ -251,7 +259,7 @@ function ReportesContent() {
                 title="Por cobrar"
                 usd={report.receivable.totalUsd}
                 ves={report.receivable.totalVes}
-                hint={`${report.receivable.count} consulta(s)${report.pendingValidation.count ? ` · ${report.pendingValidation.count} pago(s) por validar` : ''}`}
+                hint={`${plural(report.receivable.count, 'consulta')}${report.pendingValidation.count ? ` · ${plural(report.pendingValidation.count, 'pago por validar', 'pagos por validar')}` : ''}`}
               />
             </div>
 

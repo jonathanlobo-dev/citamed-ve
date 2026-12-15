@@ -7,6 +7,7 @@
 
 import { useState, useEffect } from 'react';
 import './DoctorQueueDashboard.css';
+import { formatTime12 } from '../../utils/appointmentLabels';
 
 const DoctorQueueDashboard = ({
   queue = [],
@@ -165,7 +166,7 @@ const DoctorQueueDashboard = ({
                 <div className="patient-details">
                   <span className="patient-name">{currentPatient.patient.name}</span>
                   <span className="appointment-time">
-                    Cita: {currentPatient.appointmentTime}
+                    Cita: {formatTime12(currentPatient.appointmentTime)}
                   </span>
                   <span className="patient-status-badge in-consultation">👨‍⚕️ En consulta</span>
                 </div>
@@ -208,7 +209,7 @@ const DoctorQueueDashboard = ({
                         {currentPatientHistory.history.map((past) => (
                           <div key={past.id} className="past-consultation-item">
                             <div className="past-consultation-top">
-                              <strong>{past.appointmentDate} · {past.appointmentTime}</strong>
+                              <strong>{past.appointmentDate} · {formatTime12(past.appointmentTime)}</strong>
                               <span className="past-reason">{past.reasonForVisit || 'Consulta general'}</span>
                             </div>
                             {past.diagnosis && (
@@ -270,7 +271,7 @@ const DoctorQueueDashboard = ({
                   <span className="patient-name">{calledPatient.patient.name}</span>
                   <span className="status-called">📢 Paciente llamado al consultorio</span>
                   {calledPatient.isCheckedIn && <span className="text-sm font-semibold text-emerald-700">✅ El paciente avisó: ya va</span>}
-                  <span className="appointment-time">Cita: {calledPatient.appointmentTime}</span>
+                  <span className="appointment-time">Cita: {formatTime12(calledPatient.appointmentTime)}</span>
                   {/* Regla de la sala (13/12): tras 10 min llamado sin entrar, se sugiere qué hacer */}
                   {calledPatient.calledAt && Date.now() - new Date(calledPatient.calledAt).getTime() > 10 * 60 * 1000 && (
                     <span className="text-sm font-semibold text-amber-700">Lleva más de 10 min llamado. Si no llega, puedes marcarlo como No asistió.</span>
@@ -342,7 +343,7 @@ const DoctorQueueDashboard = ({
                     </div>
                     <div className="patient-info">
                       <span className="patient-name">{patient.patient.name}</span>
-                      <span className="appointment-time">{patient.appointmentTime}</span>
+                      <span className="appointment-time">{formatTime12(patient.appointmentTime)}</span>
                     </div>
                     <div className="queue-status">
                       {getPatientStatusBadge(patient.status)}

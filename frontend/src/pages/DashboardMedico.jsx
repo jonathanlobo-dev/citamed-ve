@@ -18,6 +18,7 @@ import useDoctorProfile from '../hooks/useDoctorProfile';
 import { FEATURES } from '../config/features';
 import DoctorShell from '../components/doctor/DoctorShell';
 import { buildSetupTasks } from '../components/doctor/setupTasks';
+import { doctorTitle, genderOf } from '../utils/doctorTitle';
 
 const NAVY = '#0D304B';
 const TEAL = '#00B9A5';
@@ -75,7 +76,9 @@ function DashboardMedico() {
 
   const firstName = profile?.firstName || user?.profile?.firstName || user?.firstName || '';
   const lastName = profile?.lastName || user?.profile?.lastName || user?.lastName || '';
-  const fullName = `${firstName} ${lastName}`.trim() || 'Doctor';
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? 'Buenos días' : hour < 19 ? 'Buenas tardes' : 'Buenas noches';
+  const greetName = `${doctorTitle(genderOf(user) || genderOf(profile))} ${lastName || firstName}`.trim();
   // La especialidad puede venir como texto (sesión) o como objeto { name } (perfil)
   const specialtyOf = (s) => (s && typeof s === 'object' ? s.name : s);
   const specialty = specialtyOf(profile?.specialty) || specialtyOf(user?.profile?.specialty) || 'Medicina general';
@@ -100,7 +103,7 @@ function DashboardMedico() {
           <section className="bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col md:flex-row">
             <div className="flex-1 p-6 md:p-7">
               <p className="text-[11px] font-semibold tracking-wider" style={{ color: TEAL }}>TU ESPACIO MÉDICO</p>
-              <h1 className="mt-2 text-2xl md:text-3xl font-bold" style={{ color: NAVY }}>Hola, {fullName}</h1>
+              <h1 className="mt-2 text-2xl md:text-3xl font-bold" style={{ color: NAVY }}>{greeting}, {greetName}</h1>
               <p className="mt-2 text-sm text-slate-600">
                 {pendingTasks > 0 ? 'Prepara tu consultorio para empezar.' : 'Tu consultorio está listo para recibir pacientes.'}
                 <br />Organiza tu consultorio desde un solo lugar.

@@ -19,13 +19,13 @@ import { DoctorWizard } from '../components/auth/DoctorWizard';
 const ROLES = [
   {
     id: 'patient',
-    name: 'Paciente',
+    name: 'Soy paciente',
     icon: User,
-    color: 'text-blue-600',
-    bgColor: 'bg-blue-50',
-    borderColor: 'border-blue-200',
-    hoverBorder: 'hover:border-blue-400',
-    description: 'Agenda citas y consulta médicos',
+    color: 'text-teal-600',
+    bgColor: 'bg-teal-50',
+    borderColor: 'border-teal-200',
+    hoverBorder: 'hover:border-teal-400',
+    description: 'Gratis, siempre. Agenda citas y consulta médicos',
     features: [
       'Busca médicos por especialidad',
       'Agenda citas online',
@@ -35,7 +35,7 @@ const ROLES = [
   },
   {
     id: 'doctor',
-    name: 'Médico',
+    name: 'Soy médico',
     icon: Stethoscope,
     color: 'text-teal-600',
     bgColor: 'bg-teal-50',
@@ -59,10 +59,10 @@ function RoleSelector({ onSelect }) {
     <div className="w-full max-w-4xl mx-auto">
       <div className="text-center mb-10">
         <h1 className="text-3xl md:text-4xl font-bold text-gray-800 mb-3">
-          Crea tu cuenta en <span className="text-primary">CitaMed</span>
+          ¿Cómo vas a usar <span className="text-primary">CitaMed</span>?
         </h1>
         <p className="text-gray-600 text-lg">
-          Selecciona el tipo de cuenta que deseas crear
+          Elige tu tipo de cuenta
         </p>
       </div>
 

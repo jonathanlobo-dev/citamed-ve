@@ -7,6 +7,7 @@
 
 import { useState, useEffect } from 'react';
 import './PatientPositionCard.css';
+import { formatTime12 } from '../../utils/appointmentLabels';
 
 const PatientPositionCard = ({
   position,
@@ -111,7 +112,7 @@ const PatientPositionCard = ({
           </svg>
           <div className="detail-content">
             <span className="detail-label">Hora de cita</span>
-            <span className="detail-value">{appointmentTime}</span>
+            <span className="detail-value">{formatTime12(appointmentTime)}</span>
           </div>
         </div>
       </div>
@@ -151,7 +152,7 @@ const PatientPositionCard = ({
 
         {['waiting', 'checked_in'].includes(status) && onCancelTurn && (
           <button onClick={onCancelTurn} className="btn btn-secondary btn-cancel">
-            Cancelar turno
+            Salir de la sala (no cancela tu cita)
           </button>
         )}
       </div>

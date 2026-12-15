@@ -202,7 +202,7 @@ export default function DocumentUploadPage() {
             <div>
               <h3 className="font-semibold text-green-800">¡Cuenta Verificada!</h3>
               <p className="text-green-700 mt-1">
-                Tu cuenta ha sido verificada exitosamente. Ahora apareces con el badge de Médico Verificado
+                Tu cuenta está verificada. Ya apareces con el sello Médico verificado
                 en el directorio y tus pacientes pueden confiar en tus credenciales.
               </p>
             </div>

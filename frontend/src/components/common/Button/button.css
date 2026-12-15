@@ -79,20 +79,20 @@
    VARIANTS - PRIMARY (Turquesa)
    ======================================== */
 .btn-primary {
-  background: #00D4C4;
+  background: #0F766E;
   color: white;
-  border-color: #00D4C4;
+  border-color: #0F766E;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #00BFA6;
-  border-color: #00BFA6;
+  background: #0B5F59;
+  border-color: #0B5F59;
   transform: translateY(-2px);
-  box-shadow: 0 10px 25px -5px rgba(0, 212, 196, 0.4);
+  box-shadow: 0 10px 25px -5px rgba(15, 118, 110, 0.35);
 }
 
 .btn-primary:active:not(:disabled) {
-  background: #00A896;
+  background: #0A4F4A;
 }
 
 /* ========================================
@@ -115,14 +115,14 @@
    VARIANTS - SUCCESS (Verde)
    ======================================== */
 .btn-success {
-  background: #00BFA6;
+  background: #0B5F59;
   color: white;
-  border-color: #00BFA6;
+  border-color: #0B5F59;
 }
 
 .btn-success:hover:not(:disabled) {
-  background: #00A896;
-  border-color: #00A896;
+  background: #0A4F4A;
+  border-color: #0A4F4A;
   transform: translateY(-2px);
   box-shadow: 0 10px 25px -5px rgba(0, 191, 166, 0.4);
 }
@@ -188,7 +188,7 @@
   background: #128C7E;
   border-color: #128C7E;
   transform: translateY(-2px);
-  box-shadow: 0 10px 25px -5px rgba(37, 211, 102, 0.4);
+  box-shadow: 0 10px 25px -5px rgba(15, 118, 110, 0.35);
 }
 
 /* ========================================
@@ -196,12 +196,12 @@
    ======================================== */
 .btn-outline {
   background: transparent;
-  color: #00D4C4;
-  border-color: #00D4C4;
+  color: #0F766E;
+  border-color: #0F766E;
 }
 
 .btn-outline:hover:not(:disabled) {
-  background: #00D4C4;
+  background: #0F766E;
   color: white;
   transform: translateY(-2px);
 }
@@ -225,14 +225,14 @@
    ======================================== */
 .btn-link {
   background: transparent;
-  color: #00D4C4;
+  color: #0F766E;
   border-color: transparent;
   text-decoration: underline;
   padding: 0;
 }
 
 .btn-link:hover:not(:disabled) {
-  color: #00BFA6;
+  color: #0B5F59;
   text-decoration: none;
   transform: none;
 }

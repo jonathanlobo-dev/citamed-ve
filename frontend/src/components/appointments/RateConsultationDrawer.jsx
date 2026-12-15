@@ -96,7 +96,7 @@ export default function RateConsultationDrawer({ appointment, onClose, onRated }
           type="button"
           onClick={submit}
           disabled={!complete || saving}
-          className="w-full rounded-lg bg-[#00B9A5] py-3 font-bold text-white disabled:opacity-50"
+          className="w-full rounded-lg bg-[#0F766E] py-3 font-bold text-white disabled:opacity-50"
         >
           {saving ? 'Guardando...' : complete ? 'Enviar calificación' : 'Marca las estrellas de cada punto'}
         </button>

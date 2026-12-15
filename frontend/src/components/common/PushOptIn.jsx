@@ -52,7 +52,7 @@ const PushOptIn = ({ className = '' }) => {
           {on ? 'Avisos activos en este teléfono, aunque cierres CitaMed' : 'Activa los avisos en este teléfono para recibirlos aunque cierres CitaMed'}
         </p>
         <button type="button" onClick={toggle} disabled={busy}
-          className={`shrink-0 rounded-lg px-3 py-2 text-xs font-bold ${on ? 'border border-emerald-300 bg-white text-emerald-800' : 'bg-[#00B9A5] text-white'} disabled:opacity-60`}>
+          className={`shrink-0 rounded-lg px-3 py-2 text-xs font-bold ${on ? 'border border-emerald-300 bg-white text-emerald-800' : 'bg-[#0F766E] text-white'} disabled:opacity-60`}>
           {busy ? '...' : on ? 'Desactivar' : 'Activar avisos'}
         </button>
       </div>

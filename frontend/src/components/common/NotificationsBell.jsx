@@ -183,7 +183,7 @@ export default function NotificationsBell({ tone = 'light' }) {
             </div>
             <p id="turn-alert-title" className="mt-4 text-2xl font-extrabold text-[#0D304B]">{turnAlert.title}</p>
             <p className="mt-2 text-slate-600">{turnAlert.body}</p>
-            <button type="button" onClick={() => closeTurn(true)} className="mt-6 w-full rounded-xl bg-[#00B9A5] py-3 font-bold text-white">Ir a la sala</button>
+            <button type="button" onClick={() => closeTurn(true)} className="mt-6 w-full rounded-xl bg-[#0F766E] py-3 font-bold text-white">Ir a la sala</button>
             <button type="button" onClick={() => closeTurn(false)} className="mt-2 w-full rounded-xl py-2 text-sm font-semibold text-slate-500">Cerrar</button>
           </div>
         </div>

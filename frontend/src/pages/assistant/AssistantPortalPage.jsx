@@ -90,7 +90,7 @@ export default function AssistantPortalPage() {
     setActionLoading(true);
     try {
       await assistantService.acceptInvitation(linkId);
-      toast.success('Invitación aceptada exitosamente');
+      toast.success('Invitación aceptada');
       await fetchDoctors();
       // Recargar para sincronizar cabeceras y banner
       window.location.reload();

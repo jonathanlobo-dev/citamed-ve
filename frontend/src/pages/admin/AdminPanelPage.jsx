@@ -364,8 +364,8 @@ export default function AdminPanelPage() {
       if (res.success) {
         toast.success(
           shouldBeActive
-            ? 'Cuenta reactivada exitosamente'
-            : 'Cuenta suspendida exitosamente'
+            ? 'Cuenta reactivada'
+            : 'Cuenta suspendida'
         );
         setShowSuspendInput(false);
         setSuspensionReason('');
@@ -602,7 +602,7 @@ export default function AdminPanelPage() {
 
       const res = await adminService.updateAiConfig(payload);
       if (res.success) {
-        toast.success('Configuración de IA guardada exitosamente');
+        toast.success('Configuración de IA guardada');
         // Recargar datos desde el servidor para obtener los previews limpios
         await loadAiData();
       }

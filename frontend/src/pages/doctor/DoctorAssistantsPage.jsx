@@ -188,7 +188,7 @@ function DoctorAssistantsContent() {
     setUpdatingId(link.id);
     try {
       await assistantService.revokeAssistant(link.id);
-      toast.success('Asistente desvinculada exitosamente');
+      toast.success('Asistente desvinculada');
       await fetchAssistants();
     } catch (err) {
       console.error('Error al desvincular asistente:', err);
@@ -417,10 +417,10 @@ function DoctorAssistantsContent() {
                         disabled={isUpdating}
                         onClick={() => handleRevoke(link)}
                         className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-red-600 hover:text-red-700 hover:bg-red-50 rounded-lg transition ml-2"
-                        title="Desvincular asistente"
+                        title="Quitar acceso a la asistente"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
-                        <span>Desvincular</span>
+                        <span>Quitar acceso</span>
                       </button>
                     </div>
                   </div>

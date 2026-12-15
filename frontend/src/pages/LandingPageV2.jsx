@@ -108,7 +108,7 @@ function PlanCard({ plan, annual, href }) {
       </ul>
       <a
         href={href}
-        className={`block text-center font-bold px-5 py-3 rounded-xl transition ${plan.isPopular ? 'bg-[#00B9A5] text-white hover:opacity-90' : 'border-2 border-[#00B9A5] text-[#00B9A5] hover:bg-[#00B9A5]/5'}`}
+        className={`block text-center font-bold px-5 py-3 rounded-xl transition ${plan.isPopular ? 'bg-[#0F766E] text-white hover:opacity-90' : 'border-2 border-[#00B9A5] text-[#00B9A5] hover:bg-[#00B9A5]/5'}`}
       >
         Empieza con {plan.name}
       </a>
@@ -164,7 +164,7 @@ function LandingPageV2() {
           <a href="#inicio" aria-label="CitaMed, inicio"><BrandLogo textClassName="text-2xl" /></a>
           <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600">
             {nav.map((n) => <a key={n.href} href={n.href} className="hover:text-[#00B9A5]">{n.label}</a>)}
-            <a href={enterHref} className="px-4 py-2 rounded-xl bg-[#00B9A5] text-white font-semibold hover:opacity-90">{enterLabel}</a>
+            <a href={enterHref} className="px-4 py-2 rounded-xl bg-[#0F766E] text-white font-semibold hover:opacity-90">{enterLabel}</a>
           </nav>
           <button type="button" className="md:hidden p-2" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? 'Cerrar menú' : 'Abrir menú'} aria-expanded={menuOpen}>
             {menuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -175,7 +175,7 @@ function LandingPageV2() {
             {nav.map((n) => (
               <a key={n.href} href={n.href} onClick={() => setMenuOpen(false)} className="block font-medium text-slate-700">{n.label}</a>
             ))}
-            <a href={enterHref} className="block text-center font-semibold px-4 py-2.5 rounded-xl bg-[#00B9A5] text-white">{enterLabel}</a>
+            <a href={enterHref} className="block text-center font-semibold px-4 py-2.5 rounded-xl bg-[#0F766E] text-white">{enterLabel}</a>
           </div>
         )}
       </header>
@@ -265,7 +265,7 @@ function LandingPageV2() {
               ))}
             </div>
             <div className="text-center mt-10">
-              <a href={directoryHref} className="inline-flex items-center justify-center gap-2 font-bold px-6 py-3.5 rounded-xl bg-[#00B9A5] text-white hover:opacity-90">
+              <a href={directoryHref} className="inline-flex items-center justify-center gap-2 font-bold px-6 py-3.5 rounded-xl bg-[#0F766E] text-white hover:opacity-90">
                 <Search className="w-4 h-4" /> Buscar médico
               </a>
             </div>
@@ -318,7 +318,7 @@ function LandingPageV2() {
                     : 'Escríbenos y te contamos los planes disponibles.'}
                 </p>
                 <div className="mt-5 flex flex-col sm:flex-row gap-3 justify-center">
-                  <a href={`mailto:${SUPPORT_EMAIL}`} className="inline-flex items-center justify-center gap-2 font-bold px-5 py-3 rounded-xl bg-[#00B9A5] text-white hover:opacity-90">
+                  <a href={`mailto:${SUPPORT_EMAIL}`} className="inline-flex items-center justify-center gap-2 font-bold px-5 py-3 rounded-xl bg-[#0F766E] text-white hover:opacity-90">
                     <Mail className="w-4 h-4" /> Escribir a soporte
                   </a>
                   <a href={doctorRegisterHref} className="inline-flex items-center justify-center gap-2 font-semibold px-5 py-3 rounded-xl border border-slate-300 hover:border-[#00B9A5]">

@@ -448,7 +448,7 @@ export default function PayConsultationDrawer({
                   <span>Pago en revisión</span>
                 </div>
                 <p className="text-xs text-amber-900 leading-relaxed">
-                  Reportaste tu pago exitosamente. Tu médico está validando la recepción en su cuenta y confirmará la consulta a la brevedad.
+                  Reportaste tu pago. Tu médico está validando la recepción en su cuenta y confirmará la consulta a la brevedad.
                 </p>
 
                 <div className="bg-white/90 rounded-xl p-3 border border-amber-200 text-xs space-y-2">

@@ -152,7 +152,7 @@ const usePatientProfile = (options = {}) => {
       const response = await patientService.updateProfile(data);
       if (response.success) {
         setProfile(prev => ({ ...prev, ...response.data }));
-        toast.success('Perfil actualizado exitosamente');
+        toast.success('Perfil actualizado');
         await fetchCompleteness();
       } else {
         toast.error(response.message || 'Error al actualizar perfil');

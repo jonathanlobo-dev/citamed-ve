@@ -102,7 +102,7 @@ export function useKYCVerification({ autoLoad = true, onStatusChange } = {}) {
       );
 
       if (response.success) {
-        toast.success('Documento subido exitosamente');
+        toast.success('Documento subido');
         // Recargar estado para actualizar lista de documentos
         await loadStatus();
         return response;
@@ -353,7 +353,7 @@ export function useVerificationQueue() {
     try {
       const response = await kycService.approveVerification(requestId, notes);
       if (response.success) {
-        toast.success('Doctor verificado exitosamente');
+        toast.success('Médico verificado');
         await loadQueue();
         await loadStats();
         return response;

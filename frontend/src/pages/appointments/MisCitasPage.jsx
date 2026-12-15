@@ -277,7 +277,7 @@ const MisCitasPage = () => {
         icon: XCircle
       },
       cancelled_doctor: {
-        label: '✗ Cancelada por Médico',
+        label: '✗ Cancelada por el médico',
         color: 'bg-red-50 text-red-600 border border-red-300',
         icon: XCircle
       },
@@ -536,7 +536,7 @@ const MisCitasPage = () => {
               onClick={() => navigate('/directorio')}
               className="bg-primary text-white px-6 py-3 rounded-lg hover:bg-primary-dark transition"
             >
-              Buscar Medicos
+              Buscar médicos
             </button>
           </motion.div>
         )}
@@ -637,7 +637,7 @@ const MisCitasPage = () => {
                         <div className="flex items-center gap-2 text-blue-700">
                           <Timer className="w-4 h-4" />
                           <span className="text-sm">
-                            {appointment.queuePosition - 1} persona(s) antes de ti
+                            {appointment.queuePosition - 1} {appointment.queuePosition - 1 === 1 ? 'persona' : 'personas'} antes de ti
                           </span>
                         </div>
                       )}

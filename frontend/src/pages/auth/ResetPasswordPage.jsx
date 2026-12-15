@@ -111,7 +111,7 @@ function ResetPasswordPage() {
           // sigue al aviso normal
         }
       }
-      toast.success('Contraseña actualizada exitosamente');
+      toast.success('Contraseña actualizada');
     } else {
       toast.error(result.message || 'Error al cambiar contraseña');
     }
@@ -210,7 +210,7 @@ function ResetPasswordPage() {
             </h2>
 
             <p className="text-gray-600 mb-6">
-              Tu contraseña ha sido cambiada exitosamente. Ya puedes iniciar sesión con tu nueva contraseña.
+              Tu contraseña ha sido cambiada. Ya puedes iniciar sesión con tu nueva contraseña.
             </p>
 
             <Button
@@ -218,7 +218,7 @@ function ResetPasswordPage() {
               onClick={() => navigate('/login')}
               className="w-full"
             >
-              Ir a Iniciar Sesión
+              Ir a iniciar sesión
             </Button>
 
             <p className="mt-4 text-xs text-gray-500">

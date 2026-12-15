@@ -619,7 +619,7 @@ const DoctorProfilePage = () => {
                     </div>
                     <h3 className="text-xl font-bold text-gray-900 mb-2">Información en proceso</h3>
                     <p className="text-gray-500 max-w-md mx-auto">
-                      Este médico aún está completando su perfil. Puedes contactarlo directamente para más información.
+                      Este médico aún está completando su perfil.
                     </p>
                   </div>
                 )}

@@ -321,7 +321,7 @@ const AuditLogsTable = ({
                     disabled={loading}
                     className={`w-10 h-10 text-sm rounded-lg transition-colors ${
                       pageNum === currentPage
-                        ? 'bg-teal-500 text-white'
+                        ? 'bg-teal-700 text-white'
                         : 'border border-gray-300 hover:bg-gray-50'
                     }`}
                   >
