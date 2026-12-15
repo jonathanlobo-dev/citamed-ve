@@ -644,8 +644,8 @@ const PatientWaitingRoomPage = () => {
           </div>
         </div>
         <div className="header-right">
-          <Link to="/paciente/mis-citas" className="nav-link">Mis Citas</Link>
-          <Link to="/dashboard" className="nav-link">Dashboard</Link>
+          <Link to="/paciente/mis-citas" className="nav-link">Mis citas</Link>
+          <Link to="/dashboard" className="nav-link">Inicio</Link>
           <button onClick={handleLogout} className="btn-logout" title="Cerrar sesión">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" width="20" height="20">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
@@ -672,16 +672,6 @@ const PatientWaitingRoomPage = () => {
       )}
 
       <main className="wr-content">
-        {/* Banner prominente cuando es tu turno */}
-        {isTurnActive && (
-          <div className="your-turn-banner" role="alert">
-            <div className="your-turn-icon">📢</div>
-            <div className="your-turn-content">
-              <h2>¡Es tu turno!</h2>
-              <p>El médico te está esperando en el consultorio.</p>
-            </div>
-          </div>
-        )}
 
         {/* Vista cuando NO tienes entrada en cola (caso raro - cita sin cola) */}
         {loadError && !myQueueEntry ? (
@@ -802,7 +792,9 @@ const PatientWaitingRoomPage = () => {
               onArrive={isPreview ? undefined : handleConfirmArrival}
               patientName={user?.firstName}
               estimatedTime={isPreview ? null : getEstimatedEntryTime()}
-              avgMinutes={doctorStatus.avgConsultationTime}
+              presence={presence}
+              doctorName={doctorName}
+              preview={isPreview}
             />
             )}
 
