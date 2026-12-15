@@ -675,6 +675,14 @@ class AppointmentService {
     return queueEntry;
   }
 
+  /** DEF-44: recalcula promedio, reseñas y citas completadas del perfil; si falla no frena nada. */
+  async _syncDoctorTotals(doctorUserId) {
+    try {
+      const profile = await DoctorProfile.findOne({ where: { userId: doctorUserId }, attributes: ['id'] });
+      if (profile) await require('./reputationService').syncDoctorTotals(profile.id);
+    } catch (e) { /* no bloquea la consulta */ }
+  }
+
   /** Avisa al médico (sala en vivo) que su cola cambió; si falla no frena nada. */
   _refreshDoctorQueue(doctorId) {
     try {
@@ -1399,6 +1407,8 @@ class AppointmentService {
 
     // DEF-43: avisar en vivo a la sala del médico y a la pública que la consulta salió de la sala
     this._refreshDoctorQueue(appointment.doctorId);
+    // DEF-44: el perfil público muestra las citas completadas guardadas en el perfil
+    if (appointment.status === 'completed') this._syncDoctorTotals(appointment.doctorId);
 
     return appointment;
   }
@@ -1465,6 +1475,8 @@ class AppointmentService {
 
     // DEF-43: avisar en vivo a la sala del médico y a la pública que la consulta salió de la sala
     this._refreshDoctorQueue(appointment.doctorId);
+    // DEF-44: el perfil público muestra las citas completadas guardadas en el perfil
+    if (appointment.status === 'completed') this._syncDoctorTotals(appointment.doctorId);
 
     return appointment;
   }

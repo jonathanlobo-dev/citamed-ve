@@ -496,9 +496,11 @@ async function moderateReview(reviewId, adminId, action, reason) {
   switch (action) {
     case 'hide':
       await review.update({ isHidden: true });
+      await syncDoctorTotals(review.doctorProfileId);
       break;
     case 'show':
       await review.update({ isHidden: false, isFlagged: false, flagReason: null });
+      await syncDoctorTotals(review.doctorProfileId);
       break;
     case 'delete':
       const doctorProfileId = review.doctorProfileId;
@@ -580,6 +582,30 @@ async function updateRatingBreakdown(doctorProfileId, ratings, operation, transa
   breakdown.facilities[ratings.facilitiesRating] = Math.max(0, (breakdown.facilities[ratings.facilitiesRating] || 0) + modifier);
 
   await doctor.update({ ratingBreakdown: breakdown }, { transaction });
+  await syncDoctorTotals(doctorProfileId, transaction);
+}
+
+/**
+ * Recalcula desde las tablas el promedio, el total de reseñas y las citas
+ * completadas que guarda el perfil del médico (los lee el perfil público).
+ * Usa los mismos filtros que getReviewStats para que Reputación y el perfil
+ * público muestren siempre lo mismo.
+ */
+async function syncDoctorTotals(doctorProfileId, transaction = null) {
+  const doctor = await DoctorProfile.findByPk(doctorProfileId, { transaction });
+  if (!doctor) return;
+  const where = { doctorProfileId, isHidden: false, isVerified: true };
+  const total = await Review.count({ where, transaction });
+  const sum = total ? await Review.sum('overallRating', { where, transaction }) : 0;
+  const totalAppointments = await Appointment.count({
+    where: { doctorId: doctor.userId, status: 'completed' },
+    transaction
+  });
+  await doctor.update({
+    averageRating: total ? parseFloat((sum / total).toFixed(2)) : 0,
+    totalReviews: total,
+    totalAppointments
+  }, { transaction });
 }
 
 /**
@@ -619,15 +645,14 @@ async function recalculateRatings(doctorProfileId) {
     const stats = await getReviewStats(doctorProfileId);
 
     // Contar citas completadas
-    const totalAppointments = await Appointment.count({
-      where: {
-        doctorProfileId,
-        status: 'completed'
-      }
-    });
-
     // Actualizar doctor
     const doctor = await DoctorProfile.findByPk(doctorProfileId, { transaction });
+
+    // Contar citas completadas (por el usuario médico: doctorProfileId puede venir vacío)
+    const totalAppointments = await Appointment.count({
+      where: { doctorId: doctor.userId, status: 'completed' },
+      transaction
+    });
 
     await doctor.update({
       averageRating: stats.average,
@@ -823,6 +848,7 @@ module.exports = {
 
   // Reputacion
   updateRatingBreakdown,
+  syncDoctorTotals,
   updateReputationLevel,
   recalculateRatings,
   getDoctorReputationInsights
