@@ -17,7 +17,7 @@
 }
 
 .position-card.status-checkedin {
-  border-color: #3b82f6;
+  border-color: #0F766E;
 }
 
 .position-card.status-called {
@@ -27,7 +27,7 @@
 }
 
 .position-card.status-consultation {
-  border-color: #8b5cf6;
+  border-color: #0B2D4A;
 }
 
 @keyframes glow {
@@ -92,7 +92,7 @@
   font-size: 4rem;
   font-weight: 700;
   line-height: 1;
-  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+  background: linear-gradient(135deg, #0B2D4A, #0F766E);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -172,7 +172,7 @@
 }
 
 .next-badge {
-  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+  background: linear-gradient(135deg, #0B2D4A, #0F766E);
   color: white;
   text-align: center;
   padding: 12px;

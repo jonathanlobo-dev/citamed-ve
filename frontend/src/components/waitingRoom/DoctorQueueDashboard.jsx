@@ -37,6 +37,8 @@ const DoctorQueueDashboard = ({
 
   const activeQueue = queue.filter(p => ['scheduled', 'waiting', 'en_route', 'checked_in', 'called', 'in_consultation'].includes(p.status));
   const waitingPatients = queue.filter(p => ['scheduled', 'waiting', 'en_route', 'checked_in'].includes(p.status));
+  // El botón grande llama por nombre al primero de la lista (el mismo orden que ve el médico)
+  const nextUp = activeQueue.find(p => ['scheduled', 'waiting', 'en_route', 'checked_in'].includes(p.status)) || null;
   const calledPatient = queue.find(p => p.status === 'called');
 
   // Contadores por estado
@@ -48,17 +50,17 @@ const DoctorQueueDashboard = ({
   const getPatientStatusBadge = (status) => {
     switch (status) {
       case 'scheduled':
-        return <span className="patient-status-badge scheduled">📋 Agendado</span>;
+        return <span className="patient-status-badge scheduled">Agendado</span>;
       case 'waiting':
-        return <span className="patient-status-badge waiting">🏠 En cola</span>;
+        return <span className="patient-status-badge waiting">En cola</span>;
       case 'en_route':
-        return <span className="patient-status-badge en-route">🚗 En camino</span>;
+        return <span className="patient-status-badge en-route">En camino</span>;
       case 'checked_in':
-        return <span className="patient-status-badge present">✅ Llegó</span>;
+        return <span className="patient-status-badge present">Llegó</span>;
       case 'called':
-        return <span className="patient-status-badge called">📢 Llamado</span>;
+        return <span className="patient-status-badge called">Llamado</span>;
       case 'in_consultation':
-        return <span className="patient-status-badge in-consultation">👨‍⚕️ En consulta</span>;
+        return <span className="patient-status-badge in-consultation">En consulta</span>;
       default:
         return null;
     }
@@ -100,11 +102,11 @@ const DoctorQueueDashboard = ({
           <button
             type="button"
             className="btn btn-call-next-hero"
-            onClick={onCallNext}
-            disabled={actionLoading || !!currentPatient || !!calledPatient || waitingPatients.length === 0}
-            title={waitingPatients.length === 0 ? 'No hay pacientes esperando' : 'Llamar al siguiente paciente en la cola'}
+            onClick={() => (nextUp && onCallPatient ? onCallPatient(nextUp.id) : onCallNext())}
+            disabled={actionLoading || !!currentPatient || !!calledPatient || !nextUp}
+            title={nextUp ? `Llamar a ${nextUp.patient?.name || 'el siguiente paciente'}` : 'No hay pacientes esperando'}
           >
-            📢 Llamar al siguiente
+            {nextUp ? `Llamar a ${nextUp.patient?.name || 'el siguiente'}` : 'Nadie en espera'}
           </button>
 
           {userRole !== 'assistant' && (
@@ -115,7 +117,7 @@ const DoctorQueueDashboard = ({
               disabled={actionLoading}
             >
               <span className="status-dot"></span>
-              {isOnline ? 'Atendiendo pacientes' : 'No estoy atendiendo'}
+              {isOnline ? 'Atendiendo' : 'En pausa · tocar para atender'}
             </button>
           )}
         </div>
@@ -125,15 +127,15 @@ const DoctorQueueDashboard = ({
       <div className="stats-grid">
         <div className="stat-card">
           <span className="stat-value">{patientsScheduled}</span>
-          <span className="stat-label">📋 Agendados</span>
+          <span className="stat-label">Agendados</span>
         </div>
         <div className="stat-card">
           <span className="stat-value">{patientsWaiting}</span>
-          <span className="stat-label">🏠 En cola</span>
+          <span className="stat-label">En cola</span>
         </div>
         <div className="stat-card highlight-green">
           <span className="stat-value">{patientsPresent}</span>
-          <span className="stat-label">✅ Llegaron</span>
+          <span className="stat-label">Llegaron</span>
         </div>
         <div className="stat-card">
           <span className="stat-value">{stats.completedToday || 0}</span>
@@ -168,7 +170,7 @@ const DoctorQueueDashboard = ({
                   <span className="appointment-time">
                     Cita: {formatTime12(currentPatient.appointmentTime)}
                   </span>
-                  <span className="patient-status-badge in-consultation">👨‍⚕️ En consulta</span>
+                  <span className="patient-status-badge in-consultation">En consulta</span>
                 </div>
               </div>
               <div className="consultation-timer">
@@ -181,7 +183,7 @@ const DoctorQueueDashboard = ({
               {/* Alergias registradas del paciente */}
               {userRole !== 'assistant' && currentPatientHistory?.allergies?.length > 0 && (
                 <div className="current-patient-allergies-box">
-                  <strong>⚠️ Alergias del paciente:</strong>{' '}
+                  <strong>Alergias del paciente:</strong>{' '}
                   {currentPatientHistory.allergies.map(a => `${a.allergen}${a.severity ? ` (${a.severity}${a.reaction ? `: ${a.reaction}` : ''})` : ''}`).join(', ')}
                 </div>
               )}
@@ -194,7 +196,7 @@ const DoctorQueueDashboard = ({
                   className="btn-history-toggle"
                   onClick={() => setShowPastConsultations(!showPastConsultations)}
                 >
-                  <span>📋 Consultas anteriores con este paciente {currentPatientHistory ? `(${currentPatientHistory.history?.length || 0})` : ''}</span>
+                  <span>Consultas anteriores con este paciente {currentPatientHistory ? `(${currentPatientHistory.history?.length || 0})` : ''}</span>
                   <span>{showPastConsultations ? '▲ Ocultar' : '▼ Ver'}</span>
                 </button>
 
@@ -269,8 +271,8 @@ const DoctorQueueDashboard = ({
                 </div>
                 <div className="patient-details">
                   <span className="patient-name">{calledPatient.patient.name}</span>
-                  <span className="status-called">📢 Paciente llamado al consultorio</span>
-                  {calledPatient.isCheckedIn && <span className="text-sm font-semibold text-emerald-700">✅ El paciente avisó: ya va</span>}
+                  <span className="status-called">Paciente llamado al consultorio</span>
+                  {calledPatient.isCheckedIn && <span className="text-sm font-semibold text-emerald-700">El paciente avisó: ya va</span>}
                   <span className="appointment-time">Cita: {formatTime12(calledPatient.appointmentTime)}</span>
                   {/* Regla de la sala (13/12): tras 10 min llamado sin entrar, se sugiere qué hacer */}
                   {calledPatient.calledAt && Date.now() - new Date(calledPatient.calledAt).getTime() > 10 * 60 * 1000 && (
@@ -351,10 +353,12 @@ const DoctorQueueDashboard = ({
                         <span className="block text-xs font-semibold text-amber-700">Hora pasada, no ha llegado</span>
                       )}
                     </div>
+                    {patient.estimatedWaitMinutes > 0 && (
                     <div className="queue-wait-time">
-                      <span className="wait-label">Espera est.:</span>
-                      <span className="wait-value">{patient.estimatedWaitMinutes || 0} min</span>
+                      <span className="wait-label">Espera</span>
+                      <span className="wait-value">{patient.estimatedWaitMinutes} min</span>
                     </div>
+                    )}
 
                     {/* B2: Botones por fila según estado */}
                     <div className="queue-actions">

@@ -45,8 +45,8 @@
 }
 
 .online-toggle.offline {
-  background: #fee2e2;
-  color: #991b1b;
+  background: #fef3c7;
+  color: #92400e;
 }
 
 .status-dot {
@@ -61,7 +61,7 @@
 }
 
 .online-toggle.offline .status-dot {
-  background: #ef4444;
+  background: #f59e0b;
 }
 
 @keyframes pulse-dot {
@@ -94,7 +94,7 @@
   display: block;
   font-size: 2rem;
   font-weight: 700;
-  color: #3b82f6;
+  color: #0F766E;
   margin-bottom: 4px;
 }
 
@@ -145,7 +145,7 @@
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+  background: linear-gradient(135deg, #0B2D4A, #0F766E);
   color: white;
   display: flex;
   align-items: center;
@@ -221,7 +221,7 @@
 }
 
 .btn-primary {
-  background: #3b82f6;
+  background: #0F766E;
   color: white;
 }
 
@@ -249,8 +249,8 @@
 
 .btn-outline {
   background: white;
-  color: #3b82f6;
-  border: 2px solid #3b82f6;
+  color: #0F766E;
+  border: 2px solid #0F766E;
 }
 
 .btn-outline:hover {
@@ -332,8 +332,8 @@
 .queue-item {
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding: 16px;
+  gap: 10px;
+  padding: 10px 12px;
   background: #f8fafc;
   border-radius: 12px;
   border: 2px solid transparent;
@@ -341,7 +341,7 @@
 }
 
 .queue-item.checked-in {
-  border-color: #3b82f6;
+  border-color: #0F766E;
   background: #eff6ff;
 }
 
@@ -358,7 +358,7 @@
 }
 
 .queue-item.checked-in .queue-position {
-  background: #3b82f6;
+  background: #0F766E;
   color: white;
 }
 
@@ -734,3 +734,24 @@
 }
 /* Los botones de cada turno bajan de línea en vez de salirse por la derecha (tableta, QA 23/11) */
 .queue-actions { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
+
+/* Botón principal de la sala del médico (diseño REV1 15/12): grande y con el nombre */
+.btn-call-next-hero {
+  background: #0F766E;
+  color: #fff;
+  border: none;
+  border-radius: 14px;
+  padding: 16px 28px;
+  min-height: 56px;
+  font-size: 1.125rem;
+  font-weight: 800;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.btn-call-next-hero:hover:not(:disabled) { background: #0B5F59; }
+.btn-call-next-hero:disabled { background: #94a3b8; cursor: not-allowed; }
+@media (max-width: 640px) {
+  .btn-call-next-hero { width: 100%; }
+}
