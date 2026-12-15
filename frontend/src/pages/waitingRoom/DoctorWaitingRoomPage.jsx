@@ -279,16 +279,16 @@ const DoctorWaitingRoomPage = () => {
           <Link
             to={user?.role === 'assistant' ? '/asistente' : '/medico/dashboard'}
             className="btn-back"
-            title={user?.role === 'assistant' ? 'Volver al Portal' : 'Volver al Dashboard'}
+            title={user?.role === 'assistant' ? 'Volver al portal' : 'Volver al inicio'}
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" width="24" height="24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
             </svg>
           </Link>
           <div className="header-brand">
-            <h1>Sala de Espera Virtual</h1>
+            <h1>Sala de espera</h1>
             <span className="header-subtitle">
-              {user?.role === 'assistant' ? 'Portal de Asistente' : 'Panel del Doctor'}
+              {user?.role === 'assistant' ? 'Portal de la asistente' : 'Espacio médico'}
             </span>
           </div>
         </div>
@@ -308,7 +308,7 @@ const DoctorWaitingRoomPage = () => {
             <Link
               to="/medico/consulta/nueva"
               className="btn-new-consult inline-flex items-center gap-1.5 px-3 py-1.5 bg-primary text-white text-xs sm:text-sm font-semibold rounded-lg hover:bg-primary/90 transition shadow-sm mr-2"
-              style={{ backgroundColor: 'var(--primary, #0284c7)', color: '#fff', padding: '6px 12px', minHeight: '44px', borderRadius: '8px', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '6px', fontWeight: '600', fontSize: '13px', whiteSpace: 'nowrap' }}
+              style={{ backgroundColor: '#0F766E', color: '#fff', padding: '6px 12px', minHeight: '44px', borderRadius: '8px', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '6px', fontWeight: '600', fontSize: '13px', whiteSpace: 'nowrap' }}
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" width="16" height="16" strokeWidth="2.5">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
@@ -317,12 +317,12 @@ const DoctorWaitingRoomPage = () => {
             </Link>
           )}
           <nav className="header-nav">
-            <Link to={user?.role === 'assistant' ? '/asistente' : '/medico/dashboard'} className="nav-link" title={user?.role === 'assistant' ? 'Portal' : 'Dashboard'} aria-label={user?.role === 'assistant' ? 'Portal' : 'Dashboard'}>
+            <Link to={user?.role === 'assistant' ? '/asistente' : '/medico/dashboard'} className="nav-link" title={user?.role === 'assistant' ? 'Portal' : 'Inicio'} aria-label={user?.role === 'assistant' ? 'Portal' : 'Inicio'}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" width="20" height="20">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
                   d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
               </svg>
-              <span className="nav-label">{user?.role === 'assistant' ? 'Portal' : 'Dashboard'}</span>
+              <span className="nav-label">{user?.role === 'assistant' ? 'Portal' : 'Inicio'}</span>
             </Link>
             <Link to="/medico/agenda" className="nav-link" title="Agenda" aria-label="Agenda">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" width="20" height="20">
