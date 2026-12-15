@@ -5,7 +5,7 @@
  * ordenadas, con agenda, cobros y perfil a la derecha.
  * Colores de la marca: azul #0D304B, turquesa #00B9A5, naranja #FF8A00, gris #F2F6F8.
  */
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import {
@@ -19,6 +19,7 @@ import { FEATURES } from '../config/features';
 import DoctorShell from '../components/doctor/DoctorShell';
 import { buildSetupTasks } from '../components/doctor/setupTasks';
 import { doctorTitle, genderOf } from '../utils/doctorTitle';
+import appointmentService from '../services/appointmentService';
 
 const NAVY = '#0D304B';
 const TEAL = '#00B9A5';
@@ -51,6 +52,20 @@ function DashboardMedico() {
     fetchMyProfile();
     fetchCompleteness();
   }, [fetchMyProfile, fetchCompleteness]);
+
+  // Citas de hoy (diseño REV1: lo primero que ve el médico)
+  const [today, setToday] = useState(null);
+  useEffect(() => {
+    let alive = true;
+    appointmentService.getDoctorToday()
+      .then((res) => {
+        if (!alive) return;
+        const list = (res?.data || []).filter((a) => !String(a.status).startsWith('cancelled'));
+        setToday({ total: list.length, pending: list.filter((a) => a.status === 'pending').length, done: list.filter((a) => a.status === 'completed').length });
+      })
+      .catch(() => alive && setToday(null));
+    return () => { alive = false; };
+  }, []);
 
   // Si el estado de verificación cambió, la sesión guardada se pone al día (para los avisos de otras pantallas)
   useEffect(() => {
@@ -120,6 +135,28 @@ function DashboardMedico() {
             </div>
           </section>
 
+          {/* Hoy */}
+          {today && (
+            <section className="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col md:flex-row md:items-center gap-4">
+              <div className="flex-1">
+                <h2 className="text-xl font-bold" style={{ color: NAVY }}>
+                  {today.total === 0 ? 'Hoy no tienes citas' : today.total === 1 ? 'Hoy tienes 1 cita' : `Hoy tienes ${today.total} citas`}
+                </h2>
+                {today.total > 0 && (
+                  <p className="mt-1 text-sm text-slate-600">
+                    {today.done > 0 && `${today.done} ${today.done === 1 ? 'atendida' : 'atendidas'}`}
+                    {today.done > 0 && today.pending > 0 && ' · '}
+                    {today.pending > 0 && `${today.pending} por confirmar`}
+                  </p>
+                )}
+              </div>
+              <div className="flex gap-2">
+                <Link to="/medico/sala-espera" className="inline-flex items-center justify-center px-5 h-11 rounded-lg text-sm font-semibold text-white bg-[#0F766E] hover:bg-[#0B5F59]">Abrir sala</Link>
+                <Link to="/medico/agenda" className="inline-flex items-center justify-center px-5 h-11 rounded-lg text-sm font-semibold border border-slate-300 hover:bg-slate-50" style={{ color: NAVY }}>Ver agenda</Link>
+              </div>
+            </section>
+          )}
+
           {/* Verificación profesional: una sola tarjeta con el estado real */}
           {verification && (
             <section className="bg-white rounded-2xl border border-slate-200 border-l-4 p-5 flex flex-col md:flex-row md:items-center gap-4" style={{ borderLeftColor: TEAL }}>
@@ -144,13 +181,13 @@ function DashboardMedico() {
             <section className="bg-white rounded-2xl border border-slate-200">
               <div className="flex items-start justify-between gap-3 px-5 pt-5 pb-4 border-b border-slate-100">
                 <div>
-                  <h2 className="text-lg font-semibold" style={{ color: NAVY }}>Prepara tu consultorio</h2>
+                  <h2 className="text-lg font-semibold" style={{ color: NAVY }}>{pendingTasks > 0 ? 'Prepara tu consultorio' : 'Tu consultorio'}</h2>
                   <p className="text-sm text-slate-500">{pendingTasks > 0 ? 'Tu próximo paso está aquí.' : 'Todo listo. Puedes cambiar cualquier dato cuando quieras.'}</p>
                 </div>
                 <Link to="/medico/perfil/editar" className="text-[11px] font-semibold tracking-wider text-slate-500 hover:text-slate-700 pt-1">CONFIGURACIÓN</Link>
               </div>
               <ul className="px-3 py-2">
-                {tasks.map((task) => {
+                {tasks.filter((t) => pendingTasks > 0 || t.id === 'share').map((task) => {
                   const ui = TASK_UI[task.id];
                   if (!ui) return null;
                   const Icon = ui.icon;

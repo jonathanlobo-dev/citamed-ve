@@ -369,7 +369,7 @@ class AssistantController {
           {
             model: User,
             as: 'doctor',
-            attributes: ['id', 'firstName', 'lastName', 'gender', 'email', 'phone'],
+            attributes: ['id', 'firstName', 'lastName', 'gender'], // sin correo ni teléfono personal del médico (diseño REV1 15/12)
             include: [
               {
                 model: DoctorProfile,

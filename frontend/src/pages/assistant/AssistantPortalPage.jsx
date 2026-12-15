@@ -17,8 +17,6 @@ import {
   UserCheck,
   Stethoscope,
   MapPin,
-  Mail,
-  Phone,
   ArrowRight,
   Lock,
   Loader2
@@ -280,20 +278,6 @@ export default function AssistantPortalPage() {
                       </div>
                     </div>
 
-                    <div className="text-xs text-slate-500 space-y-1">
-                      {currentActiveLink.doctor?.email && (
-                        <p className="flex items-center gap-1.5">
-                          <Mail className="w-3.5 h-3.5 text-slate-400" />
-                          <span>{currentActiveLink.doctor.email}</span>
-                        </p>
-                      )}
-                      {currentActiveLink.doctor?.phone && (
-                        <p className="flex items-center gap-1.5">
-                          <Phone className="w-3.5 h-3.5 text-slate-400" />
-                          <span>{currentActiveLink.doctor.phone}</span>
-                        </p>
-                      )}
-                    </div>
                   </div>
 
                   {/* Permisos concedidos con este médico */}

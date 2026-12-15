@@ -28,7 +28,7 @@ import { shareRecipe, prefetchRecipePdf } from '../../utils/shareRecipe';
 import SideDrawer from '../../components/common/SideDrawer/SideDrawer';
 import toast from 'react-hot-toast';
 import { useAuth } from '../../context/AuthContext';
-import { appointmentStatusLabel, shortTime, ymdToDmy } from '../../utils/appointmentLabels';
+import { appointmentStatusLabel, shortTime, ymdToDmy, formatTime12, addDaysYmd, longDayYmd } from '../../utils/appointmentLabels';
 
 // Orden de display: Lunes → Domingo (dayOfWeek: 0=Domingo, 1=Lunes, ..., 6=Sábado)
 const DISPLAY_DAYS = [1, 2, 3, 4, 5, 6, 0];
@@ -791,12 +791,11 @@ function DoctorAgendaPage() {
                     {viewMode === 'day' ? 'Hoy' : viewMode === 'week' ? 'Esta Semana' : 'Este Mes'}
                   </button>
                   {viewMode === 'day' && (
-                    <input
-                      type="date"
-                      value={selectedDate}
-                      onChange={(e) => e.target.value && setSelectedDate(e.target.value)}
-                      className="px-3 py-1.5 text-xs font-medium border border-gray-300 rounded-lg text-gray-700 focus:outline-none focus:ring-1 focus:ring-primary"
-                    />
+                    <span className="inline-flex items-center gap-1">
+                      <button type="button" onClick={() => setSelectedDate(addDaysYmd(selectedDate, -1))} className="w-8 h-8 rounded-lg border border-gray-200 text-gray-700 hover:bg-gray-100" aria-label="Día anterior">‹</button>
+                      <span className="px-2 text-sm font-semibold text-gray-800 first-letter:uppercase min-w-[150px] text-center">{longDayYmd(selectedDate)}</span>
+                      <button type="button" onClick={() => setSelectedDate(addDaysYmd(selectedDate, 1))} className="w-8 h-8 rounded-lg border border-gray-200 text-gray-700 hover:bg-gray-100" aria-label="Día siguiente">›</button>
+                    </span>
                   )}
                   <label className="flex items-center gap-1.5 text-xs text-gray-600 cursor-pointer select-none bg-gray-50 px-2.5 py-1.5 rounded-lg border border-gray-200 hover:bg-gray-100 transition ml-auto sm:ml-0">
                     <input
@@ -886,7 +885,7 @@ function DoctorAgendaPage() {
                       return (
                         <div
                           key={apt.id}
-                          className={`bg-white rounded-xl p-5 shadow-sm border transition-all ${
+                          className={`bg-white rounded-xl px-4 py-3 shadow-sm border transition-all ${
                             isPending
                               ? 'border-amber-300 bg-amber-50/20'
                               : isConfirmed || isInProgress
@@ -900,15 +899,13 @@ function DoctorAgendaPage() {
                         >
                           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                             <div className="flex items-start gap-4">
-                              <div className="bg-primary/10 text-primary p-3 rounded-xl flex flex-col items-center justify-center min-w-[70px]">
-                                <Clock className="w-4 h-4 mb-1" />
-                                <span className="font-bold text-sm">{shortTime(apt.appointmentTime)}</span>
-                                <span className="text-[10px] text-gray-500">{apt.duration || 30} min</span>
+                              <div className="bg-primary/10 text-primary px-2 py-2 rounded-lg flex items-center justify-center min-w-[78px]">
+                                <span className="font-bold text-sm whitespace-nowrap">{formatTime12(apt.appointmentTime)}</span>
                               </div>
                               <div>
                                 <div className="flex items-center gap-2 flex-wrap mb-1">
                                   <h4
-                                    className="font-bold text-gray-900 text-lg cursor-pointer hover:text-primary transition"
+                                    className="font-bold text-gray-900 text-base cursor-pointer hover:text-primary transition"
                                     onClick={() => setDrawerAppointment(apt)}
                                     title="Ver detalle de la cita"
                                   >

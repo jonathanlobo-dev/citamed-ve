@@ -94,3 +94,33 @@ body.has-patient-nav {
   body.doctor-shell .doctor-topbar,
   body.doctor-shell [aria-label="Avisos de tu cuenta"] { margin-left: -14rem; }
 }
+
+/* Interruptor (diseño REV1 15/12): reemplaza casillas en permisos */
+input[type='checkbox'].cm-switch {
+  appearance: none;
+  -webkit-appearance: none;
+  flex-shrink: 0;
+  width: 2.25rem;
+  height: 1.25rem;
+  border-radius: 9999px;
+  background: #cbd5e1;
+  position: relative;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+input[type='checkbox'].cm-switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 9999px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  transition: transform 0.2s ease;
+}
+input[type='checkbox'].cm-switch:checked { background: #0F766E; }
+input[type='checkbox'].cm-switch:checked::after { transform: translateX(1rem); }
+input[type='checkbox'].cm-switch:disabled { opacity: 0.5; cursor: not-allowed; }
+input[type='checkbox'].cm-switch:focus-visible { outline: 2px solid #0F766E; outline-offset: 2px; }

@@ -214,10 +214,10 @@ function DoctorAssistantsContent() {
             </div>
             <div>
               <h1 className="text-2xl font-black text-slate-900 leading-tight">
-                Mi Asistente
+                Mi asistente
               </h1>
               <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-                Invita a tu secretaria o asistente y define qué permisos tiene en tu consultorio.
+                Delega la agenda y los cobros. Tu asistente nunca ve información clínica de tus pacientes.
               </p>
             </div>
           </div>
@@ -356,7 +356,7 @@ function DoctorAssistantsContent() {
                           disabled={isUpdating}
                           checked={link.canAgenda}
                           onChange={() => handleTogglePermission(link, 'canAgenda', link.canAgenda)}
-                          className="w-4 h-4 text-primary rounded border-slate-300 focus:ring-primary cursor-pointer"
+                          className="cm-switch"
                         />
                         <span>Agenda</span>
                       </label>
@@ -368,7 +368,7 @@ function DoctorAssistantsContent() {
                           disabled={isUpdating}
                           checked={link.canPayments}
                           onChange={() => handleTogglePermission(link, 'canPayments', link.canPayments)}
-                          className="w-4 h-4 text-primary rounded border-slate-300 focus:ring-primary cursor-pointer"
+                          className="cm-switch"
                         />
                         <span>Cobros</span>
                       </label>
@@ -393,7 +393,7 @@ function DoctorAssistantsContent() {
                           onChange={() =>
                             handleTogglePermission(link, 'canVoidReceipts', link.canVoidReceipts)
                           }
-                          className="w-4 h-4 text-primary rounded border-slate-300 focus:ring-primary cursor-pointer"
+                          className="cm-switch"
                         />
                         <span>Anular recibos</span>
                       </label>
@@ -527,11 +527,11 @@ function DoctorAssistantsContent() {
                 type="checkbox"
                 checked={formData.canAgenda}
                 onChange={(e) => setFormData({ ...formData, canAgenda: e.target.checked })}
-                className="mt-0.5 w-4 h-4 text-primary rounded border-slate-300 focus:ring-primary"
+                className="cm-switch mt-0.5"
               />
               <div>
                 <span className="block font-bold text-slate-900 text-xs">
-                  Gestión de Agenda y Sala de Espera
+                  Agenda y sala de espera
                 </span>
                 <span className="text-[11px] text-slate-500">
                   Ver citas, confirmar o cancelar turnos, llamar pacientes y registrar su llegada.
@@ -552,7 +552,7 @@ function DoctorAssistantsContent() {
                     canVoidReceipts: checked ? formData.canVoidReceipts : false
                   });
                 }}
-                className="mt-0.5 w-4 h-4 text-primary rounded border-slate-300 focus:ring-primary"
+                className="cm-switch mt-0.5"
               />
               <div>
                 <span className="block font-bold text-slate-900 text-xs">
@@ -579,7 +579,7 @@ function DoctorAssistantsContent() {
                 onChange={(e) =>
                   setFormData({ ...formData, canVoidReceipts: e.target.checked })
                 }
-                className="mt-0.5 w-4 h-4 text-primary rounded border-slate-300 focus:ring-primary"
+                className="cm-switch mt-0.5"
               />
               <div>
                 <span className="block font-bold text-slate-900 text-xs">

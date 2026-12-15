@@ -37,3 +37,20 @@ export const RELATION_LABELS = {
   spouse: 'Esposo/a', parent: 'Padre/Madre', child: 'Hijo/a', sibling: 'Hermano/a', friend: 'Amigo/a', other: 'Otro',
 };
 export const relationLabel = (value) => RELATION_LABELS[value] || value || '';
+
+/** Suma días a una fecha 'YYYY-MM-DD' sin pasar por la zona horaria del navegador. */
+export function addDaysYmd(ymd, days) {
+  const [y, m, d] = String(ymd).split('-').map(Number);
+  const t = new Date(Date.UTC(y, m - 1, d + days));
+  return `${t.getUTCFullYear()}-${String(t.getUTCMonth() + 1).padStart(2, '0')}-${String(t.getUTCDate()).padStart(2, '0')}`;
+}
+
+const WEEKDAYS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+/** «martes 15 de diciembre» a partir de 'YYYY-MM-DD' (sin corrimiento de un día en Caracas). */
+export function longDayYmd(ymd) {
+  const [y, m, d] = String(ymd).split('-').map(Number);
+  if (!y || !m || !d) return '';
+  const wd = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+  return `${WEEKDAYS[wd]} ${d} de ${MONTHS[m - 1]}`;
+}

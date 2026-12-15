@@ -194,7 +194,7 @@ export const ReputationBadgeLarge = ({
           <div className="font-bold text-lg text-gray-800">
             {rating.toFixed(1)}
           </div>
-          <div className="text-xs text-gray-500">Rating</div>
+          <div className="text-xs text-gray-500">Calificación</div>
         </div>
         <div className="bg-white/60 rounded-lg p-2">
           <div className="font-bold text-lg text-gray-800">

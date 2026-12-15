@@ -63,6 +63,14 @@ export default function CobrosPage() {
   const [pendingList, setPendingList] = useState([]);
   const [receivableData, setReceivableData] = useState({ totalCount: 0, totalAmountUsd: 0, data: [] });
   const [historyData, setHistoryData] = useState({ total: 0, totals: {}, data: [], page: 1, totalPages: 1 });
+  // Total cobrado en el mes (encabezado, diseño REV1)
+  const [monthTotals, setMonthTotals] = useState(null);
+  useEffect(() => {
+    const todayYmd = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Caracas' }).format(new Date());
+    paymentService.listHistory({ from: `${todayYmd.slice(0, 8)}01`, to: todayYmd, page: 1 })
+      .then((res) => { if (res?.success) setMonthTotals({ usd: res.data?.totals?.approvedUsd || 0, ves: res.data?.totals?.approvedVes || 0 }); })
+      .catch(() => {});
+  }, []);
 
   // Tasa BCV
   const [rateInfo, setRateInfo] = useState(null);
@@ -324,11 +332,16 @@ export default function CobrosPage() {
               </div>
               <div>
                 <h1 className="text-2xl font-black text-slate-900 leading-tight">
-                  Cobros y Recibos
+                  Cobros y recibos
                 </h1>
-                <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-                  Gestiona los pagos de tus consultas, valida transferencias y emite recibos oficiales en CitaMed.
-                </p>
+                {monthTotals ? (
+                  <p className="text-sm text-slate-700 mt-0.5">
+                    Este mes: <strong className="text-slate-900">${Number(monthTotals.usd).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong>
+                    {monthTotals.ves > 0 && <> · <strong className="text-slate-900">Bs. {Number(monthTotals.ves).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong></>}
+                  </p>
+                ) : (
+                  <p className="text-xs sm:text-sm text-slate-500 mt-0.5">Valida pagos y emite recibos.</p>
+                )}
               </div>
             </div>
           </div>
