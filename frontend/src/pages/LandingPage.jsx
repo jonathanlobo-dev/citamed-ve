@@ -10,7 +10,7 @@ import { useState, useEffect } from 'react';
 import {
   CalendarDays, Armchair, Stethoscope, FileCheck2, Wallet, Globe, UserCog,
   MessageCircle, FileSpreadsheet, Search, HeartPulse, QrCode, ShieldCheck,
-  Lock, BadgeCheck, Smartphone, ChevronDown, ArrowRight, ArrowUp, Menu, X, Mic, Sparkles
+  Lock, BadgeCheck, TrendingUp, Smartphone, ChevronDown, ArrowRight, ArrowUp, Menu, X, Mic, Sparkles
 } from 'lucide-react';
 import { appHref } from '../config/appUrl';
 import { useAuth } from '../context/AuthContext';
@@ -170,11 +170,11 @@ function LandingPage() {
           </nav>
           <div className="hidden md:flex items-center gap-2">
             {panelHref ? (
-              <a href={panelHref} className="text-sm font-semibold px-4 py-2 rounded-xl bg-primary text-white hover:opacity-90">Ir a mi panel</a>
+              <a href={panelHref} className="text-sm font-semibold px-4 py-2 rounded-xl bg-[#0F766E] text-white hover:bg-[#0B5F59]">Ir a mi panel</a>
             ) : (
               <>
                 <a href={loginHref} className="text-sm font-semibold px-4 py-2 rounded-xl border border-slate-300 hover:border-teal-500">Iniciar sesión</a>
-                <a href={registerHref} className="text-sm font-semibold px-4 py-2 rounded-xl bg-primary text-white hover:opacity-90">Crear cuenta</a>
+                <a href={registerHref} className="text-sm font-semibold px-4 py-2 rounded-xl bg-[#0F766E] text-white hover:bg-[#0B5F59]">Crear cuenta</a>
               </>
             )}
           </div>
@@ -188,11 +188,11 @@ function LandingPage() {
               <a key={n.href} href={n.href} onClick={() => setMenuOpen(false)} className="block font-medium text-slate-700">{n.label}</a>
             ))}
             {panelHref ? (
-              <a href={panelHref} className="block text-center text-sm font-semibold px-4 py-2.5 rounded-xl bg-primary text-white">Ir a mi panel</a>
+              <a href={panelHref} className="block text-center text-sm font-semibold px-4 py-2.5 rounded-xl bg-[#0F766E] text-white">Ir a mi panel</a>
             ) : (
               <div className="grid grid-cols-2 gap-2 pt-2">
                 <a href={loginHref} className="text-center text-sm font-semibold px-4 py-2.5 rounded-xl border border-slate-300">Iniciar sesión</a>
-                <a href={registerHref} className="text-center text-sm font-semibold px-4 py-2.5 rounded-xl bg-primary text-white">Crear cuenta</a>
+                <a href={registerHref} className="text-center text-sm font-semibold px-4 py-2.5 rounded-xl bg-[#0F766E] text-white">Crear cuenta</a>
               </div>
             )}
           </div>
@@ -212,13 +212,18 @@ function LandingPage() {
                 a tasa BCV en un solo lugar. Y a tus pacientes les da una forma fácil de encontrarte y agendar.
               </p>
               <div className="mt-8 flex flex-col sm:flex-row gap-3">
-                <a href={registerHref} className="inline-flex items-center justify-center gap-2 font-bold px-6 py-3.5 rounded-xl bg-primary text-white hover:opacity-90">
-                  Crear cuenta <ArrowRight className="w-4 h-4" />
+                <a href={doctorRegisterHref} className="inline-flex items-center justify-center gap-2 font-bold px-6 py-3.5 rounded-xl bg-[#0F766E] text-white hover:bg-[#0B5F59]">
+                  Crear mi cuenta de médico <ArrowRight className="w-4 h-4" />
                 </a>
                 <a href={directoryHref} className="inline-flex items-center justify-center gap-2 font-semibold px-6 py-3.5 rounded-xl bg-white border border-slate-300 hover:border-teal-500">
                   <Search className="w-4 h-4" /> Buscar médico
                 </a>
               </div>
+              <ul className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-2 text-sm font-semibold text-slate-700">
+                <li className="flex items-center gap-2 rounded-xl bg-white/80 border border-slate-200 px-3 py-2"><ShieldCheck className="w-4 h-4 text-[#0F766E] shrink-0" /> MPPS verificado</li>
+                <li className="flex items-center gap-2 rounded-xl bg-white/80 border border-slate-200 px-3 py-2"><QrCode className="w-4 h-4 text-[#0F766E] shrink-0" /> QR en cada récipe</li>
+                <li className="flex items-center gap-2 rounded-xl bg-white/80 border border-slate-200 px-3 py-2"><TrendingUp className="w-4 h-4 text-[#0F766E] shrink-0" /> Cobros a tasa BCV</li>
+              </ul>
               <p className="mt-4 text-sm text-slate-500 flex items-center gap-2">
                 <Smartphone className="w-4 h-4" /> Sin instalar nada: funciona en el teléfono y en la computadora.
               </p>
@@ -238,7 +243,7 @@ function LandingPage() {
             {DOCTOR_FEATURES.map((f) => <FeatureCard key={f.title} {...f} />)}
           </div>
           <div className="text-center mt-10">
-            <a href={doctorRegisterHref} className="inline-flex items-center gap-2 font-bold px-6 py-3 rounded-xl bg-primary text-white hover:opacity-90">
+            <a href={doctorRegisterHref} className="inline-flex items-center gap-2 font-bold px-6 py-3 rounded-xl bg-[#0F766E] text-white hover:bg-[#0B5F59]">
               Crear mi cuenta de médico <ArrowRight className="w-4 h-4" />
             </a>
           </div>
@@ -256,7 +261,7 @@ function LandingPage() {
               {PATIENT_FEATURES.map((f) => <FeatureCard key={f.title} {...f} />)}
             </div>
             <div className="text-center mt-10 flex flex-col sm:flex-row gap-3 justify-center">
-              <a href={directoryHref} className="inline-flex items-center justify-center gap-2 font-bold px-6 py-3 rounded-xl bg-teal-600 text-white hover:bg-teal-700">
+              <a href={directoryHref} className="inline-flex items-center justify-center gap-2 font-bold px-6 py-3 rounded-xl bg-[#0F766E] text-white hover:bg-[#0B5F59]">
                 <Search className="w-4 h-4" /> Buscar médico
               </a>
               <a href={patientRegisterHref} className="inline-flex items-center justify-center gap-2 font-semibold px-6 py-3 rounded-xl border border-slate-300 hover:border-teal-500">
@@ -281,7 +286,7 @@ function LandingPage() {
         </section>
 
         {/* Confianza */}
-        <section className="bg-primary text-white">
+        <section className="bg-[#0F766E] text-white">
           <div className="max-w-6xl mx-auto px-4 py-16 grid md:grid-cols-3 gap-8">
             {TRUST.map(({ icon: Icon, title, text }) => (
               <div key={title}>

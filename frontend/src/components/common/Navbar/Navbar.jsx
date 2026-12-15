@@ -14,6 +14,7 @@ import { usesDoctorShell } from '../../../utils/doctorShell';
 import BrandLogo from '../BrandLogo';
 import { showBackButton, homePathFor, hasPreviousScreen } from '../../../utils/backNavigation';
 import { doctorTitle } from '../../../utils/doctorTitle';
+import NotificationsBell from '../NotificationsBell';
 
 function Navbar() {
   const navigate = useNavigate();
@@ -356,6 +357,11 @@ function Navbar() {
               </>
             )}
           </div>
+
+          {/* Campanita del paciente en el teléfono (la barra oscura de arriba ya no se muestra ahí) */}
+          {user?.role === 'patient' && (
+            <span className="md:hidden ml-auto mr-1"><NotificationsBell /></span>
+          )}
 
           {/* MOBILE MENU BUTTON */}
           <button

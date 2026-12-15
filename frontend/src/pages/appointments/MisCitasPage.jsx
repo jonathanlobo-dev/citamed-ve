@@ -613,22 +613,24 @@ const MisCitasPage = () => {
                       <Clock className="w-5 h-5 text-gray-400" />
                       <span>{formatTime12(appointment.appointmentTime)}</span>
                     </div>
-                    <div className="flex items-center gap-2 text-gray-600">
-                      <Building2 className="w-5 h-5 text-primary shrink-0" />
-                      <span className="truncate">
-                        <strong>{appointment.clinic?.commercialName || appointment.clinicLocation?.name || 'Consultorio Médico'}</strong>
-                        {` · ${displayAddress(appointment.clinicLocation?.addressLine1, appointment.locationAddress)}`}
-                        {realAddress(appointment.clinicLocation?.addressLine1) && appointment.clinicLocation?.city && ` (${appointment.clinicLocation.city})`}
+                    <div className="flex items-start gap-2 text-gray-600">
+                      <Building2 className="w-5 h-5 text-primary shrink-0 mt-0.5" />
+                      <span className="min-w-0">
+                        <strong className="block">{appointment.clinic?.commercialName || appointment.clinicLocation?.name || 'Consultorio médico'}</strong>
+                        <span className="block text-sm">
+                          {displayAddress(appointment.clinicLocation?.addressLine1, appointment.locationAddress)}
+                          {realAddress(appointment.clinicLocation?.addressLine1) && appointment.clinicLocation?.city && ` (${appointment.clinicLocation.city})`}
+                        </span>
                       </span>
                     </div>
                   </div>
 
                   {/* Queue Position Info */}
                   {appointment.queuePosition && isTodayCaracas(appointment.appointmentDate) && !['cancelled', 'cancelled_patient', 'cancelled_doctor', 'rescheduled', 'completed', 'no_show'].includes(appointment.status) && (
-                    <div className="mt-4 flex items-center gap-4 bg-gradient-to-r from-indigo-50 to-blue-50 rounded-lg px-4 py-3 border border-indigo-100">
+                    <div className="mt-4 flex items-center gap-4 bg-teal-50 rounded-lg px-4 py-3 border border-teal-100">
                       <div className="flex items-center gap-2">
-                        <Users className="w-5 h-5 text-indigo-600" />
-                        <span className="text-sm text-indigo-800">
+                        <Users className="w-5 h-5 text-teal-700" />
+                        <span className="text-sm text-teal-900">
                           <strong>Posición #{appointment.queuePosition}</strong>
                           {appointment.queuePosition === 1 && ' - Primero en la cola'}
                         </span>

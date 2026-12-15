@@ -7,8 +7,10 @@
 
 /* Barra de navegación del paciente (components/patient/PatientNavBar.jsx):
    arriba fija en todos los tamaños y abajo en el teléfono. Navbar y los avisos fijos leen estas medidas. */
-body.has-patient-nav {
-  --patient-top-h: 3rem;
+@media (min-width: 768px) {
+  body.has-patient-nav {
+    --patient-top-h: 3rem;
+  }
 }
 @media (max-width: 767px) {
   body.has-patient-nav {

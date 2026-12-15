@@ -1,8 +1,8 @@
 /**
  * PatientNavBar.jsx - CitaMed
  * Barra de navegación del paciente, visible en todas sus páginas:
- *  - Arriba y fija: Inicio, Mis citas, Mi historia, Directorio y Mi cuenta (en el teléfono muestra
- *    en qué sección estás).
+ *  - Arriba y fija, solo en computadora: Inicio, Mis citas, Mi historia, Directorio y Mi cuenta.
+ *    En el teléfono no hay barra oscura arriba (diseño REV1, UX-10): la campanita va en el Navbar.
  *  - Abajo, solo en el teléfono: las mismas cinco opciones como pestañas.
  * La sección activa siempre queda marcada. "Inicio" pasa por goToHome: con sesión abierta lleva al panel.
  */
@@ -48,7 +48,7 @@ export default function PatientNavBar() {
 
   return (
     <>
-      <header className="sticky top-0 z-[60] h-12 bg-slate-900 text-white shadow-sm" data-testid="patient-nav-top">
+      <header className="hidden md:block sticky top-0 z-[60] h-12 bg-[#0B2D4A] text-white shadow-sm" data-testid="patient-nav-top">
         <nav aria-label="Navegación del paciente" className="container mx-auto h-full px-4 lg:px-8 flex items-center">
           {/* Teléfono: dónde estás */}
           <div className="md:hidden flex items-center gap-2 font-semibold text-sm" aria-live="polite">
@@ -69,7 +69,7 @@ export default function PatientNavBar() {
                     aria-current={isActive ? 'page' : undefined}
                     className={`h-full px-4 flex items-center gap-2 text-sm font-medium border-b-2 transition-colors ${
                       isActive
-                        ? 'border-sky-300 text-white font-bold'
+                        ? 'border-[#00BFA6] text-white font-bold'
                         : 'border-transparent text-slate-300 hover:text-white hover:bg-white/5'
                     }`}
                   >
