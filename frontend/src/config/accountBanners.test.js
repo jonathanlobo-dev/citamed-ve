@@ -6,6 +6,10 @@ const doctor = (profile, over = {}) => user({ role: 'doctor', profile, ...over }
 const keys = (u, p = '/dashboard') => getAccountBanners(u, p).map((b) => b.key);
 
 describe('aviso de correo sin verificar', () => {
+  test('solo sale en el inicio y en Mi cuenta', () => {
+    expect(keys(user({ emailVerified: false }), '/paciente/mis-citas')).toEqual([]);
+    expect(keys(user({ emailVerified: false }), '/medico/dashboard')).toEqual(['email']);
+  });
   test.each(['patient', 'doctor', 'provider'])('se muestra a %s con el correo sin verificar', (role) => {
     expect(keys(user({ role, emailVerified: false, profile: { isVerified: true } }))).toContain('email');
   });
@@ -19,8 +23,8 @@ describe('aviso de correo sin verificar', () => {
     expect(keys(user({ role, emailVerified: false }))).toEqual([]);
   });
   test('el botón lleva a verificar y vuelve a la pantalla donde estaba', () => {
-    const [b] = getAccountBanners(user({ emailVerified: false }), '/paciente/mis-citas');
-    expect(b.to).toBe('/verificar/email?returnTo=%2Fpaciente%2Fmis-citas');
+    const [b] = getAccountBanners(user({ emailVerified: false }), '/cuenta');
+    expect(b.to).toBe('/verificar/email?returnTo=%2Fcuenta');
   });
 });
 

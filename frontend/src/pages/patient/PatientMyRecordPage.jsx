@@ -36,6 +36,7 @@ import { prefetchDocumentPdf, shareDocument } from '../../utils/shareDocument';
 import { examSystemLabel, labelOf, SEVERITY_LABELS, CONDITION_STATUS_LABELS } from '../../utils/physicalExamLabels';
 import './PatientMyRecordPage.css';
 import { todayCaracas } from '../../utils/financeLabels';
+import { plural } from '../../utils/plural';
 
 export default function PatientMyRecordPage() {
   const navigate = useNavigate();
@@ -404,12 +405,11 @@ export default function PatientMyRecordPage() {
         <header className="patient-my-record-header">
           <div className="patient-my-record-header-badge">
             <Activity className="w-3.5 h-3.5 mr-1 text-teal-600" />
-            <span>Expediente Clínico Personal</span>
+            <span>Tu expediente</span>
           </div>
-          <h1 className="patient-my-record-title">Mi Historia</h1>
+          <h1 className="patient-my-record-title">Mi historia</h1>
           <p className="patient-my-record-subtitle">
-            Hola, {patient.firstName}. Aquí puedes consultar tus consultas, récipes, órdenes médicas
-            y gestionar tus antecedentes clínicos.
+            {plural(consultations.length, 'consulta')} · {plural(consultations.reduce((n, c) => n + (c.prescriptions?.length || 0), 0), 'récipe')}
           </p>
         </header>
 
@@ -521,10 +521,10 @@ export default function PatientMyRecordPage() {
                     <div className="patient-my-consultation-footer">
                       <div className="text-xs text-slate-500">
                         {c.prescriptions?.length > 0 && (
-                          <span className="mr-3">💊 {c.prescriptions.length} {c.prescriptions.length === 1 ? 'récipe' : 'récipes'}</span>
+                          <span className="mr-2 inline-block rounded-full bg-teal-50 px-2 py-0.5 text-xs font-semibold text-teal-800">{c.prescriptions.length} {c.prescriptions.length === 1 ? 'récipe' : 'récipes'}</span>
                         )}
                         {c.medicalDocuments?.length > 0 && (
-                          <span>📄 {c.medicalDocuments.length} {c.medicalDocuments.length === 1 ? 'documento' : 'documentos'}</span>
+                          <span className="inline-block rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700">{c.medicalDocuments.length} {c.medicalDocuments.length === 1 ? 'documento' : 'documentos'}</span>
                         )}
                       </div>
                       <span className="patient-my-link-more">Ver detalles →</span>

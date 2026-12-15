@@ -7,6 +7,9 @@
 // Pantallas donde un aviso estorba (acceso, registro, verificación, páginas públicas)
 const HIDE_ON = [/^\/$/, /^\/(terminos|privacidad|codigo-etica)$/, /^\/login/, /^\/registro/, /^\/forgot-password/, /^\/reset-password/, /^\/verificar/, /^\/activar-asistente/, /^\/cita\//];
 
+// El aviso de correo sin verificar sale solo en el inicio y en Mi cuenta (diseño REV1, 15/12)
+const EMAIL_ON = [/^\/dashboard$/, /^\/medico\/dashboard$/, /^\/cuenta/];
+
 const DOCTOR_STATUS_TEXT = {
   rejected: 'Tu verificación profesional fue rechazada. Revisa el motivo y vuelve a enviar tu solicitud.',
   documents_incomplete: 'No pudimos confirmar tu MPPS en el SACS: sube tu título, certificado MPPS y cédula para que nuestro equipo lo revise a mano.',
@@ -19,7 +22,7 @@ export function getAccountBanners(user, pathname = '/') {
   const banners = [];
 
   // emailVerified === undefined es una sesión guardada de antes: se espera a refrescarla, no se asusta a nadie
-  if (['patient', 'doctor', 'provider'].includes(user.role) && user.emailVerified === false) {
+  if (['patient', 'doctor', 'provider'].includes(user.role) && user.emailVerified === false && EMAIL_ON.some((re) => re.test(pathname))) {
     banners.push({
       key: 'email',
       tone: 'warning',

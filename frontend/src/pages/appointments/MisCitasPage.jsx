@@ -213,7 +213,7 @@ const MisCitasPage = () => {
       const queueConfigs = {
         // 'scheduled' (aún no llega) no se muestra como cola: se ve el estado real (Pendiente / Confirmada)
         waiting: {
-          label: '⏳ En Espera',
+          label: 'En Espera',
           color: 'bg-amber-100 text-amber-800 border border-amber-300',
           icon: Clock
         },
@@ -224,8 +224,8 @@ const MisCitasPage = () => {
           animate: true
         },
         in_consultation: {
-          label: '👨‍⚕️ En Consulta',
-          color: 'bg-purple-100 text-purple-800 border border-purple-400',
+          label: 'En consulta',
+          color: 'bg-teal-50 text-teal-800 border border-teal-300',
           icon: CheckCircle
         }
       };
@@ -237,52 +237,52 @@ const MisCitasPage = () => {
 
     const configs = {
       pending: {
-        label: '⏳ Pendiente',
+        label: 'Pendiente',
         color: 'bg-yellow-50 text-yellow-700 border border-yellow-300',
         icon: Clock
       },
       confirmed: {
-        label: '✓ Confirmada',
+        label: 'Confirmada',
         color: 'bg-blue-50 text-blue-700 border border-blue-300',
         icon: CheckCircle
       },
       scheduled: {
-        label: '📅 Programada',
-        color: 'bg-indigo-50 text-indigo-700 border border-indigo-300',
+        label: 'Programada',
+        color: 'bg-teal-50 text-teal-800 border border-teal-300',
         icon: Calendar
       },
       completed: {
-        label: '✓ Consulta finalizada',
+        label: 'Consulta finalizada',
         color: 'bg-green-50 text-green-700 border border-green-300',
         icon: CheckCircle
       },
       rescheduled: {
-        label: '🔄 Reprogramada',
+        label: 'Reprogramada',
         color: 'bg-amber-100 text-amber-800 border border-amber-300',
         icon: CalendarClock
       },
       in_progress: {
-        label: '👨‍⚕️ En Consulta',
-        color: 'bg-purple-100 text-purple-800 border border-purple-400',
+        label: 'En consulta',
+        color: 'bg-teal-50 text-teal-800 border border-teal-300',
         icon: CheckCircle
       },
       cancelled: {
-        label: '✗ Cancelada',
+        label: 'Cancelada',
         color: 'bg-red-50 text-red-600 border border-red-300',
         icon: XCircle
       },
       cancelled_patient: {
-        label: '✗ Cancelada por Paciente',
+        label: 'Cancelada por ti',
         color: 'bg-red-50 text-red-600 border border-red-300',
         icon: XCircle
       },
       cancelled_doctor: {
-        label: '✗ Cancelada por el médico',
+        label: 'Cancelada por el médico',
         color: 'bg-red-50 text-red-600 border border-red-300',
         icon: XCircle
       },
       no_show: {
-        label: '⚠️ No Asistió',
+        label: 'No asististe',
         color: 'bg-orange-50 text-orange-700 border border-orange-300',
         icon: AlertCircle
       }
@@ -717,6 +717,18 @@ const MisCitasPage = () => {
                       </button>
                     )}
 
+                    {/* Agendar de nuevo con el mismo médico (cancelada o no asistió) */}
+                    {(String(appointment.status).startsWith('cancelled') || appointment.status === 'no_show') && (appointment.doctorProfile?.id || appointment.doctorProfileId) && (
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/agendar/${appointment.doctorProfile?.id || appointment.doctorProfileId}`)}
+                        className="flex items-center gap-2 bg-[#0F766E] text-white min-h-[44px] px-4 py-2 rounded-lg hover:bg-[#0B5F59] transition font-semibold"
+                      >
+                        <CalendarClock className="w-4 h-4" />
+                        Agendar de nuevo
+                      </button>
+                    )}
+
                     {/* Cancelar cita */}
                     {['pending', 'scheduled', 'confirmed'].includes(appointment.status) && (
                       <button
@@ -748,7 +760,7 @@ const MisCitasPage = () => {
                         className="flex items-center gap-2 bg-yellow-100 text-yellow-700 border border-yellow-300 min-h-[44px] px-4 py-2 rounded-lg hover:bg-yellow-200 transition"
                       >
                         <Star className="w-4 h-4" />
-                        Calificar Consulta
+                        Calificar consulta
                       </button>
                     )}
 

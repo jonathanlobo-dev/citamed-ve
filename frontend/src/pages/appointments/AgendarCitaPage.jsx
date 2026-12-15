@@ -765,22 +765,27 @@ const AgendarCitaPage = () => {
               </div>
             ) : (
               <>
-                <div className="grid grid-cols-3 gap-3 mb-6">
-                  {availableSlots.map((slot) => (
-                    <button
-                      key={slot}
-                      onClick={() => handleSlotSelect(slot)}
-                      className={`
-                        py-3 px-4 rounded-lg text-center transition
-                        ${selectedSlot === slot
-                          ? 'bg-primary text-white'
-                          : 'bg-gray-100 hover:bg-primary/10'}
-                      `}
-                    >
-                      {formatTime12(slot) || slot}
-                    </button>
-                  ))}
-                </div>
+                {[['Mañana', availableSlots.filter((s) => s < '12:00')], ['Tarde', availableSlots.filter((s) => s >= '12:00')]]
+                  .filter(([, list]) => list.length > 0)
+                  .map(([label, list]) => (
+                  <div key={label} className="mb-5">
+                    <p className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">{label}</p>
+                    <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                      {list.map((slot) => (
+                        <button
+                          key={slot}
+                          type="button"
+                          onClick={() => handleSlotSelect(slot)}
+                          className={`py-2.5 px-1 rounded-lg text-center text-sm font-semibold whitespace-nowrap transition ${
+                            selectedSlot === slot ? 'bg-[#0F766E] text-white' : 'bg-gray-100 text-slate-800 hover:bg-teal-50'
+                          }`}
+                        >
+                          {formatTime12(slot) || slot}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ))}
 
                 {selectedSlot && (
                   <div className="border-t pt-6">
@@ -798,7 +803,7 @@ const AgendarCitaPage = () => {
                     <button
                       onClick={handleBookAppointment}
                       disabled={bookingInProgress}
-                      className="w-full mt-4 bg-primary text-white py-4 rounded-xl font-semibold hover:bg-primary-dark transition disabled:opacity-50 flex items-center justify-center gap-2 shadow-lg shadow-primary/20"
+                      className="w-full mt-4 bg-[#0F766E] text-white py-4 rounded-xl font-semibold hover:bg-[#0B5F59] transition disabled:opacity-50 flex items-center justify-center gap-2 shadow-lg"
                     >
                       {bookingInProgress ? (
                         <>
@@ -808,12 +813,14 @@ const AgendarCitaPage = () => {
                       ) : (
                         <>
                           <Check className="w-5 h-5" />
-                          {rescheduleId ? 'Solicitar reprogramación' : isGuest ? 'Continuar con mis datos' : 'Enviar Solicitud de Cita'}
+                          {isGuest
+                            ? 'Continuar con mis datos'
+                            : `${rescheduleId ? 'Reprogramar al' : 'Confirmar'} ${selectedDate ? selectedDate.toLocaleDateString('es-VE', { weekday: 'long', day: 'numeric' }) : ''} · ${formatTime12(selectedSlot) || selectedSlot}`}
                         </>
                       )}
                     </button>
                     <p className="text-xs text-gray-500 text-center mt-2.5">
-                      🔒 Tu horario se reservará de inmediato y el consultorio confirmará tu cita.{isGuest ? ' No necesitas cuenta para pedirla.' : ''}
+                      Tu horario se reservará de inmediato y el consultorio confirmará tu cita.{isGuest ? ' No necesitas cuenta para pedirla.' : ''}
                     </p>
                   </div>
                 )}

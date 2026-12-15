@@ -224,7 +224,7 @@ const MedicalTimeline = ({ conditions }) => {
   return (
     <div className="relative">
       {/* Línea vertical del timeline */}
-      <div className="absolute left-6 top-0 bottom-0 w-0.5 bg-gradient-to-b from-teal-500 via-blue-500 to-purple-500"></div>
+      <div className="absolute left-6 top-0 bottom-0 w-0.5 bg-teal-600"></div>
 
       <div className="space-y-6">
         {sortedConditions.map((condition, index) => {
@@ -426,19 +426,19 @@ const ProfileActions = ({ onExportPDF, onPrint }) => {
 // Componente de Resumen de Salud (Dashboard Card)
 const HealthSummaryCard = ({ title, value, subtitle, icon: Icon, color, trend }) => {
   const colorClasses = {
-    teal: 'from-teal-500 to-teal-600',
-    blue: 'from-blue-500 to-blue-600',
-    green: 'from-green-500 to-green-600',
-    orange: 'from-orange-500 to-orange-600',
-    red: 'from-red-500 to-red-600',
-    purple: 'from-purple-500 to-purple-600'
+    teal: 'bg-[#0F766E]',
+    blue: 'bg-[#0B2D4A]',
+    green: 'bg-[#1A4D7A]',
+    orange: 'bg-[#0F766E]',
+    red: 'bg-red-600',
+    purple: 'bg-[#0B2D4A]'
   };
 
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className={`bg-gradient-to-br ${colorClasses[color]} rounded-2xl p-4 text-white shadow-lg`}
+      className={`${colorClasses[color] || 'bg-[#0B2D4A]'} rounded-2xl p-4 text-white shadow-lg`}
     >
       <div className="flex items-center justify-between mb-3">
         <div className="p-2 bg-white/20 rounded-lg">
@@ -568,7 +568,7 @@ const PatientProfilePage = () => {
       {/* Header Espectacular */}
       <div className="relative overflow-hidden">
         {/* Fondo con gradiente y patrón */}
-        <div className="absolute inset-0 bg-gradient-to-br from-teal-600 via-teal-700 to-emerald-800">
+        <div className="absolute inset-0 bg-[#0B2D4A]">
           <div className="absolute inset-0 opacity-10">
             <div className="absolute top-0 left-0 w-full h-full" style={{
               backgroundImage: `radial-gradient(circle at 25% 25%, white 2px, transparent 2px),
@@ -804,7 +804,7 @@ const PatientProfilePage = () => {
                   value={allergies.length}
                   subtitle={criticalAllergies.length > 0 ? `${criticalAllergies.length} ${criticalAllergies.length === 1 ? 'crítica' : 'críticas'}` : 'Ninguna crítica'}
                   icon={AlertTriangle}
-                  color={criticalAllergies.length > 0 ? 'red' : 'green'}
+                  color={allergies.length > 0 ? 'red' : 'green'}
                 />
                 <HealthSummaryCard
                   title="Condiciones"
@@ -946,7 +946,7 @@ const PatientProfilePage = () => {
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="bg-gradient-to-r from-teal-500 to-emerald-500 rounded-2xl p-6 text-white"
+                  className="bg-[#0F766E] rounded-2xl p-6 text-white"
                 >
                   <div className="flex items-start gap-4">
                     <div className="p-3 bg-white/20 rounded-xl">
@@ -1130,17 +1130,17 @@ const PatientProfilePage = () => {
             <div className="space-y-6">
               {/* Resumen de condiciones */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl p-4 text-white">
+                <div className="bg-[#0B2D4A] rounded-2xl p-4 text-white">
                   <Activity className="w-6 h-6 mb-2 opacity-80" />
                   <div className="text-2xl font-bold">{medicalHistory.filter(c => c.status === 'active').length}</div>
                   <div className="text-sm text-blue-100">Condiciones Activas</div>
                 </div>
-                <div className="bg-gradient-to-br from-orange-500 to-orange-600 rounded-2xl p-4 text-white">
+                <div className="bg-[#0F766E] rounded-2xl p-4 text-white">
                   <Clock className="w-6 h-6 mb-2 opacity-80" />
                   <div className="text-2xl font-bold">{chronicConditions.length}</div>
                   <div className="text-sm text-orange-100">Condiciones Crónicas</div>
                 </div>
-                <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-2xl p-4 text-white">
+                <div className="bg-[#1A4D7A] rounded-2xl p-4 text-white">
                   <CheckCircle className="w-6 h-6 mb-2 opacity-80" />
                   <div className="text-2xl font-bold">{medicalHistory.filter(c => c.status === 'resolved').length}</div>
                   <div className="text-sm text-green-100">Condiciones Resueltas</div>
@@ -1152,7 +1152,7 @@ const PatientProfilePage = () => {
                 <motion.div
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="bg-gradient-to-r from-orange-50 to-amber-50 border border-orange-200 rounded-2xl p-5"
+                  className="bg-amber-50 border border-orange-200 rounded-2xl p-5"
                 >
                   <h4 className="font-semibold text-orange-800 mb-3 flex items-center gap-2">
                     <Clock className="w-5 h-5" />
@@ -1216,7 +1216,7 @@ const PatientProfilePage = () => {
               </div>
 
               {/* Información sobre importancia */}
-              <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-2xl p-6 border border-blue-100">
+              <div className="bg-slate-50 rounded-2xl p-6 border border-slate-200">
                 <div className="flex items-start gap-4">
                   <div className="p-3 bg-white rounded-xl shadow-sm">
                     <Stethoscope className="w-6 h-6 text-blue-500" />
