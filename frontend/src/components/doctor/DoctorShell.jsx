@@ -136,28 +136,28 @@ export default function DoctorShell({ profile }) {
 
   return (
     <>
-      <header ref={headerRef} className="doctor-topbar sticky top-0 z-30 bg-white border-b border-slate-200">
+      <header ref={headerRef} className="doctor-topbar sticky top-0 z-30 bg-[#0B2D4A] text-white border-b border-white/10">
         <div className="flex items-center gap-4 px-4 lg:px-6 h-16">
-          <button type="button" className="lg:hidden p-2 -ml-2 text-slate-600" onClick={() => setMenuOpen(true)} aria-label="Abrir menú">
+          <button type="button" className="lg:hidden p-2 -ml-2 text-white" onClick={() => setMenuOpen(true)} aria-label="Abrir menú">
             <Menu className="w-6 h-6" />
           </button>
-          <Link to="/medico/dashboard"><BrandLogo /></Link>
-          <span className="hidden md:block h-7 w-px bg-slate-200" />
-          <span className="hidden md:block text-sm font-medium text-slate-600">Espacio médico</span>
+          <Link to="/medico/dashboard"><BrandLogo variant="negativo" /></Link>
+          <span className="hidden md:block h-7 w-px bg-white/20" />
+          <span className="hidden md:block text-sm font-medium text-white/75">Espacio médico</span>
 
-          <form onSubmit={handleSearch} className="hidden md:flex items-center gap-2 ml-auto w-64 px-3 h-10 rounded-lg bg-slate-50 border border-slate-200">
-            <Search className="w-4 h-4 text-slate-400" />
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar médicos" className="flex-1 bg-transparent text-sm outline-none" />
+          <form onSubmit={handleSearch} className="hidden md:flex items-center gap-2 ml-auto w-64 px-3 h-10 rounded-lg bg-white/10 border border-white/15">
+            <Search className="w-4 h-4 text-white/60" />
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar médicos" className="flex-1 bg-transparent text-sm outline-none text-white placeholder-white/60" />
           </form>
 
-          <div className="ml-auto md:ml-4"><NotificationsBell /></div>
+          <div className="ml-auto md:ml-4"><NotificationsBell tone="dark" /></div>
           <Link to="/cuenta" className="flex items-center gap-3 min-w-0">
             {p.profilePhoto
               ? <img src={p.profilePhoto} alt="" className="w-9 h-9 rounded-full object-cover shrink-0" />
               : <span className="w-9 h-9 shrink-0 rounded-full flex items-center justify-center text-xs font-bold" style={{ backgroundColor: '#E0F5F2', color: NAVY }}>{initials}</span>}
             <span className="hidden sm:block leading-tight min-w-0">
-              <span className="block text-sm font-semibold truncate" style={{ color: NAVY }}>{doctorTitle(genderOf(p) || user?.gender)} {fullName}</span>
-              <span className="block text-xs text-slate-500 truncate">{specialty}</span>
+              <span className="block text-sm font-semibold truncate text-white">{doctorTitle(genderOf(p) || user?.gender)} {fullName}</span>
+              <span className="block text-xs text-white/70 truncate">{specialty}</span>
             </span>
           </Link>
         </div>

@@ -114,8 +114,22 @@ function Navbar() {
   // El usuario puede traer el nombre en `name` o en firstName/lastName
   const fullName = user ? (user.name || [user.firstName, user.lastName].filter(Boolean).join(' ')) : '';
 
+  const isPatient = user?.role === 'patient';
+
   return (
-    <nav className={`${mobileMenuOpen ? 'bg-white' : 'bg-white/90'} backdrop-blur border-b border-slate-200 sticky z-50`} style={{ top: 'var(--patient-top-h, 0px)' }}>
+    <>
+    {/* Paciente en el teléfono (diseño REV1): barra azul con el logo blanco y la campanita; el menú va abajo */}
+    {isPatient && (
+      <header className="md:hidden sticky top-0 z-50 bg-[#0B2D4A] text-white">
+        <div className="flex items-center justify-between h-14 px-4">
+          <button type="button" onClick={() => goToHome(navigate)} aria-label="CitaMed, inicio">
+            <BrandLogo variant="negativo" textClassName="text-lg" />
+          </button>
+          <NotificationsBell tone="dark" />
+        </div>
+      </header>
+    )}
+    <nav className={`${isPatient ? 'hidden md:block ' : ''}${mobileMenuOpen ? 'bg-white' : 'bg-white/90'} backdrop-blur border-b border-slate-200 sticky z-50`} style={{ top: 'var(--patient-top-h, 0px)' }}>
       <div className="container mx-auto px-4 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* LOGO */}
@@ -358,11 +372,6 @@ function Navbar() {
             )}
           </div>
 
-          {/* Campanita del paciente en el teléfono (la barra oscura de arriba ya no se muestra ahí) */}
-          {user?.role === 'patient' && (
-            <span className="md:hidden ml-auto mr-1"><NotificationsBell /></span>
-          )}
-
           {/* MOBILE MENU BUTTON */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -541,6 +550,7 @@ function Navbar() {
         </div>
       )}
     </nav>
+    </>
   );
 }
 

@@ -7,6 +7,7 @@
 
 import { useState, useEffect } from 'react';
 import './DoctorQueueDashboard.css';
+import { Megaphone } from 'lucide-react';
 import { formatTime12 } from '../../utils/appointmentLabels';
 
 const DoctorQueueDashboard = ({
@@ -36,31 +37,29 @@ const DoctorQueueDashboard = ({
   }, [queue]);
 
   const activeQueue = queue.filter(p => ['scheduled', 'waiting', 'en_route', 'checked_in', 'called', 'in_consultation'].includes(p.status));
-  const waitingPatients = queue.filter(p => ['scheduled', 'waiting', 'en_route', 'checked_in'].includes(p.status));
   // El botón grande llama por nombre al primero de la lista (el mismo orden que ve el médico)
   const nextUp = activeQueue.find(p => ['scheduled', 'waiting', 'en_route', 'checked_in'].includes(p.status)) || null;
   const calledPatient = queue.find(p => p.status === 'called');
 
   // Contadores por estado
-  const patientsScheduled = queue.filter(p => p.status === 'scheduled').length;
-  const patientsWaiting = queue.filter(p => p.status === 'waiting').length;
   const patientsPresent = queue.filter(p => p.status === 'checked_in').length;
+  const patientsOnTheWay = queue.filter(p => ['scheduled', 'waiting', 'en_route'].includes(p.status)).length;
 
   // B2: Chips de estado (Agendado, En cola, Llegó, Llamado, En consulta)
   const getPatientStatusBadge = (status) => {
     switch (status) {
       case 'scheduled':
-        return <span className="patient-status-badge scheduled">Agendado</span>;
+        return <span className="shrink-0 rounded-full bg-slate-100 px-3 py-1 text-sm font-semibold text-slate-600">En camino</span>;
       case 'waiting':
-        return <span className="patient-status-badge waiting">En cola</span>;
+        return <span className="shrink-0 rounded-full bg-slate-100 px-3 py-1 text-sm font-semibold text-slate-600">En camino</span>;
       case 'en_route':
-        return <span className="patient-status-badge en-route">En camino</span>;
+        return <span className="shrink-0 rounded-full bg-slate-100 px-3 py-1 text-sm font-semibold text-slate-600">En camino</span>;
       case 'checked_in':
-        return <span className="patient-status-badge present">Llegó</span>;
+        return <span className="shrink-0 rounded-full bg-emerald-50 px-3 py-1 text-sm font-semibold text-emerald-700">Llegó</span>;
       case 'called':
-        return <span className="patient-status-badge called">Llamado</span>;
+        return <span className="shrink-0 rounded-full bg-amber-100 px-3 py-1 text-sm font-semibold text-amber-900">Llamado</span>;
       case 'in_consultation':
-        return <span className="patient-status-badge in-consultation">En consulta</span>;
+        return <span className="shrink-0 rounded-full bg-[#E6F4F1] px-3 py-1 text-sm font-semibold text-[#0F766E]">En consulta</span>;
       default:
         return null;
     }
@@ -84,81 +83,47 @@ const DoctorQueueDashboard = ({
 
   return (
     <div className="doctor-dashboard">
-      {/* Header con estado online y botón grande de llamar al siguiente */}
-      <div className="dashboard-header">
-        <div className="header-title">
-          <h2>Panel de Consultas del Día</h2>
-          <p className="today-date">
-            {new Date().toLocaleDateString('es-VE', {
-              weekday: 'long',
-              year: 'numeric',
-              month: 'long',
-              day: 'numeric'
-            })}
-          </p>
-        </div>
-        <div className="header-actions">
-          {/* B2: Botón grande Llamar al siguiente */}
-          <button
-            type="button"
-            className="btn btn-call-next-hero"
-            onClick={() => (nextUp && onCallPatient ? onCallPatient(nextUp.id) : onCallNext())}
-            disabled={actionLoading || !!currentPatient || !!calledPatient || !nextUp}
-            title={nextUp ? `Llamar a ${nextUp.patient?.name || 'el siguiente paciente'}` : 'No hay pacientes esperando'}
-          >
-            {nextUp ? `Llamar a ${nextUp.patient?.name || 'el siguiente'}` : 'Nadie en espera'}
-          </button>
-
-          {userRole !== 'assistant' && (
+      {/* Franja azul (diseño REV1 de Nacho, pantalla 22): estado del médico, cuántos llegaron y un solo botón grande */}
+      <section className="rounded-2xl bg-gradient-to-b from-[#0B2D4A] to-[#071C2E] text-white p-5 mb-4">
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-xs font-bold tracking-[0.18em] uppercase text-[#00BFA6]">Sala de espera de hoy</p>
+          {userRole !== 'assistant' ? (
             <button
               type="button"
-              className={`online-toggle ${isOnline ? 'online' : 'offline'}`}
               onClick={isOnline ? onGoOffline : onGoOnline}
               disabled={actionLoading}
+              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold ${isOnline ? 'bg-emerald-400/15 text-emerald-300' : 'bg-amber-100 text-amber-900'}`}
             >
-              <span className="status-dot"></span>
+              <span className={`w-2 h-2 rounded-full ${isOnline ? 'bg-emerald-400' : 'bg-amber-500'}`} />
               {isOnline ? 'Atendiendo' : 'En pausa · tocar para atender'}
             </button>
+          ) : (
+            <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold ${isOnline ? 'bg-emerald-400/15 text-emerald-300' : 'bg-amber-100 text-amber-900'}`}>
+              <span className={`w-2 h-2 rounded-full ${isOnline ? 'bg-emerald-400' : 'bg-amber-500'}`} />
+              {isOnline ? 'Atendiendo' : 'En pausa'}
+            </span>
           )}
         </div>
-      </div>
-
-      {/* Estadísticas del día */}
-      <div className="stats-grid">
-        <div className="stat-card">
-          <span className="stat-value">{patientsScheduled}</span>
-          <span className="stat-label">Agendados</span>
-        </div>
-        <div className="stat-card">
-          <span className="stat-value">{patientsWaiting}</span>
-          <span className="stat-label">En cola</span>
-        </div>
-        <div className="stat-card highlight-green">
-          <span className="stat-value">{patientsPresent}</span>
-          <span className="stat-label">Llegaron</span>
-        </div>
-        <div className="stat-card">
-          <span className="stat-value">{stats.completedToday || 0}</span>
-          <span className="stat-label">Atendidos hoy</span>
-        </div>
-      </div>
-
-      {/* Tiempo promedio */}
-      <div className="time-stats">
-        <div className="time-stat">
-          <span className="time-value">{stats.avgWaitTime || 0} min</span>
-          <span className="time-label">Espera promedio</span>
-        </div>
-        <div className="time-stat">
-          <span className="time-value">{stats.avgConsultationTime ? `${stats.avgConsultationTime} min` : 'Sin datos aún'}</span>
-          <span className="time-label">Consulta promedio</span>
-        </div>
-      </div>
+        <h2 className="mt-2 text-2xl sm:text-3xl font-extrabold">
+          {patientsPresent} {patientsPresent === 1 ? 'llegó' : 'llegaron'} · {patientsOnTheWay} en camino
+        </h2>
+        <button
+          type="button"
+          onClick={() => (nextUp && onCallPatient ? onCallPatient(nextUp.id) : onCallNext())}
+          disabled={actionLoading || !!currentPatient || !!calledPatient || !nextUp}
+          className="mt-4 w-full flex items-center justify-center gap-2 rounded-2xl bg-[#0F766E] hover:bg-[#0B5F59] disabled:bg-white/10 disabled:text-white/50 py-4 text-lg font-bold transition-colors"
+        >
+          <Megaphone className="w-5 h-5" />
+          {nextUp ? `Llamar a ${nextUp.patient?.name || 'el siguiente'}` : currentPatient ? 'Hay un paciente en consulta' : calledPatient ? 'Esperando al paciente llamado' : 'Nadie en espera'}
+        </button>
+        {(stats.completedToday > 0) && <p className="mt-3 text-sm text-white/70">{stats.completedToday} {stats.completedToday === 1 ? 'atendido' : 'atendidos'} hoy</p>}
+      </section>
 
       <div className="dashboard-content">
-        {/* Panel de consulta actual o llamado */}
+        {/* Panel de consulta actual o llamado: solo aparece si hay alguien llamado o en consulta */}
+        {(currentPatient || calledPatient) && (
         <div className="current-consultation">
-          <h3>Consulta Actual</h3>
+          <h3>Consulta actual</h3>
           {currentPatient ? (
             <div className="current-patient-card">
               <div className="patient-info">
@@ -259,7 +224,7 @@ const DoctorQueueDashboard = ({
                   onClick={() => onEndConsultation(currentPatient.id, currentPatient.appointmentId || currentPatient.appointment?.id)}
                   disabled={actionLoading}
                 >
-                  Finalizar Consulta
+                  Finalizar consulta
                 </button>
               )}
             </div>
@@ -287,7 +252,7 @@ const DoctorQueueDashboard = ({
                   onClick={() => onStartConsultation(calledPatient.id, calledPatient.appointmentId || calledPatient.appointment?.id)}
                   disabled={actionLoading || !!currentPatient}
                 >
-                  Iniciar Consulta
+                  Iniciar consulta
                 </button>
                 <button
                   type="button"
@@ -299,31 +264,14 @@ const DoctorQueueDashboard = ({
                 </button>
               </div>
             </div>
-          ) : (
-            <div className="no-patient">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
-                  d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-              <p>No hay paciente en consulta actualmente</p>
-              {waitingPatients.length > 0 && (
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  onClick={onCallNext}
-                  disabled={actionLoading}
-                >
-                  Llamar siguiente paciente
-                </button>
-              )}
-            </div>
-          )}
+          ) : null}
         </div>
+        )}
 
         {/* Cola de espera con botones por fila */}
         <div className="waiting-queue">
           <div className="queue-header">
-            <h3>Turnos de Hoy</h3>
+            <h3>Turnos de hoy</h3>
             <span className="queue-count">{activeQueue.length} paciente{activeQueue.length !== 1 ? 's' : ''}</span>
           </div>
 
@@ -332,36 +280,27 @@ const DoctorQueueDashboard = ({
               <p>No hay pacientes en la cola para hoy</p>
             </div>
           ) : (
-            <div className="queue-list">
-              {activeQueue.map((patient) => {
+            <div className="space-y-2">
+              {activeQueue.map((patient, index) => {
                 const isCurrent = patient.status === 'in_consultation';
                 const isCalled = patient.status === 'called';
 
                 return (
-                  <div key={patient.id} className={`queue-item status-${patient.status} ${isCurrent ? 'active' : ''}`}>
-                    <div className="queue-position">{isCurrent ? 'En consulta' : `#${patient.position}`}</div>
-                    <div className="patient-avatar">
-                      {patient.patient.initials}
-                    </div>
-                    <div className="patient-info">
-                      <span className="patient-name">{patient.patient.name}</span>
-                      <span className="appointment-time">{formatTime12(patient.appointmentTime)}</span>
-                    </div>
-                    <div className="queue-status">
+                  <div key={patient.id} className={`rounded-2xl bg-white shadow-sm px-4 py-3 ${isCurrent ? 'ring-2 ring-[#0F766E]' : ''}`}>
+                    <div className="flex items-center gap-3">
+                      <span className="w-6 text-center text-lg font-extrabold text-[#0F766E]">{isCurrent ? '•' : index + 1}</span>
+                      <span className="flex-1 min-w-0">
+                        <span className="block font-bold text-[#0B2D4A] truncate">{patient.patient.name}</span>
+                        <span className="block text-sm text-slate-500">
+                          Cita {formatTime12(patient.appointmentTime)} · espera {patient.estimatedWaitMinutes || 0} min
+                        </span>
+                        {isOverdue(patient) && <span className="block text-xs font-semibold text-amber-700">Hora pasada, no ha llegado</span>}
+                      </span>
                       {getPatientStatusBadge(patient.status)}
-                      {isOverdue(patient) && (
-                        <span className="block text-xs font-semibold text-amber-700">Hora pasada, no ha llegado</span>
-                      )}
                     </div>
-                    {patient.estimatedWaitMinutes > 0 && (
-                    <div className="queue-wait-time">
-                      <span className="wait-label">Espera</span>
-                      <span className="wait-value">{patient.estimatedWaitMinutes} min</span>
-                    </div>
-                    )}
 
                     {/* B2: Botones por fila según estado */}
-                    <div className="queue-actions">
+                    <div className="mt-2 flex flex-wrap gap-2 pl-9 queue-actions">
                       {/* Estado: Agendado, En cola, Llegó */}
                       {['scheduled', 'waiting', 'en_route', 'checked_in'].includes(patient.status) && (
                         <>
@@ -376,15 +315,6 @@ const DoctorQueueDashboard = ({
                               Llegó
                             </button>
                           )}
-                          <button
-                            type="button"
-                            className="btn btn-sm btn-outline"
-                            onClick={() => onCallPatient(patient.id)}
-                            disabled={actionLoading || !!currentPatient || !!calledPatient}
-                            title="Llamar a este paciente"
-                          >
-                            Llamar
-                          </button>
                           <button
                             type="button"
                             className="btn btn-sm btn-outline-danger"

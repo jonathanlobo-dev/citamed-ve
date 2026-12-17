@@ -755,3 +755,6 @@
 @media (max-width: 640px) {
   .btn-call-next-hero { width: 100%; }
 }
+
+/* Con un solo bloque (sin paciente en consulta) la lista ocupa todo el ancho */
+.dashboard-content > :only-child { grid-column: 1 / -1; }

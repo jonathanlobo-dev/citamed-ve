@@ -23,11 +23,11 @@ export const ymdToDmy = (value) => {
   return y && m && d ? `${d}/${m}/${y}` : String(value || '');
 };
 
-/** "17:30:00" -> "5:30 p. m." (hora de reloj normal, sin pasar por new Date) */
+/** "17:30:00" -> "5:30 pm" (hora de reloj normal como en el diseño REV1, sin pasar por new Date) */
 export function formatTime12(time) {
   if (!/^\d{1,2}:\d{2}/.test(String(time || ''))) return '';
   const [h, m] = String(time).split(':').map(Number);
-  const suffix = h < 12 ? 'a. m.' : 'p. m.';
+  const suffix = h < 12 ? 'am' : 'pm';
   const hour = h % 12 === 0 ? 12 : h % 12;
   return `${hour}:${String(m || 0).padStart(2, '0')} ${suffix}`;
 }
@@ -53,4 +53,23 @@ export function longDayYmd(ymd) {
   if (!y || !m || !d) return '';
   const wd = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
   return `${WEEKDAYS[wd]} ${d} de ${MONTHS[m - 1]}`;
+}
+
+const WEEKDAYS_CAP = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+/**
+ * Cuándo es la cita, como en el diseño REV1: «hoy», «mañana», «el jueves» (dentro de la semana)
+ * o «el 31 de diciembre». Las dos fechas en 'YYYY-MM-DD'.
+ */
+export function whenPhrase(ymd, todayYmd) {
+  if (!ymd) return '';
+  if (ymd === todayYmd) return 'hoy';
+  if (ymd === addDaysYmd(todayYmd, 1)) return 'mañana';
+  for (let i = 2; i < 7; i += 1) {
+    if (ymd === addDaysYmd(todayYmd, i)) {
+      const [y, m, d] = ymd.split('-').map(Number);
+      return `el ${WEEKDAYS_CAP[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]}`;
+    }
+  }
+  const [, m, d] = ymd.split('-').map(Number);
+  return `el ${d} de ${MONTHS[m - 1]}`;
 }

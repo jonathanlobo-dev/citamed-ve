@@ -1,5 +1,5 @@
 /**
- * MiCuentaPage - CITAMED.VE
+ * MiCuentaPage - CitaMed
  * Correo, clave y datos que identifican la cuenta. Los datos protegidos (nombre, cédula, MPPS)
  * no se editan solos: se pide el cambio con un motivo y lo decide un administrador.
  */
@@ -7,7 +7,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { Mail, KeyRound, IdCard, CheckCircle2, AlertTriangle, Clock, XCircle, ChevronRight } from 'lucide-react';
+import { Lock, Smartphone, User, LogOut, CheckCircle2, Clock, XCircle, ChevronRight, ChevronDown } from 'lucide-react';
+import ScreenHero from '../../components/common/ScreenHero';
+import sessionService from '../../services/sessionService';
+import { plural } from '../../utils/plural';
 import Navbar from '../../components/common/Navbar/Navbar';
 import SideDrawer from '../../components/common/SideDrawer/SideDrawer';
 import PasswordStrengthIndicator from '../../components/auth/PasswordStrengthIndicator';
@@ -30,16 +33,20 @@ const inputCls = 'w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:rin
 const primaryBtn = 'px-5 py-2.5 bg-primary text-white font-semibold rounded-xl hover:bg-primary/90 disabled:opacity-50 transition';
 const ghostBtn = 'px-5 py-2.5 text-gray-700 font-medium rounded-xl border border-gray-300 hover:bg-gray-50 transition';
 
-function Card({ icon: Icon, title, children }) {
-  return (
-    <section className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-      <h2 className="flex items-center gap-2 text-lg font-bold text-gray-900 mb-4">
-        <Icon className="w-5 h-5 text-primary" aria-hidden="true" />
-        {title}
-      </h2>
-      {children}
-    </section>
+/** Fila de la lista de Mi cuenta (diseño REV1): ícono en cuadro turquesa claro, título, ayuda y flecha. */
+function Row({ icon: Icon, title, hint, to, onClick, open }) {
+  const body = (
+    <>
+      <span className="w-11 h-11 shrink-0 rounded-xl bg-[#E6F4F1] text-[#0F766E] flex items-center justify-center"><Icon className="w-5 h-5" aria-hidden="true" /></span>
+      <span className="flex-1 min-w-0">
+        <span className="block font-bold text-[#0B2D4A]">{title}</span>
+        <span className="block text-sm text-slate-500">{hint}</span>
+      </span>
+      {open ? <ChevronDown className="w-5 h-5 text-slate-400" aria-hidden="true" /> : <ChevronRight className="w-5 h-5 text-slate-400" aria-hidden="true" />}
+    </>
   );
+  const cls = 'w-full rounded-2xl bg-white p-4 shadow-sm flex items-center gap-4 text-left hover:shadow transition';
+  return to ? <Link to={to} className={cls}>{body}</Link> : <button type="button" onClick={onClick} className={cls} aria-expanded={open}>{body}</button>;
 }
 
 function Field({ label, children, hint }) {
@@ -248,7 +255,15 @@ function ChangeRequestDrawer({ item, onClose, onSent }) {
 }
 
 export default function MiCuentaPage() {
-  const { user, updateUser, refreshUser } = useAuth();
+  const { user, updateUser, refreshUser, logout } = useAuth();
+  const [dataOpen, setDataOpen] = useState(false);
+  const [sessionsCount, setSessionsCount] = useState(null);
+
+  useEffect(() => {
+    sessionService.getActiveSessions()
+      .then((r) => { const list = r?.data?.sessions || r?.sessions || r?.data; if (Array.isArray(list)) setSessionsCount(list.length); })
+      .catch(() => {});
+  }, []);
   const [summary, setSummary] = useState(null);
   const [requests, setRequests] = useState([]);
   const [loadError, setLoadError] = useState('');
@@ -273,111 +288,98 @@ export default function MiCuentaPage() {
   };
 
   const profileLink = PROFILE_LINK[user?.role];
+  const fullName = [user?.profile?.firstName || user?.firstName, user?.profile?.lastName || user?.lastName].filter(Boolean).join(' ');
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-[#F2F6F8]">
       <Navbar />
-      <main className="container mx-auto px-4 py-8 max-w-3xl space-y-6">
-        <header>
-          <h1 className="text-2xl font-bold text-gray-900">Mi cuenta</h1>
-          <p className="text-gray-600 text-sm">Tu correo, tu clave y los datos que identifican tu cuenta.</p>
-        </header>
+      {/* Diseño REV1 de Nacho (pantalla 16): nombre y correo arriba, aviso del correo y una lista */}
+      <ScreenHero eyebrow="Mi cuenta" title={fullName || 'Mi cuenta'} subtitle={summary?.email || user?.email} />
 
+      <main className="max-w-3xl mx-auto px-5 py-5 space-y-3">
         {loadError && <p role="alert" className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{loadError}</p>}
 
-        {summary && (
-          <>
-            <Card icon={Mail} title="Correo">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <p className="font-medium text-gray-900 break-all">{summary.email}</p>
-                  {summary.emailVerified ? (
-                    <p className="flex items-center gap-1 text-sm text-emerald-700 mt-1"><CheckCircle2 className="w-4 h-4" aria-hidden="true" /> Verificado</p>
-                  ) : (
-                    <p className="flex items-center gap-1 text-sm text-amber-700 mt-1"><AlertTriangle className="w-4 h-4" aria-hidden="true" /> Sin verificar</p>
-                  )}
-                </div>
-                <div className="flex gap-2">
-                  {!summary.emailVerified && (
-                    <Link
-                      to={`/verificar/email?returnTo=${encodeURIComponent('/cuenta')}`}
-                      className={primaryBtn}
-                    >
-                      Verificar
-                    </Link>
-                  )}
-                  <button type="button" className={ghostBtn} onClick={() => setEmailOpen(true)}>Cambiar correo</button>
-                </div>
-              </div>
-            </Card>
+        {summary && !summary.emailVerified && (
+          <section className="rounded-2xl border border-amber-200 bg-amber-50 p-5">
+            <p className="font-bold text-amber-900">Confirma tu correo</p>
+            <p className="text-sm text-amber-800">Así puedes recuperar tu clave y recibir avisos.</p>
+            <Link to={`/verificar/email?returnTo=${encodeURIComponent('/cuenta')}`} className="mt-4 flex items-center justify-center rounded-xl bg-[#0B2D4A] py-3 font-bold text-white hover:bg-[#071C2E]">
+              Enviar enlace
+            </Link>
+          </section>
+        )}
 
-            <Card icon={KeyRound} title="Clave">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="text-sm text-gray-600">Cámbiala cada cierto tiempo y no la repitas en otros sitios.</p>
-                <button type="button" className={ghostBtn} onClick={() => setPasswordOpen(true)}>Cambiar clave</button>
-              </div>
-            </Card>
+        <Row icon={Lock} title="Cambiar clave" hint="Cámbiala cada cierto tiempo" onClick={() => setPasswordOpen(true)} />
+        {user?.role !== 'assistant' && <Row icon={Smartphone} title="Mis dispositivos" hint={sessionsCount == null ? 'Dónde tienes la sesión abierta' : `${plural(sessionsCount, 'sesión abierta', 'sesiones abiertas')}`} to="/settings/sessions" />}
+        <Row icon={User} title="Datos personales" hint={user?.role === 'doctor' ? 'Nombre, cédula y MPPS' : 'Nombre, cédula y teléfono'} onClick={() => setDataOpen(!dataOpen)} open={dataOpen} />
 
+        {dataOpen && summary && (
+          <section className="rounded-2xl bg-white p-5 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+              <div>
+                <p className="text-xs uppercase tracking-wide text-slate-500">Correo</p>
+                <p className="font-medium text-[#0B2D4A] break-all">{summary.email}</p>
+              </div>
+              <button type="button" className="text-sm font-bold text-[#0F766E] hover:underline" onClick={() => setEmailOpen(true)}>Cambiar correo</button>
+            </div>
             {summary.protectedData.length > 0 && (
-              <Card icon={IdCard} title="Datos de tu cuenta">
-                <p className="text-sm text-gray-600 mb-4">
-                  Estos datos te identifican, por eso no se editan directamente. Si algo está mal, pide el cambio y un administrador lo revisa.
-                </p>
-                <ul className="divide-y divide-gray-100">
+              <>
+                <ul className="divide-y divide-slate-100">
                   {summary.protectedData.map((d) => {
                     const pending = summary.pendingFields.includes(d.field);
                     return (
                       <li key={d.field} className="py-3 flex flex-wrap items-center justify-between gap-3">
                         <div>
-                          <p className="text-xs uppercase tracking-wide text-gray-500">{d.label}</p>
-                          <p className="font-medium text-gray-900">{d.value || 'Sin dato'}</p>
+                          <p className="text-xs uppercase tracking-wide text-slate-500">{d.label}</p>
+                          <p className="font-medium text-[#0B2D4A]">{d.value || 'Sin dato'}</p>
                         </div>
                         {pending ? (
                           <span className="inline-flex items-center gap-1 text-sm text-amber-800 bg-amber-100 px-3 py-1 rounded-full">
-                            <Clock className="w-4 h-4" aria-hidden="true" /> Solicitud en revisión
+                            <Clock className="w-4 h-4" aria-hidden="true" /> En revisión
                           </span>
                         ) : (
-                          <button type="button" className="inline-flex items-center min-h-[40px] px-3 -mx-3 text-sm font-semibold text-primary hover:underline" onClick={() => setRequestItem(d)}>
-                            Pedir cambio
-                          </button>
+                          <button type="button" className="text-sm font-bold text-[#0F766E] hover:underline" onClick={() => setRequestItem(d)}>Pedir cambio</button>
                         )}
                       </li>
                     );
                   })}
                 </ul>
-              </Card>
+                <p className="text-xs text-slate-500 mt-2">Estos datos te identifican: un administrador revisa cada cambio antes de aplicarlo.</p>
+              </>
             )}
-
             {profileLink && (
-              <Link to={profileLink.to} className="flex items-center justify-between bg-white rounded-2xl shadow-sm border border-gray-100 p-5 hover:border-primary/40 transition">
-                <span className="font-medium text-gray-900">{profileLink.label}</span>
-                <ChevronRight className="w-5 h-5 text-gray-400" aria-hidden="true" />
-              </Link>
+              <Link to={profileLink.to} className="mt-3 inline-flex text-sm font-bold text-[#0F766E] hover:underline">{profileLink.label}</Link>
             )}
-
-            {requests.length > 0 && (
-              <Card icon={Clock} title="Mis solicitudes">
-                <ul className="space-y-3">
-                  {requests.map((r) => {
-                    const badge = STATUS_BADGE[r.status] || STATUS_BADGE.pending;
-                    const label = summary.protectedData.find((d) => d.field === r.field)?.label || r.field;
-                    return (
-                      <li key={r.id} className="border border-gray-100 rounded-xl p-4">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <p className="font-medium text-gray-900">{label}: {r.currentValue || 'sin dato'} → {r.requestedValue}</p>
-                          <span className={`inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full ${badge.cls}`}>
-                            <badge.Icon className="w-3.5 h-3.5" aria-hidden="true" /> {badge.text}
-                          </span>
-                        </div>
-                        {r.reviewNote && <p className="text-sm text-gray-600 mt-2">Respuesta: {r.reviewNote}</p>}
-                      </li>
-                    );
-                  })}
-                </ul>
-              </Card>
-            )}
-          </>
+          </section>
         )}
+
+        {requests.length > 0 && summary && (
+          <section className="rounded-2xl bg-white p-5 shadow-sm">
+            <p className="font-bold text-[#0B2D4A] mb-3">Mis solicitudes</p>
+            <ul className="space-y-3">
+              {requests.map((r) => {
+                const badge = STATUS_BADGE[r.status] || STATUS_BADGE.pending;
+                const label = summary.protectedData.find((d) => d.field === r.field)?.label || r.field;
+                return (
+                  <li key={r.id} className="border border-slate-100 rounded-xl p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="font-medium text-[#0B2D4A]">{label}: {r.currentValue || 'sin dato'} → {r.requestedValue}</p>
+                      <span className={`inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full ${badge.cls}`}>
+                        <badge.Icon className="w-3.5 h-3.5" aria-hidden="true" /> {badge.text}
+                      </span>
+                    </div>
+                    {r.reviewNote && <p className="text-sm text-slate-600 mt-2">Respuesta: {r.reviewNote}</p>}
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
+
+        <button type="button" onClick={logout} className="w-full rounded-2xl bg-white p-4 shadow-sm flex items-center gap-4 text-left hover:bg-red-50 transition">
+          <span className="w-11 h-11 rounded-xl bg-red-50 text-red-600 flex items-center justify-center"><LogOut className="w-5 h-5" /></span>
+          <span className="font-bold text-red-700">Cerrar sesión</span>
+        </button>
       </main>
 
       <EmailDrawer open={emailOpen} onClose={() => setEmailOpen(false)} currentEmail={summary?.email || user?.email || ''} onChanged={onEmailChanged} />

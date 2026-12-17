@@ -24,19 +24,19 @@ export const PATIENT_SECTIONS = [
   },
   {
     key: 'historia',
-    label: 'Mi historia',
+    label: 'Historia',
     path: '/paciente/mi-historia',
     match: (p) => starts(p, '/paciente/mi-historia', '/paciente/historia-clinica')
   },
   {
     key: 'directorio',
-    label: 'Directorio',
+    label: 'Médicos',
     path: '/directorio',
     match: (p) => starts(p, '/directorio', '/doctor', '/buscar', '/clinicas')
   },
   {
     key: 'cuenta',
-    label: 'Mi cuenta',
+    label: 'Cuenta',
     path: '/cuenta',
     match: (p) => starts(p, '/cuenta', '/paciente/perfil', '/perfil-paciente', '/settings')
   }

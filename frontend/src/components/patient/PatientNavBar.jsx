@@ -9,7 +9,7 @@
 
 import { useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Home, CalendarDays, FileHeart, Stethoscope, UserCog } from 'lucide-react';
+import { Home, CalendarDays, FileText, Search, User } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { goToHome } from '../../config/appUrl';
 import { PATIENT_SECTIONS, patientSectionFor, showPatientNav } from '../../config/patientNav';
@@ -18,9 +18,9 @@ import NotificationsBell from '../common/NotificationsBell';
 const ICONS = {
   inicio: Home,
   citas: CalendarDays,
-  historia: FileHeart,
-  directorio: Stethoscope,
-  cuenta: UserCog
+  historia: FileText,
+  directorio: Search,
+  cuenta: User
 };
 
 export default function PatientNavBar() {
@@ -101,10 +101,10 @@ export default function PatientNavBar() {
               onClick={() => go(section)}
               aria-current={isActive ? 'page' : undefined}
               className={`flex-1 flex flex-col items-center justify-center gap-0.5 h-16 text-[11px] leading-tight transition-colors ${
-                isActive ? 'text-primary font-bold' : 'text-slate-500 hover:text-slate-800'
+                isActive ? 'text-[#0F766E] font-bold' : 'text-slate-500 hover:text-slate-800'
               }`}
             >
-              <span className={`px-3 py-1 rounded-full ${isActive ? 'bg-primary/10' : ''}`}>
+              <span className="px-3 py-1">
                 <Icon className="w-5 h-5" aria-hidden="true" />
               </span>
               {section.label}
