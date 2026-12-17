@@ -4,13 +4,14 @@
  * Se muestra solo con FEATURES.landingV2. Solo cuenta lo que ya existe en la plataforma.
  */
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   CalendarDays, Armchair, Stethoscope, Sparkles, FileCheck2, Wallet, Globe, BellRing,
   Search, QrCode, HeartPulse, Check, ChevronDown, ArrowRight, Menu, X, Mail,
   X as XIcon, CircleCheck
 } from 'lucide-react';
 import BrandLogo from '../components/common/BrandLogo';
+import HeroMedicos from '../components/landing/HeroMedicos';
 import { appHref } from '../config/appUrl';
 import { useAuth } from '../context/AuthContext';
 import { getPublicPlans } from '../services/plansService';
@@ -139,11 +140,6 @@ function LandingPageV2() {
   const panelHref = user ? appHref(getDashboardPath(user.role)) : null;
 
   const hasPlans = Array.isArray(plans) && plans.length > 0;
-  const cheapest = useMemo(() => {
-    if (!hasPlans) return null;
-    const prices = plans.map((p) => Number(p.priceMonthlyUsd)).filter((n) => Number.isFinite(n) && n > 0);
-    return prices.length ? Math.min(...prices) : null;
-  }, [plans, hasPlans]);
   const anyAnnual = hasPlans && plans.some((p) => Number(p.annualTotalUsd) > 0 && p.annualMonths);
 
   const nav = [
@@ -159,10 +155,10 @@ function LandingPageV2() {
   return (
     <div className="min-h-screen bg-white text-[#0D304B] overflow-x-hidden">
       {/* Barra superior */}
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
+      <header className="sticky top-0 z-40 bg-[#0B2D4A] text-white border-b border-white/10">
         <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
-          <a href="#inicio" aria-label="CitaMed, inicio"><BrandLogo textClassName="text-2xl" /></a>
-          <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600">
+          <a href="#inicio" aria-label="CitaMed, inicio"><BrandLogo variant="negativo" textClassName="text-2xl" /></a>
+          <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-white/80">
             {nav.map((n) => <a key={n.href} href={n.href} className="hover:text-[#00B9A5]">{n.label}</a>)}
             <a href={enterHref} className="px-4 py-2 rounded-xl bg-[#0F766E] text-white font-semibold hover:opacity-90">{enterLabel}</a>
           </nav>
@@ -182,35 +178,7 @@ function LandingPageV2() {
 
       <main id="contenido">
         {/* Portada oscura */}
-        <section id="inicio" className="bg-[#0D304B] text-white scroll-mt-16">
-          <div className="max-w-5xl mx-auto px-4 py-16 md:py-24 text-center">
-            <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold leading-[1.1] max-w-3xl mx-auto">
-              Menos papeles. <span className="text-[#00B9A5]">Más tiempo</span> para tus pacientes.
-            </h1>
-            <p className="mt-6 text-lg md:text-xl text-[#b8cdda] max-w-2xl mx-auto leading-relaxed">
-              CitaMed ordena tu agenda, tu sala de espera y tus documentos, y te deja dictar la consulta mientras la IA la redacta.
-            </p>
-            <div className="mt-8">
-              {cheapest ? (
-                <a href="#planes" className="inline-flex items-center justify-center gap-2 font-bold px-6 py-3.5 rounded-xl bg-[#FF8A00] text-white hover:opacity-90">
-                  Empieza hoy desde {formatUsd(cheapest)}/mes <ArrowRight className="w-4 h-4" />
-                </a>
-              ) : (
-                <a href={doctorRegisterHref} className="inline-flex items-center justify-center gap-2 font-bold px-6 py-3.5 rounded-xl bg-[#FF8A00] text-white hover:opacity-90">
-                  Crear mi cuenta de médico <ArrowRight className="w-4 h-4" />
-                </a>
-              )}
-            </div>
-            <dl className="mt-12 grid grid-cols-3 gap-3 sm:gap-12 max-w-xl mx-auto text-[#b8cdda]">
-              {[['MPPS', 'verificado en el SACS'], ['QR', 'en cada récipe'], ['BCV', 'tasa del día']].map(([big, small]) => (
-                <div key={big}>
-                  <dt className="text-2xl sm:text-3xl font-extrabold text-white">{big}</dt>
-                  <dd className="text-xs sm:text-sm mt-1">{small}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        </section>
+        <HeroMedicos doctorRegisterHref={doctorRegisterHref} directoryHref={directoryHref} />
 
         {/* Antes / Con CitaMed */}
         <section id="medicos" className="max-w-5xl mx-auto px-4 py-16 md:py-20 scroll-mt-16">

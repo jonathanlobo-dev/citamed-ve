@@ -6,6 +6,7 @@
  */
 
 import BrandLogo from '../components/common/BrandLogo';
+import HeroMedicos from '../components/landing/HeroMedicos';
 import { useState, useEffect } from 'react';
 import {
   CalendarDays, Armchair, Stethoscope, FileCheck2, Wallet, Globe, UserCog,
@@ -162,18 +163,18 @@ function LandingPage() {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 overflow-x-hidden">
       {/* Cabecera */}
-      <header className="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-slate-200">
+      <header className="sticky top-0 z-40 bg-[#0B2D4A] text-white border-b border-white/10">
         <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
-          <a href="#inicio" aria-label="CitaMed, inicio"><BrandLogo textClassName="text-2xl" /></a>
-          <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
-            {nav.map((n) => <a key={n.href} href={n.href} className="hover:text-teal-600">{n.label}</a>)}
+          <a href="#inicio" aria-label="CitaMed, inicio"><BrandLogo variant="negativo" textClassName="text-2xl" /></a>
+          <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-white/80">
+            {nav.map((n) => <a key={n.href} href={n.href} className="hover:text-white">{n.label}</a>)}
           </nav>
           <div className="hidden md:flex items-center gap-2">
             {panelHref ? (
               <a href={panelHref} className="text-sm font-semibold px-4 py-2 rounded-xl bg-[#0F766E] text-white hover:bg-[#0B5F59]">Ir a mi panel</a>
             ) : (
               <>
-                <a href={loginHref} className="text-sm font-semibold px-4 py-2 rounded-xl border border-slate-300 hover:border-teal-500">Iniciar sesión</a>
+                <a href={loginHref} className="text-sm font-semibold px-4 py-2 rounded-xl border border-white/30 hover:bg-white/10">Iniciar sesión</a>
                 <a href={registerHref} className="text-sm font-semibold px-4 py-2 rounded-xl bg-[#0F766E] text-white hover:bg-[#0B5F59]">Crear cuenta</a>
               </>
             )}
@@ -201,36 +202,7 @@ function LandingPage() {
 
       <main id="contenido">
         {/* Hero */}
-        <section id="inicio" className="overflow-hidden bg-gradient-to-br from-teal-50 via-white to-orange-50">
-          <div className="max-w-6xl mx-auto px-4 py-14 md:py-24 grid md:grid-cols-2 gap-14 items-center">
-            <div>
-              <h1 className="text-4xl md:text-5xl font-extrabold leading-tight text-slate-900">
-                Tu consultorio en orden. <span className="text-teal-600">Tus pacientes, más cerca.</span>
-              </h1>
-              <p className="mt-5 text-lg text-slate-600 leading-relaxed">
-                CitaMed reúne tu agenda, la sala de espera, la consulta con IA, los récipes con QR y los cobros
-                a tasa BCV en un solo lugar. Y a tus pacientes les da una forma fácil de encontrarte y agendar.
-              </p>
-              <div className="mt-8 flex flex-col sm:flex-row gap-3">
-                <a href={doctorRegisterHref} className="inline-flex items-center justify-center gap-2 font-bold px-6 py-3.5 rounded-xl bg-[#0F766E] text-white hover:bg-[#0B5F59]">
-                  Crear mi cuenta de médico <ArrowRight className="w-4 h-4" />
-                </a>
-                <a href={directoryHref} className="inline-flex items-center justify-center gap-2 font-semibold px-6 py-3.5 rounded-xl bg-white border border-slate-300 hover:border-teal-500">
-                  <Search className="w-4 h-4" /> Buscar médico
-                </a>
-              </div>
-              <ul className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-2 text-sm font-semibold text-slate-700">
-                <li className="flex items-center gap-2 rounded-xl bg-white/80 border border-slate-200 px-3 py-2"><ShieldCheck className="w-4 h-4 text-[#0F766E] shrink-0" /> MPPS verificado</li>
-                <li className="flex items-center gap-2 rounded-xl bg-white/80 border border-slate-200 px-3 py-2"><QrCode className="w-4 h-4 text-[#0F766E] shrink-0" /> QR en cada récipe</li>
-                <li className="flex items-center gap-2 rounded-xl bg-white/80 border border-slate-200 px-3 py-2"><TrendingUp className="w-4 h-4 text-[#0F766E] shrink-0" /> Cobros a tasa BCV</li>
-              </ul>
-              <p className="mt-4 text-sm text-slate-500 flex items-center gap-2">
-                <Smartphone className="w-4 h-4" /> Sin instalar nada: funciona en el teléfono y en la computadora.
-              </p>
-            </div>
-            <HeroMockup />
-          </div>
-        </section>
+        <HeroMedicos doctorRegisterHref={doctorRegisterHref} directoryHref={directoryHref} />
 
         {/* Médicos */}
         <section id="medicos" className="max-w-6xl mx-auto px-4 py-16 md:py-20 scroll-mt-16">

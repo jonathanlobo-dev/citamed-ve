@@ -4,8 +4,7 @@ import { goToHome } from '../config/appUrl';
 import { useAuth } from '../context/AuthContext';
 // eslint-disable-next-line no-unused-vars
 import { motion } from 'framer-motion';
-import { Mail, Lock, ArrowLeft, Eye, EyeOff, AlertCircle } from 'lucide-react';
-import Button from '../components/common/Button/button';
+import { ArrowLeft, Eye, EyeOff, AlertCircle } from 'lucide-react';
 import TwoFactorLoginModal from '../components/auth/TwoFactorLoginModal';
 import toast from 'react-hot-toast';
 import TurnstileWidget from '../components/common/TurnstileWidget';
@@ -186,112 +185,100 @@ function LoginPage() {
     setTwoFactorError(null);
   }, []);
 
+  const inputCls = (bad) => `w-full px-4 py-3.5 rounded-xl border text-[#0B2D4A] placeholder-slate-400 focus:outline-none focus:ring-2 transition-colors ${bad ? 'border-red-300 focus:ring-red-200 bg-red-50' : 'border-slate-300 focus:ring-[#0F766E]/40 focus:border-[#0F766E]'}`;
+
+  // Diseño REV1 de Nacho (15/12): fondo azul de marca, «Bienvenido de vuelta», tarjeta blanca y logo negativo abajo
   return (
-    <div className="min-h-screen bg-gradient-to-br from-primary via-primary-light to-secondary flex items-center justify-center px-4">
+    <div className="min-h-screen bg-gradient-to-b from-[#0B2D4A] to-[#071C2E] px-5 py-8 flex justify-center">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="w-full max-w-md"
+        className="w-full max-w-md md:my-auto"
       >
         <button
           onClick={() => goToHome(navigate)}
-          className="mb-6 flex items-center gap-2 text-white/80 hover:text-white transition-colors"
+          className="mb-8 flex items-center gap-2 text-white/80 hover:text-white transition-colors"
         >
-          <ArrowLeft className="w-5 h-5" />
+          <ArrowLeft className="w-4 h-4" />
           Volver al inicio
         </button>
 
-        <div className="bg-white rounded-2xl shadow-2xl p-8">
-          <div className="text-center mb-8">
-            <h1 className="mb-2 flex justify-center">
-              <BrandLogo textClassName="text-3xl" />
-            </h1>
-            <p className="text-gray-600">Inicia sesión</p>
-          </div>
+        <p className="text-xs font-bold tracking-[0.18em] uppercase text-[#00BFA6]">Bienvenido de vuelta</p>
+        <h1 className="mt-1 mb-6 text-4xl font-extrabold text-white">Inicia sesión</h1>
 
+        <div className="bg-white rounded-3xl shadow-2xl p-6">
           {errors.general && (
             <motion.div
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg flex items-start gap-3"
+              className="mb-5 p-4 bg-red-50 border border-red-200 rounded-xl flex items-start gap-3"
             >
               <AlertCircle className="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" />
               <div>
-                <p className="text-red-700 font-medium">Error de autenticación</p>
+                <p className="text-red-700 font-medium">No pudimos iniciar sesión</p>
                 <p className="text-red-600 text-sm">{errors.general}</p>
               </div>
             </motion.div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="login-email" className="block text-sm font-bold text-[#0B2D4A] mb-2">
                 Correo electrónico
               </label>
-              <div className="relative">
-                <Mail className={`absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 ${errors.email ? 'text-red-400' : 'text-gray-400'}`} />
-                <input
-                  type="email"
-                  name="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  onBlur={handleBlur}
-                  className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:border-transparent transition-colors ${errors.email ? 'border-red-300 focus:ring-red-200 bg-red-50' : 'border-gray-300 focus:ring-primary'}`}
-                  placeholder="tu@email.com"
-                />
-              </div>
+              <input
+                id="login-email"
+                type="email"
+                name="email"
+                autoComplete="email"
+                value={formData.email}
+                onChange={handleChange}
+                onBlur={handleBlur}
+                className={inputCls(errors.email)}
+                placeholder="tu@correo.com"
+              />
               {errors.email && (
-                <motion.p
-                  initial={{ opacity: 0, y: -5 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="mt-1 text-sm text-red-600 flex items-center gap-1"
-                >
+                <p className="mt-1 text-sm text-red-600 flex items-center gap-1">
                   <AlertCircle className="w-4 h-4" />
                   {errors.email}
-                </motion.p>
+                </p>
               )}
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="login-password" className="block text-sm font-bold text-[#0B2D4A] mb-2">
                 Contraseña
               </label>
               <div className="relative">
-                <Lock className={`absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 ${errors.password ? 'text-red-400' : 'text-gray-400'}`} />
                 <input
+                  id="login-password"
                   type={showPassword ? 'text' : 'password'}
                   name="password"
+                  autoComplete="current-password"
                   value={formData.password}
                   onChange={handleChange}
                   onBlur={handleBlur}
-                  className={`w-full pl-10 pr-12 py-3 border rounded-lg focus:ring-2 focus:border-transparent transition-colors ${errors.password ? 'border-red-300 focus:ring-red-200 bg-red-50' : 'border-gray-300 focus:ring-primary'}`}
+                  className={`${inputCls(errors.password)} pr-12`}
                   placeholder="••••••••"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-300 hover:text-slate-500 transition-colors"
                   tabIndex={-1}
-                  title={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                  aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
                 >
                   {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                 </button>
               </div>
               {errors.password && (
-                <motion.p
-                  initial={{ opacity: 0, y: -5 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="mt-1 text-sm text-red-600 flex items-center gap-1"
-                >
+                <p className="mt-1 text-sm text-red-600 flex items-center gap-1">
                   <AlertCircle className="w-4 h-4" />
                   {errors.password}
-                </motion.p>
+                </p>
               )}
-              <div className="mt-2 text-right">
-                <Link
-                  to="/forgot-password"
-                  className="text-sm text-primary hover:underline"
-                >
+              <div className="mt-3 text-right">
+                <Link to="/forgot-password" className="text-sm font-bold text-[#0F766E] hover:underline">
                   ¿Olvidaste tu contraseña?
                 </Link>
               </div>
@@ -299,27 +286,25 @@ function LoginPage() {
 
             <TurnstileWidget />
 
-            <Button
+            <button
               type="submit"
-              variant="primary"
-              className="w-full"
               disabled={loading}
+              className="w-full rounded-2xl bg-[#0F766E] hover:bg-[#0B5F59] active:bg-[#0A4F4A] disabled:opacity-60 py-4 text-lg font-bold text-white transition-colors"
             >
-              {loading ? 'Ingresando...' : 'Ingresar'}
-            </Button>
+              {loading ? 'Entrando...' : 'Entrar'}
+            </button>
           </form>
 
-          <div className="mt-6 text-center">
-            <p className="text-gray-600">
-              ¿No tienes cuenta?{' '}
-              <button
-                onClick={() => navigate('/registro')}
-                className="text-primary font-semibold hover:underline"
-              >
-                Regístrate aquí
-              </button>
-            </p>
-          </div>
+          <p className="mt-4 text-center text-sm text-slate-600">
+            ¿No tienes cuenta?{' '}
+            <button onClick={() => navigate('/registro')} className="font-bold text-[#0B2D4A] hover:underline">
+              Regístrate
+            </button>
+          </p>
+        </div>
+
+        <div className="mt-8 flex justify-center">
+          <BrandLogo variant="negativo" textClassName="text-lg" />
         </div>
       </motion.div>
 

@@ -265,7 +265,7 @@ describe('Autenticación de Dos Factores (2FA) - E2E', () => {
 
     it('debe poder ir a registro desde login', () => {
       cy.visit('/login');
-      cy.contains('Regístrate aquí').click();
+      cy.contains('Regístrate').click();
       cy.url().should('include', '/registro');
     });
   });
