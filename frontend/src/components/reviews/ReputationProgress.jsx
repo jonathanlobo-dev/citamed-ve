@@ -118,13 +118,13 @@ const ReputationProgress = ({
   // Si ya está en platino
   if (currentLevel === 'platinum') {
     return (
-      <div className={`bg-gradient-to-br from-purple-50 to-purple-100 rounded-xl p-6 border border-purple-200 ${className}`}>
+      <div className={`bg-gradient-to-br from-teal-50 to-teal-100 rounded-xl p-6 border border-teal-200 ${className}`}>
         <div className="text-center">
           <ReputationBadge level="platinum" size="lg" animated={true} />
-          <h3 className="text-xl font-bold text-purple-800 mt-4">
+          <h3 className="text-xl font-bold text-teal-800 mt-4">
             ¡Nivel máximo alcanzado!
           </h3>
-          <p className="text-purple-600 mt-2">
+          <p className="text-teal-600 mt-2">
             Eres un médico Platino. Disfruta de todos los beneficios exclusivos.
           </p>
         </div>

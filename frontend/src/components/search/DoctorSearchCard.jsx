@@ -214,7 +214,7 @@ const DoctorSearchCard = ({ doctor, showDistance = false }) => {
           <div className="flex items-center gap-4">
             {consultation_price_online && (
               <div className="flex items-center gap-1">
-                <Video className="w-4 h-4 text-purple-500" />
+                <Video className="w-4 h-4 text-teal-500" />
                 <span className="text-sm font-medium text-gray-700">
                   {formatPrice(consultation_price_online)}
                 </span>

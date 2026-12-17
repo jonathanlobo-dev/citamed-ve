@@ -1,4 +1,4 @@
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { goToHome } from '../config/appUrl';
 import { motion } from 'framer-motion';
 import { Construction, ArrowLeft, Home } from 'lucide-react';
@@ -6,7 +6,6 @@ import Navbar from '../components/common/Navbar/Navbar';
 
 function ComingSoonPage() {
   const navigate = useNavigate();
-  const location = useLocation();
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
@@ -34,9 +33,7 @@ function ComingSoonPage() {
             Esta funcionalidad está en desarrollo y estará disponible muy pronto.
           </p>
 
-          <p className="text-gray-400 text-sm mb-8">
-            Ruta: <code className="bg-gray-200 px-2 py-1 rounded">{location.pathname}</code>
-          </p>
+          <div className="mb-8" />
 
           <div className="flex gap-4 justify-center">
             <button

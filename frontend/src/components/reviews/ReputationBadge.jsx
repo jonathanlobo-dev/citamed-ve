@@ -61,12 +61,12 @@ const LEVEL_CONFIG = {
     icon: Gem,
     label: 'Platino',
     description: '500+ citas, 4.8+ rating',
-    bgColor: 'bg-purple-50',
-    textColor: 'text-purple-800',
-    borderColor: 'border-purple-400',
-    iconColor: 'text-purple-600',
-    gradientFrom: 'from-purple-200',
-    gradientTo: 'to-purple-100'
+    bgColor: 'bg-teal-50',
+    textColor: 'text-teal-800',
+    borderColor: 'border-teal-400',
+    iconColor: 'text-teal-600',
+    gradientFrom: 'from-teal-200',
+    gradientTo: 'to-teal-100'
   }
 };
 

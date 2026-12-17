@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Calendar, FileText, Search, Armchair } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import EmailVerifyCard from '../components/common/EmailVerifyCard';
 import Navbar from '../components/common/Navbar/Navbar';
 import appointmentService from '../services/appointmentService';
 import { formatTime12, whenPhrase } from '../utils/appointmentLabels';
@@ -93,6 +94,7 @@ function DashboardPaciente() {
 
       {/* Cuatro accesos */}
       <main className="max-w-3xl mx-auto px-5 py-5">
+        {user?.emailVerified === false && <EmailVerifyCard returnTo="/dashboard" className="mb-4" />}
         <div className="grid grid-cols-2 gap-3">
           {ACCESOS.map(({ title, hint, icon: Icon, path }) => (
             <Link key={title} to={path} className="rounded-2xl bg-white p-4 shadow-sm hover:shadow transition">

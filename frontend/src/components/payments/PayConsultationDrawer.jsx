@@ -311,9 +311,9 @@ export default function PayConsultationDrawer({
     >
       <div className="space-y-6 text-gray-800 pb-4">
         {/* Aviso fijo obligatorio: CitaMed no procesa pagos */}
-        <div className="bg-sky-50 border border-sky-200 rounded-xl p-3.5 flex items-start gap-3">
-          <Info className="w-5 h-5 text-sky-600 shrink-0 mt-0.5" />
-          <p className="text-xs text-sky-900 leading-relaxed font-medium">
+        <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 flex items-start gap-3">
+          <Info className="w-5 h-5 text-slate-600 shrink-0 mt-0.5" />
+          <p className="text-xs text-slate-900 leading-relaxed font-medium">
             CitaMed no procesa pagos. Pagas directamente al médico y él confirma la recepción.
           </p>
         </div>
@@ -347,8 +347,8 @@ export default function PayConsultationDrawer({
         {!loading && !error && (
           <>
             {/* Tarjeta de Resumen de Tarifa y Tasa Oficial */}
-            <div className="bg-gradient-to-br from-slate-50 to-indigo-50/40 border border-indigo-100 rounded-2xl p-4 shadow-sm">
-              <div className="flex items-center justify-between pb-3 border-b border-indigo-100/70">
+            <div className="bg-gradient-to-br from-slate-50 to-teal-50/40 border border-teal-100 rounded-2xl p-4 shadow-sm">
+              <div className="flex items-center justify-between pb-3 border-b border-teal-100/70">
                 <span className="text-xs uppercase tracking-wider font-semibold text-gray-500">
                   Tarifa de consulta
                 </span>
@@ -375,7 +375,7 @@ export default function PayConsultationDrawer({
                   )}
 
                   {amountVes !== null && (
-                    <div className="pt-2 border-t border-indigo-100/70 flex items-center justify-between">
+                    <div className="pt-2 border-t border-teal-100/70 flex items-center justify-between">
                       <span className="text-xs font-medium text-gray-700">Equivalente en bolívares:</span>
                       <span className="text-base font-bold text-primary">
                         Bs. {amountVes.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
@@ -538,7 +538,7 @@ export default function PayConsultationDrawer({
                 {settings.pagoMovil?.enabled && (
                   <div className="bg-white border border-gray-200 rounded-xl p-3.5 shadow-xs space-y-2.5">
                     <div className="flex items-center gap-2 font-semibold text-sm text-gray-900">
-                      <Smartphone className="w-4 h-4 text-sky-600 shrink-0" />
+                      <Smartphone className="w-4 h-4 text-slate-600 shrink-0" />
                       <span>Pago Móvil</span>
                     </div>
 
@@ -593,7 +593,7 @@ export default function PayConsultationDrawer({
                 {settings.transferencia?.enabled && (
                   <div className="bg-white border border-gray-200 rounded-xl p-3.5 shadow-xs space-y-2.5">
                     <div className="flex items-center gap-2 font-semibold text-sm text-gray-900">
-                      <Building className="w-4 h-4 text-indigo-600 shrink-0" />
+                      <Building className="w-4 h-4 text-teal-600 shrink-0" />
                       <span>Transferencia Bancaria</span>
                     </div>
 
@@ -667,7 +667,7 @@ export default function PayConsultationDrawer({
                 {settings.zelle?.enabled && (
                   <div className="bg-white border border-gray-200 rounded-xl p-3.5 shadow-xs space-y-2.5">
                     <div className="flex items-center gap-2 font-semibold text-sm text-gray-900">
-                      <DollarSign className="w-4 h-4 text-purple-600 shrink-0" />
+                      <DollarSign className="w-4 h-4 text-teal-600 shrink-0" />
                       <span>Zelle (USD)</span>
                     </div>
 

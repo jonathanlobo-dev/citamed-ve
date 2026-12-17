@@ -61,6 +61,7 @@ export default function SeatPlan({
   onArrive, presence = 'attending', doctorName = '', preview = false, appointmentLink = '/paciente/mis-citas',
 }) {
   const [sending, setSending] = useState(false);
+  const [goingIn, setGoingIn] = useState(false);
   const called = Boolean(calledProp) && !inConsultation;
   const name = shortName(patientName);
   const pos = Number(position) || 0;
@@ -82,8 +83,10 @@ export default function SeatPlan({
 
   const arrive = async () => {
     if (!onArrive || sending) return;
+    // Llamado y ya había llegado: el médico ya tiene su llegada; solo se confirma en pantalla
+    if (called && arrived) { setGoingIn(true); return; }
     setSending(true);
-    try { await onArrive(); } finally { setSending(false); }
+    try { await onArrive(); if (called) setGoingIn(true); } finally { setSending(false); }
   };
 
   let headline;
@@ -127,21 +130,16 @@ export default function SeatPlan({
         </div>
       </div>
 
-      {/* Llegada: confirmada o botón para avisar al médico */}
-      {arrived && !called && !inConsultation && (
-        <p className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-emerald-900">
-          <CheckCircle2 className="w-5 h-5 text-emerald-600" /> Llegada confirmada. Te avisaremos aquí cuando sea tu turno.
-        </p>
-      )}
+      {/* Botón para avisar al médico (diseño REV1: «Ya llegué» antes y «Voy entrando» al ser llamado) */}
       {onArrive && !inConsultation && (!arrived || called) && (
         <button
           type="button"
           onClick={arrive}
-          disabled={sending || (called && arrived)}
+          disabled={sending || goingIn}
           className={`w-full flex items-center justify-center gap-2 rounded-xl py-4 min-h-[52px] text-lg font-bold text-white shadow-md disabled:opacity-70 ${called ? 'bg-[#0F766E] hover:bg-[#0B5F59]' : 'bg-[#0B2D4A] hover:bg-[#0F3A5F]'}`}
         >
           {called ? <DoorOpen className="w-6 h-6" /> : <MapPin className="w-5 h-5" />}
-          {sending ? 'Avisando...' : called ? (arrived ? 'El médico ya sabe que vas' : 'Voy entrando') : 'Ya llegué al consultorio'}
+          {sending ? 'Avisando...' : called ? (goingIn ? 'Listo, vas entrando' : 'Voy entrando') : 'Ya llegué al consultorio'}
         </button>
       )}
 

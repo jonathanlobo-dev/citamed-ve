@@ -78,7 +78,7 @@ const SeverityBadge = ({ severity }) => {
     mild: { bg: 'bg-yellow-100', text: 'text-yellow-800', label: 'Leve' },
     moderate: { bg: 'bg-orange-100', text: 'text-orange-800', label: 'Moderada' },
     severe: { bg: 'bg-red-100', text: 'text-red-800', label: 'Severa' },
-    life_threatening: { bg: 'bg-purple-100', text: 'text-purple-800', label: 'Riesgo vital' }
+    life_threatening: { bg: 'bg-teal-100', text: 'text-teal-800', label: 'Riesgo vital' }
   };
   const { bg, text, label } = config[severity] || { bg: 'bg-gray-100', text: 'text-gray-800', label: severity };
 
@@ -109,7 +109,7 @@ const ConditionStatusBadge = ({ status }) => {
 // Componente de Tarjeta de Alergia
 const AllergyCard = ({ allergy }) => (
   <div className={`p-4 rounded-lg border-l-4 ${
-    allergy.severity === 'life_threatening' ? 'border-purple-500 bg-purple-50' :
+    allergy.severity === 'life_threatening' ? 'border-teal-500 bg-teal-50' :
     allergy.severity === 'severe' ? 'border-red-500 bg-red-50' :
     allergy.severity === 'moderate' ? 'border-orange-500 bg-orange-50' :
     'border-yellow-500 bg-yellow-50'
@@ -297,7 +297,7 @@ const FamilyHistorySection = ({ familyHistory = [] }) => {
     const colors = {
       blue: { bg: 'bg-blue-50', border: 'border-blue-200', icon: 'text-blue-500', badge: 'bg-blue-100 text-blue-800' },
       red: { bg: 'bg-red-50', border: 'border-red-200', icon: 'text-red-500', badge: 'bg-red-100 text-red-800' },
-      purple: { bg: 'bg-purple-50', border: 'border-purple-200', icon: 'text-purple-500', badge: 'bg-purple-100 text-purple-800' },
+      purple: { bg: 'bg-teal-50', border: 'border-teal-200', icon: 'text-teal-500', badge: 'bg-teal-100 text-teal-800' },
       orange: { bg: 'bg-orange-50', border: 'border-orange-200', icon: 'text-orange-500', badge: 'bg-orange-100 text-orange-800' },
       pink: { bg: 'bg-pink-50', border: 'border-pink-200', icon: 'text-pink-500', badge: 'bg-pink-100 text-pink-800' },
       yellow: { bg: 'bg-yellow-50', border: 'border-yellow-200', icon: 'text-yellow-500', badge: 'bg-yellow-100 text-yellow-800' },
@@ -799,8 +799,8 @@ const PatientProfilePage = () => {
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
-                    <div className="p-2 bg-purple-50 rounded-lg">
-                      <Wine className="w-5 h-5 text-purple-500" />
+                    <div className="p-2 bg-teal-50 rounded-lg">
+                      <Wine className="w-5 h-5 text-teal-500" />
                     </div>
                     <div>
                       <p className="text-sm text-gray-500">Alcohol</p>

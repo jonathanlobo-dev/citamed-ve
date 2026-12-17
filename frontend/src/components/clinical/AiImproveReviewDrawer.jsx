@@ -68,7 +68,7 @@ export default function AiImproveReviewDrawer({
 
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <span className="text-xs font-bold text-sky-800 uppercase tracking-wider flex items-center gap-1.5">
+              <span className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5 text-primary" /> Después (Propuesta de la IA)
               </span>
               {editedText !== improvedText && (
@@ -85,7 +85,7 @@ export default function AiImproveReviewDrawer({
               value={editedText}
               onChange={(e) => setEditedText(e.target.value)}
               rows={6}
-              className="w-full p-3 bg-sky-50/50 border border-sky-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary leading-relaxed"
+              className="w-full p-3 bg-slate-50/50 border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary leading-relaxed"
               placeholder="La propuesta aparecerá aquí..."
             />
           </div>

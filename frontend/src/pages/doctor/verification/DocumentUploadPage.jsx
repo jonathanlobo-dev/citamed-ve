@@ -19,7 +19,12 @@ import {
   AlertTriangle,
   ShieldCheck,
   FileUp,
-  Check
+  Check,
+  GraduationCap,
+  ScrollText,
+  IdCard,
+  Briefcase,
+  ClipboardList
 } from 'lucide-react';
 import { useKYCVerification } from '../../../hooks/useKYCVerification';
 import CedulaCard from '../../../components/doctor/CedulaCard';
@@ -27,13 +32,18 @@ import Navbar from '../../../components/common/Navbar/Navbar';
 import { effectiveStatus, getVerificationSteps } from '../../../utils/verificationSteps';
 
 // Íconos por tipo de documento
+// Íconos de marca en lugar de emojis (diseño REV1 de Nacho)
 const documentIcons = {
-  medical_degree: '🎓',
-  mpps_certificate: '📜',
-  national_id: '🆔',
-  professional_id: '💼',
-  specialty_certificate: '📋',
-  other: '📄'
+  medical_degree: GraduationCap,
+  mpps_certificate: ScrollText,
+  national_id: IdCard,
+  professional_id: Briefcase,
+  specialty_certificate: ClipboardList,
+  other: FileText
+};
+const DocIcon = ({ type }) => {
+  const Icon = documentIcons[type] || FileText;
+  return <Icon className="h-6 w-6 shrink-0 text-[#0F766E]" aria-hidden="true" />;
 };
 
 // Colores por estado
@@ -188,7 +198,21 @@ export default function DocumentUploadPage() {
         </ol>
 
         {/* Cédula del médico (privada), se compara con la del SACS */}
-        {status && <CedulaCard cedula={status.cedula} editable={status.cedulaEditable} onSaved={loadStatus} />}
+        {isVerified && (
+          <div className="mb-6 flex items-start gap-3 rounded-2xl bg-white shadow-sm px-4 py-3">
+            <Check className="mt-0.5 h-5 w-5 flex-shrink-0 text-[#0F766E]" />
+            <div>
+              <p className="font-bold text-[#0B2D4A]">Documentos</p>
+              <p className="text-sm text-slate-500">
+                {uploadedDocuments.some((d) => d.status === 'approved')
+                  ? `${uploadedDocuments.filter((d) => d.status === 'approved').map((d) => (documentTypes.find((t) => t.type === d.type)?.name || 'Documento')).join(', ')} aprobados`
+                  : 'No hicieron falta: tu MPPS se confirmó en la revisión'}
+              </p>
+            </div>
+          </div>
+        )}
+
+        {status && !isVerified && <CedulaCard cedula={status.cedula} editable={status.cedulaEditable} onSaved={loadStatus} />}
 
         {/* Alerta de verificación pendiente */}
         {isPending && (
@@ -234,6 +258,7 @@ export default function DocumentUploadPage() {
         )}
 
         {/* Sección de documentos (solo obligatorios si el SACS no confirmó el MPPS) */}
+        {!isVerified && (
         <div className="bg-white rounded-xl shadow-sm border p-6 mb-6">
           <h2 className="text-lg font-semibold text-gray-900 mb-1 flex items-center gap-2">
             <FileText className="h-6 w-6 text-teal-600" />
@@ -261,7 +286,7 @@ export default function DocumentUploadPage() {
                   }`}
                 >
                   <div className="flex items-start gap-3">
-                    <span className="text-2xl">{documentIcons[docType.type]}</span>
+                    <DocIcon type={docType.type} />
                     <div className="flex-1">
                       <h4 className="font-medium text-gray-900">{docType.name}</h4>
                       <p className="text-xs text-gray-500 mt-1">{docType.description}</p>
@@ -291,6 +316,7 @@ export default function DocumentUploadPage() {
             })}
           </div>
         </div>
+        )}
 
         {/* Formulario de subida (solo si no está verificado ni pendiente) */}
         {!isVerified && !isPending && (
@@ -314,7 +340,7 @@ export default function DocumentUploadPage() {
                   <option value="">Seleccionar tipo...</option>
                   {documentTypes.map((type) => (
                     <option key={type.type} value={type.type}>
-                      {documentIcons[type.type]} {type.name} {type.required ? '(Requerido)' : '(Opcional)'}
+                      {type.name} {type.required ? '(Requerido)' : '(Opcional)'}
                     </option>
                   ))}
                 </select>
@@ -413,8 +439,8 @@ export default function DocumentUploadPage() {
           </div>
         )}
 
-        {/* Lista de documentos subidos */}
-        {uploadedDocuments.length > 0 && (
+        {/* Lista de documentos subidos (verificado: ya va resumida arriba) */}
+        {uploadedDocuments.length > 0 && !isVerified && (
           <div className="bg-white rounded-xl shadow-sm border p-6 mb-6">
             <h2 className="text-lg font-semibold text-gray-900 mb-4">Documentos Subidos</h2>
 
@@ -425,7 +451,7 @@ export default function DocumentUploadPage() {
                   className={`flex items-center justify-between p-4 rounded-lg border ${statusColors[doc.status]}`}
                 >
                   <div className="flex items-center gap-3">
-                    <span className="text-2xl">{documentIcons[doc.type]}</span>
+                    <DocIcon type={doc.type} />
                     <div>
                       <h4 className="font-medium text-gray-900">{doc.typeName}</h4>
                       <p className="text-sm text-gray-500">{doc.fileName}</p>

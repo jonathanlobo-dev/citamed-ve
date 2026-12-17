@@ -86,7 +86,7 @@ function HeroMockup() {
     { time: '08:30', name: 'María G.', state: 'Atendida', cls: 'bg-slate-100 text-slate-500' },
     { time: '09:00', name: 'Luis P.', state: 'En consulta', cls: 'bg-teal-100 text-teal-700' },
     { time: '09:30', name: 'Ana R.', state: 'En sala', cls: 'bg-amber-100 text-amber-700' },
-    { time: '10:00', name: 'José M.', state: 'Confirmada', cls: 'bg-sky-100 text-sky-700' }
+    { time: '10:00', name: 'José M.', state: 'Confirmada', cls: 'bg-slate-100 text-slate-700' }
   ];
   return (
     <div className="relative w-full max-w-md mx-auto" aria-hidden="true">

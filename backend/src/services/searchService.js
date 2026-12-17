@@ -299,7 +299,7 @@ const searchDoctors = async (filters = {}) => {
       accepts_insurance,
       insurance_names,
       languages,
-      gender,
+      -- gender ya viene de users arriba; la copia del caché puede estar vacía y lo pisaba (Dr(a).)
       reputation_level,
       average_rating,
       total_reviews,

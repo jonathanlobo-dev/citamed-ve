@@ -3,7 +3,7 @@ import { BellRing, BellOff } from 'lucide-react';
 import { pushSupported, isIosWithoutInstall, getPushConfig, currentSubscription, enablePush, disablePush, sendTestPush } from '../../services/pushService';
 
 /** Botón para recibir avisos del turno aunque CitaMed esté cerrada. Se oculta si el servidor no los tiene. */
-const PushOptIn = ({ className = '' }) => {
+const PushOptIn = ({ className = '', hideIosHint = false }) => {
   const [state, setState] = useState('loading'); // loading | hidden | ios | off | on
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
@@ -25,9 +25,10 @@ const PushOptIn = ({ className = '' }) => {
 
   if (state === 'loading' || state === 'hidden') return null;
 
+  if (state === 'ios' && hideIosHint) return null;
   if (state === 'ios') {
     return (
-      <div className={`rounded-xl border border-sky-200 bg-sky-50 p-3 text-sm text-sky-900 ${className}`}>
+      <div className={`rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-900 ${className}`}>
         <p className="font-semibold flex items-center gap-2"><BellRing className="w-4 h-4" /> Recibe los avisos en tu iPhone</p>
         <p className="mt-1 text-xs">En iPhone, primero instala CitaMed: toca Compartir y luego "Agregar a inicio". Ábrela desde ese ícono y activa los avisos aquí.</p>
       </div>

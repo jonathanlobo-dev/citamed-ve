@@ -96,13 +96,13 @@ export default function AiPatientInstructionsDrawer({
     >
       <div className="space-y-4 text-xs text-slate-700">
         {/* Banner de propósito */}
-        <div className="p-3 bg-purple-50 border border-purple-200 rounded-lg flex items-start gap-2.5">
-          <Sparkles className="w-4 h-4 text-purple-600 mt-0.5 flex-shrink-0" />
+        <div className="p-3 bg-teal-50 border border-teal-200 rounded-lg flex items-start gap-2.5">
+          <Sparkles className="w-4 h-4 text-teal-600 mt-0.5 flex-shrink-0" />
           <div className="space-y-1">
-            <p className="font-semibold text-purple-900">
+            <p className="font-semibold text-teal-900">
               Guía comprensible para el paciente
             </p>
-            <p className="text-purple-800 text-[11px] leading-relaxed">
+            <p className="text-teal-800 text-[11px] leading-relaxed">
               Explica en lenguaje sencillo cómo tomar el tratamiento, precauciones y cuándo consultar de urgencia.
               No modifica fármacos ni dosificaciones. Se incluye en la página 2 del récipe oficial.
             </p>
@@ -131,7 +131,7 @@ export default function AiPatientInstructionsDrawer({
               type="button"
               onClick={handleGenerate}
               disabled={loading}
-              className="inline-flex items-center gap-1 text-[11px] font-semibold text-purple-700 hover:text-purple-900 disabled:opacity-50"
+              className="inline-flex items-center gap-1 text-[11px] font-semibold text-teal-700 hover:text-teal-900 disabled:opacity-50"
             >
               <RefreshCw className={`w-3 h-3 ${loading ? 'animate-spin' : ''}`} />
               {loading ? 'Generando...' : 'Regenerar con IA'}
@@ -174,10 +174,10 @@ export default function AiPatientInstructionsDrawer({
           </div>
 
           {loading ? (
-            <div className="p-8 border border-purple-200 rounded-lg bg-purple-50/40 flex flex-col items-center justify-center gap-2 text-purple-700">
-              <RefreshCw className="w-6 h-6 animate-spin text-purple-600" />
+            <div className="p-8 border border-teal-200 rounded-lg bg-teal-50/40 flex flex-col items-center justify-center gap-2 text-teal-700">
+              <RefreshCw className="w-6 h-6 animate-spin text-teal-600" />
               <p className="text-xs font-medium">Redactando indicaciones personalizadas con IA...</p>
-              <span className="text-[10px] text-purple-500">
+              <span className="text-[10px] text-teal-500">
                 Asegurando que dosis y medicamentos coincidan exactamente
               </span>
             </div>
@@ -187,7 +187,7 @@ export default function AiPatientInstructionsDrawer({
               onChange={(e) => setText(e.target.value)}
               placeholder="Escribe o genera aquí las indicaciones claras y cálidas para el paciente..."
               rows={10}
-              className="w-full p-3 text-sm text-slate-800 border border-slate-300 rounded-lg focus:outline-none focus:border-purple-500 bg-white leading-relaxed resize-y"
+              className="w-full p-3 text-sm text-slate-800 border border-slate-300 rounded-lg focus:outline-none focus:border-teal-500 bg-white leading-relaxed resize-y"
             />
           )}
         </div>
@@ -205,7 +205,7 @@ export default function AiPatientInstructionsDrawer({
             type="button"
             onClick={handleConfirm}
             disabled={loading || !text.trim()}
-            className="px-4 py-2 text-xs font-semibold text-white bg-purple-600 hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg shadow-sm transition inline-flex items-center gap-1.5"
+            className="px-4 py-2 text-xs font-semibold text-white bg-teal-600 hover:bg-teal-700 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg shadow-sm transition inline-flex items-center gap-1.5"
           >
             <Check className="w-4 h-4" />
             Aprobar y guardar indicaciones

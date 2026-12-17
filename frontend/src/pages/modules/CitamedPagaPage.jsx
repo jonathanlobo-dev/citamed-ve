@@ -7,7 +7,7 @@ import Button from '../../components/common/Button/button';
 function CitamedPagaPage() {
   const navigate = useNavigate();
   const features = [
-    { icon: <Shield className="w-8 h-8" />, title: 'Sistema de Escrow Seguro', description: 'El dinero se retiene de forma segura hasta que el servicio médico sea completado satisfactoriamente.' },
+    { icon: <Shield className="w-8 h-8" />, title: 'Pago protegido', description: 'El dinero se retiene de forma segura hasta que el servicio médico sea completado satisfactoriamente.' },
     { icon: <CreditCard className="w-8 h-8" />, title: 'Múltiples Pasarelas de Pago', description: 'Acepta pagos con tarjetas, transferencias, Zelle, PayPal y criptomonedas.' },
     { icon: <TrendingUp className="w-8 h-8" />, title: 'Financiamiento 0% Interés', description: 'Pacientes pueden financiar procedimientos médicos sin intereses. Médicos reciben pago completo.' },
     { icon: <DollarSign className="w-8 h-8" />, title: 'Pago Garantizado 100%', description: 'Los médicos tienen garantía de cobro una vez completado el servicio médico.' }
@@ -20,8 +20,8 @@ function CitamedPagaPage() {
           <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }} className="text-center">
             <div className="text-6xl mb-6">💰</div>
             <div className="inline-block px-6 py-2 rounded-full bg-primary text-white font-bold mb-6">PRÓXIMAMENTE</div>
-            <h1 className="text-6xl lg:text-7xl font-extrabold mb-6 text-white">Citamed Paga</h1>
-            <p className="text-2xl lg:text-3xl mb-8 text-white/90 max-w-3xl mx-auto">Sistema de escrow y financiamiento. Pago garantizado para médicos, financiamiento 0% para pacientes.</p>
+            <h1 className="text-6xl lg:text-7xl font-extrabold mb-6 text-white">CitaMed Paga</h1>
+            <p className="text-2xl lg:text-3xl mb-8 text-white/90 max-w-3xl mx-auto">Pago protegido y financiamiento. Cobro garantizado para médicos, financiamiento 0% para pacientes.</p>
             <Button variant="outline" size="xl" className="bg-white/10 hover:bg-white/20 text-white border-white/30" onClick={() => navigate('/registro')}>Únete a la Lista de Espera</Button>
           </motion.div>
         </div>

@@ -231,7 +231,7 @@ const WEEK_STATUS_CLS = {
   in_progress: 'bg-blue-50 border-blue-200 text-blue-900',
   completed: 'bg-teal-50 border-teal-200 text-teal-900',
   no_show: 'bg-gray-50 border-gray-200 text-gray-600',
-  rescheduled: 'bg-purple-50 border-purple-200 text-purple-900 opacity-75',
+  rescheduled: 'bg-teal-50 border-teal-200 text-teal-900 opacity-75',
   cancelled: 'bg-gray-50 border-gray-200 text-gray-500 opacity-75 line-through'
 };
 
@@ -1306,7 +1306,7 @@ function DoctorAgendaPage() {
                                 apt.status === 'pending'
                                   ? 'bg-amber-100 text-amber-800 border border-amber-200'
                                   : apt.status === 'rescheduled'
-                                  ? 'bg-purple-100 text-purple-800 border border-purple-200 line-through opacity-70'
+                                  ? 'bg-teal-100 text-teal-800 border border-teal-200 line-through opacity-70'
                                   : apt.status.startsWith('cancelled')
                                   ? 'bg-gray-100 text-gray-500 border border-gray-200 line-through opacity-70'
                                   : 'bg-green-100 text-green-800 border border-green-200'

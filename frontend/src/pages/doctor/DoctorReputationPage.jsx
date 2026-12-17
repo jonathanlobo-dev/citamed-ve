@@ -84,13 +84,15 @@ const DoctorReputationPage = () => {
   // Nota con coma decimal
   const es1 = (n) => (Number(n) || 0).toFixed(1).replace('.', ',');
   // Consultas atendidas: el mayor entre el total guardado y el del progreso (DEF-44)
-  const attended = Math.max(Number(reputation?.totalAppointments) || 0, Number(progress?.progress?.appointments?.current) || 0);
-  const apt = progress?.progress?.appointments;
-  const levelBar = progress
-    ? (progress.isMaxLevel
+  // El servidor manda el nivel dentro de insights.progress (antes se leía un nivel más afuera y la barra salía vacía)
+  const lv = progress?.insights?.progress || progress?.progress || null;
+  const apt = lv?.progress?.appointments;
+  const attended = Math.max(Number(reputation?.totalAppointments) || 0, Number(apt?.current) || 0);
+  const levelBar = lv
+    ? (lv.isMaxLevel
       ? { pct: 100, nextName: null }
-      : { pct: Math.min(100, Math.round((attended / (apt?.required || 51)) * 100)), required: apt?.required || 51, nextName: progress.nextLevelName || null })
-    : null;
+      : { pct: Math.min(100, Math.round((attended / (apt?.required || 51)) * 100)), required: apt?.required || 51, nextName: lv.nextLevelName || null })
+    : { pct: Math.min(100, Math.round((attended / 51) * 100)), required: 51, nextName: 'Bronce' };
 
   if (loading && !stats) {
     return (
@@ -166,7 +168,7 @@ const DoctorReputationPage = () => {
         {/* Tabs */}
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 mb-6">
           <div className="border-b border-gray-200">
-            <nav className="flex -mb-px">
+            <nav className="grid grid-cols-3 -mb-px">
               {[
                 { id: 'overview', label: 'Resumen', icon: TrendingUp },
                 { id: 'reviews', label: 'Reseñas', icon: MessageSquare },
@@ -176,7 +178,7 @@ const DoctorReputationPage = () => {
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
                   className={`
-                    flex items-center gap-2 px-6 py-4 text-sm font-medium border-b-2 transition-colors
+                    flex items-center justify-center gap-1.5 px-2 py-4 text-sm font-medium border-b-2 transition-colors
                     ${activeTab === tab.id
                       ? 'border-teal-500 text-teal-600'
                       : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'}

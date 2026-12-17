@@ -7,8 +7,8 @@
 // Pantallas donde un aviso estorba (acceso, registro, verificación, páginas públicas)
 const HIDE_ON = [/^\/$/, /^\/(terminos|privacidad|codigo-etica)$/, /^\/login/, /^\/registro/, /^\/forgot-password/, /^\/reset-password/, /^\/verificar/, /^\/activar-asistente/, /^\/cita\//];
 
-// El aviso de correo sin verificar sale solo en el inicio y en Mi cuenta (diseño REV1, 15/12)
-const EMAIL_ON = [/^\/dashboard$/, /^\/medico\/dashboard$/, /^\/cuenta/];
+// El correo sin verificar ya no va como franja arriba: es una tarjeta en el inicio y en
+// Mi cuenta (components/common/EmailVerifyCard.jsx, diseño REV1 de Nacho, 17/12)
 
 const DOCTOR_STATUS_TEXT = {
   rejected: 'Tu verificación profesional fue rechazada. Revisa el motivo y vuelve a enviar tu solicitud.',
@@ -20,17 +20,6 @@ const DOCTOR_STATUS_TEXT = {
 export function getAccountBanners(user, pathname = '/') {
   if (!user || HIDE_ON.some((re) => re.test(pathname))) return [];
   const banners = [];
-
-  // emailVerified === undefined es una sesión guardada de antes: se espera a refrescarla, no se asusta a nadie
-  if (['patient', 'doctor', 'provider'].includes(user.role) && user.emailVerified === false && EMAIL_ON.some((re) => re.test(pathname))) {
-    banners.push({
-      key: 'email',
-      tone: 'warning',
-      text: `Verifica tu correo (${user.email}) para poder recuperar tu clave y recibir avisos.`,
-      actionLabel: 'Verificar ahora',
-      to: `/verificar/email?returnTo=${encodeURIComponent(pathname)}`
-    });
-  }
 
   // En el panel no: ahí la tarjeta Verificación profesional muestra el mismo estado
   if (user.role === 'doctor' && user.profile && user.profile.isVerified !== true && pathname !== '/medico/dashboard') {

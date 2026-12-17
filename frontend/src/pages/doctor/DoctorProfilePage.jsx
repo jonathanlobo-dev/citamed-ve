@@ -125,9 +125,9 @@ const EducationItem = ({ education }) => (
 
 // Componente de Experiencia mejorado
 const ExperienceItem = ({ experience }) => (
-  <div className="flex gap-4 p-4 bg-gradient-to-r from-purple-50 to-transparent rounded-xl border border-purple-100">
-    <div className="p-3 bg-purple-100 rounded-xl h-fit">
-      <Briefcase className="w-6 h-6 text-purple-600" />
+  <div className="flex gap-4 p-4 bg-gradient-to-r from-teal-50 to-transparent rounded-xl border border-teal-100">
+    <div className="p-3 bg-teal-100 rounded-xl h-fit">
+      <Briefcase className="w-6 h-6 text-teal-600" />
     </div>
     <div className="flex-1">
       <div className="flex items-center gap-3">
@@ -138,7 +138,7 @@ const ExperienceItem = ({ experience }) => (
           </span>
         )}
       </div>
-      <p className="text-purple-600 font-medium">{experience.institution}</p>
+      <p className="text-teal-600 font-medium">{experience.institution}</p>
       <div className="flex items-center gap-2 mt-2 text-sm text-gray-500">
         <Clock className="w-4 h-4" />
         <span>
@@ -538,12 +538,12 @@ const DoctorProfilePage = () => {
                 {profile.languages?.length > 0 && (
                   <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
                     <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
-                      <Languages className="w-5 h-5 text-indigo-600" />
+                      <Languages className="w-5 h-5 text-teal-600" />
                       Idiomas
                     </h3>
                     <div className="flex flex-wrap gap-2">
                       {profile.languages.map((lang, idx) => (
-                        <span key={idx} className="bg-indigo-50 text-indigo-700 px-4 py-2 rounded-xl text-sm font-medium">
+                        <span key={idx} className="bg-teal-50 text-teal-700 px-4 py-2 rounded-xl text-sm font-medium">
                           {lang}
                         </span>
                       ))}
@@ -611,7 +611,7 @@ const DoctorProfilePage = () => {
                     title="Teleconsulta"
                     price={profile.priceTeleconsultation}
                     description="Consulta por videollamada"
-                    color="bg-gradient-to-br from-blue-500 to-indigo-500"
+                    color="bg-gradient-to-br from-blue-500 to-teal-500"
                     available={profile.telemedicineEnabled && profile.priceTeleconsultation > 0}
                   />
                   <ServicePriceCard
@@ -619,7 +619,7 @@ const DoctorProfilePage = () => {
                     title="Visita a Domicilio"
                     price={profile.priceHomeVisit}
                     description="Atención en tu hogar"
-                    color="bg-gradient-to-br from-purple-500 to-pink-500"
+                    color="bg-gradient-to-br from-teal-500 to-pink-500"
                     available={profile.homeVisitsEnabled && profile.priceHomeVisit > 0}
                   />
                 </div>

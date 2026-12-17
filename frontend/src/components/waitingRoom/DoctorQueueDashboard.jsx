@@ -30,6 +30,7 @@ const DoctorQueueDashboard = ({
 }) => {
   const [currentPatient, setCurrentPatient] = useState(null);
   const [showPastConsultations, setShowPastConsultations] = useState(false);
+  const [openRowId, setOpenRowId] = useState(null);
 
   useEffect(() => {
     const inConsultation = queue.find(p => p.status === 'in_consultation');
@@ -84,7 +85,8 @@ const DoctorQueueDashboard = ({
   return (
     <div className="doctor-dashboard">
       {/* Franja azul (diseño REV1 de Nacho, pantalla 22): estado del médico, cuántos llegaron y un solo botón grande */}
-      <section className="rounded-2xl bg-gradient-to-b from-[#0B2D4A] to-[#071C2E] text-white p-5 mb-4">
+      <section className="bg-gradient-to-b from-[#0B2D4A] to-[#071C2E] text-white mb-4">
+        <div className="max-w-3xl mx-auto px-5 pt-6 pb-6">
         <div className="flex items-center justify-between gap-3">
           <p className="text-xs font-bold tracking-[0.18em] uppercase text-[#00BFA6]">Sala de espera de hoy</p>
           {userRole !== 'assistant' ? (
@@ -117,9 +119,10 @@ const DoctorQueueDashboard = ({
           {nextUp ? `Llamar a ${nextUp.patient?.name || 'el siguiente'}` : currentPatient ? 'Hay un paciente en consulta' : calledPatient ? 'Esperando al paciente llamado' : 'Nadie en espera'}
         </button>
         {(stats.completedToday > 0) && <p className="mt-3 text-sm text-white/70">{stats.completedToday} {stats.completedToday === 1 ? 'atendido' : 'atendidos'} hoy</p>}
+        </div>
       </section>
 
-      <div className="dashboard-content">
+      <div className="dashboard-content max-w-3xl mx-auto px-5">
         {/* Panel de consulta actual o llamado: solo aparece si hay alguien llamado o en consulta */}
         {(currentPatient || calledPatient) && (
         <div className="current-consultation">
@@ -287,19 +290,26 @@ const DoctorQueueDashboard = ({
 
                 return (
                   <div key={patient.id} className={`rounded-2xl bg-white shadow-sm px-4 py-3 ${isCurrent ? 'ring-2 ring-[#0F766E]' : ''}`}>
-                    <div className="flex items-center gap-3">
+                    {/* Fila compacta: se toca para ver las acciones (diseño REV1 de Nacho) */}
+                    <button
+                      type="button"
+                      onClick={() => setOpenRowId(openRowId === patient.id ? null : patient.id)}
+                      aria-expanded={openRowId === patient.id}
+                      className="w-full flex items-center gap-3 text-left"
+                    >
                       <span className="w-6 text-center text-lg font-extrabold text-[#0F766E]">{isCurrent ? '•' : index + 1}</span>
                       <span className="flex-1 min-w-0">
-                        <span className="block font-bold text-[#0B2D4A] truncate">{patient.patient.name}</span>
+                        <span className="block font-bold text-[#0B2D4A] break-words">{patient.patient.name}</span>
                         <span className="block text-sm text-slate-500">
                           Cita {formatTime12(patient.appointmentTime)} · espera {patient.estimatedWaitMinutes || 0} min
                         </span>
                         {isOverdue(patient) && <span className="block text-xs font-semibold text-amber-700">Hora pasada, no ha llegado</span>}
                       </span>
                       {getPatientStatusBadge(patient.status)}
-                    </div>
+                    </button>
 
-                    {/* B2: Botones por fila según estado */}
+                    {/* B2: Botones por fila según estado, solo con la fila abierta */}
+                    {openRowId === patient.id && (
                     <div className="mt-2 flex flex-wrap gap-2 pl-9 queue-actions">
                       {/* Estado: Agendado, En cola, Llegó */}
                       {['scheduled', 'waiting', 'en_route', 'checked_in'].includes(patient.status) && (
@@ -364,6 +374,7 @@ const DoctorQueueDashboard = ({
                         </button>
                       )}
                     </div>
+                    )}
                   </div>
                 );
               })}

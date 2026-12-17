@@ -139,12 +139,8 @@ function Navbar() {
           >
 <h1 className="flex items-baseline">
               <BrandLogo variant="negativo" />
-              <span
-                className="sr-only text-[10px] font-mono font-medium text-gray-400 opacity-60 hover:opacity-100 transition-opacity cursor-default tracking-wider select-none"
-                title={`CitaMed v${typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '0.4.0'} · Commit #${typeof __COMMIT_HASH__ !== 'undefined' ? __COMMIT_HASH__ : 'f7ab5f4'}`}
-              >
-                v{typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '0.4.0'}#{typeof __COMMIT_HASH__ !== 'undefined' ? __COMMIT_HASH__ : 'f7ab5f4'}
-              </span>
+              {/* Versión solo como dato (data-version), sin texto: ni se ve ni la leen los lectores (QA Nacho 17/12) */}
+              <span hidden data-version={`v${typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '0.4.0'}#${typeof __COMMIT_HASH__ !== 'undefined' ? __COMMIT_HASH__ : 'f7ab5f4'}`} />
             </h1>
           </div>
 

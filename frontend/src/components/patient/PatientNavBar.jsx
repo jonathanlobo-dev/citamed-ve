@@ -52,7 +52,7 @@ export default function PatientNavBar() {
         <nav aria-label="Navegación del paciente" className="container mx-auto h-full px-4 lg:px-8 flex items-center">
           {/* Teléfono: dónde estás */}
           <div className="md:hidden flex items-center gap-2 font-semibold text-sm" aria-live="polite">
-            <ActiveIcon className="w-4 h-4 text-sky-300" aria-hidden="true" />
+            <ActiveIcon className="w-4 h-4 text-slate-300" aria-hidden="true" />
             <span>{active.label}</span>
           </div>
 

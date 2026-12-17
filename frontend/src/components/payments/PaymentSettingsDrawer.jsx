@@ -309,7 +309,7 @@ export default function PaymentSettingsDrawer({ open, onClose, onSaved }) {
             <div className="border border-gray-200 rounded-2xl p-4 bg-white shadow-sm space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-sky-50 border border-sky-100 flex items-center justify-center text-sky-600">
+                  <div className="w-9 h-9 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-600">
                     <Smartphone className="w-5 h-5" />
                   </div>
                   <div>
@@ -424,7 +424,7 @@ export default function PaymentSettingsDrawer({ open, onClose, onSaved }) {
             <div className="border border-gray-200 rounded-2xl p-4 bg-white shadow-sm space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600">
+                  <div className="w-9 h-9 rounded-xl bg-teal-50 border border-teal-100 flex items-center justify-center text-teal-600">
                     <Building className="w-5 h-5" />
                   </div>
                   <div>
@@ -587,7 +587,7 @@ export default function PaymentSettingsDrawer({ open, onClose, onSaved }) {
             <div className="border border-gray-200 rounded-2xl p-4 bg-white shadow-sm space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-purple-50 border border-purple-100 flex items-center justify-center text-purple-600 font-bold">
+                  <div className="w-9 h-9 rounded-xl bg-teal-50 border border-teal-100 flex items-center justify-center text-teal-600 font-bold">
                     Z
                   </div>
                   <div>
@@ -735,8 +735,8 @@ export default function PaymentSettingsDrawer({ open, onClose, onSaved }) {
               ) : (
                 <div className="space-y-3">
                   {pagoMovil.enabled && (
-                    <div className="p-3 bg-white border border-sky-100 rounded-xl shadow-xs text-xs space-y-1">
-                      <div className="font-semibold text-sky-800 flex items-center gap-1.5">
+                    <div className="p-3 bg-white border border-slate-100 rounded-xl shadow-xs text-xs space-y-1">
+                      <div className="font-semibold text-slate-800 flex items-center gap-1.5">
                         <Smartphone className="w-3.5 h-3.5" />
                         <span>Pago Móvil</span>
                       </div>
@@ -749,8 +749,8 @@ export default function PaymentSettingsDrawer({ open, onClose, onSaved }) {
                   )}
 
                   {transferencia.enabled && (
-                    <div className="p-3 bg-white border border-indigo-100 rounded-xl shadow-xs text-xs space-y-1">
-                      <div className="font-semibold text-indigo-800 flex items-center gap-1.5">
+                    <div className="p-3 bg-white border border-teal-100 rounded-xl shadow-xs text-xs space-y-1">
+                      <div className="font-semibold text-teal-800 flex items-center gap-1.5">
                         <Building className="w-3.5 h-3.5" />
                         <span>Transferencia Bancaria</span>
                       </div>
@@ -764,8 +764,8 @@ export default function PaymentSettingsDrawer({ open, onClose, onSaved }) {
                   )}
 
                   {zelle.enabled && (
-                    <div className="p-3 bg-white border border-purple-100 rounded-xl shadow-xs text-xs space-y-1">
-                      <div className="font-semibold text-purple-800 flex items-center gap-1.5">
+                    <div className="p-3 bg-white border border-teal-100 rounded-xl shadow-xs text-xs space-y-1">
+                      <div className="font-semibold text-teal-800 flex items-center gap-1.5">
                         <DollarSign className="w-3.5 h-3.5" />
                         <span>Zelle (USD)</span>
                       </div>

@@ -209,7 +209,7 @@ export default function DoctorPublicSlugPage() {
                 </span>
               )}
               {doctor.acceptingNewPatients && !noSchedule && (
-                <span className="text-[11px] font-semibold text-sky-700 bg-sky-50 px-2 py-0.5 rounded-full border border-sky-200/60">
+                <span className="text-[11px] font-semibold text-slate-700 bg-slate-50 px-2 py-0.5 rounded-full border border-slate-200/60">
                   Nuevos pacientes
                 </span>
               )}
@@ -237,7 +237,7 @@ export default function DoctorPublicSlugPage() {
               </div>
               {doctor.experienceYears > 0 && (
                 <div className="flex items-center gap-1 border-l border-slate-200 pl-3">
-                  <Award className="w-3.5 h-3.5 text-indigo-600" />
+                  <Award className="w-3.5 h-3.5 text-teal-600" />
                   <span>{doctor.experienceYears} años de experiencia</span>
                 </div>
               )}
@@ -273,8 +273,8 @@ export default function DoctorPublicSlugPage() {
                 <span>Consultorio</span>
               </div>
               {doctor.telemedicineEnabled && (
-                <div className="flex items-center gap-1.5 text-indigo-700">
-                  <Video className="w-3.5 h-3.5 text-indigo-600" />
+                <div className="flex items-center gap-1.5 text-teal-700">
+                  <Video className="w-3.5 h-3.5 text-teal-600" />
                   <span>Telemedicina</span>
                 </div>
               )}

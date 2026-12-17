@@ -107,7 +107,7 @@ export default function AiRxReviewDrawer({
         ) : (
           <div className="space-y-3">
             <h4 className="text-xs font-bold text-slate-700 flex items-center gap-1.5 uppercase tracking-wider">
-              <Pill className="w-4 h-4 text-purple-600" /> Medicamentos Propuestos ({items.length})
+              <Pill className="w-4 h-4 text-teal-600" /> Medicamentos Propuestos ({items.length})
             </h4>
 
             {items.map((item, idx) => (
@@ -115,7 +115,7 @@ export default function AiRxReviewDrawer({
                 key={idx}
                 className={`p-3 border rounded-lg space-y-2 transition ${
                   selectedItems[idx]
-                    ? 'bg-purple-50/30 border-purple-200'
+                    ? 'bg-teal-50/30 border-teal-200'
                     : 'bg-slate-50 border-slate-200 opacity-60'
                 }`}
               >
@@ -131,7 +131,7 @@ export default function AiRxReviewDrawer({
                           return u;
                         })
                       }
-                      className="rounded text-purple-600 focus:ring-purple-500 h-4 w-4"
+                      className="rounded text-teal-600 focus:ring-teal-500 h-4 w-4"
                     />
                     <span>Medicamento #{idx + 1}: {item.medication || 'Sin nombre'}</span>
                   </label>
@@ -222,7 +222,7 @@ export default function AiRxReviewDrawer({
                     type="checkbox"
                     checked={applyIndications}
                     onChange={(e) => setApplyIndications(e.target.checked)}
-                    className="rounded text-purple-600 focus:ring-purple-500 h-4 w-4"
+                    className="rounded text-teal-600 focus:ring-teal-500 h-4 w-4"
                   />
                   <span>Indicaciones generales del récipe</span>
                 </label>

@@ -253,27 +253,27 @@ function DoctorAssistantsContent() {
           <div className="space-y-6">
             {/* Enlace de la última invitación (por si el correo no llega) */}
             {lastInvite?.inviteUrl && (
-              <div className="p-4 bg-sky-50 border border-sky-200 rounded-xl text-sm text-sky-900 space-y-2">
+              <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 space-y-2">
                 <p className="font-semibold flex items-center gap-2">
                   <Mail className="w-4 h-4" />
                   {lastInvite.emailSent
                     ? `Le enviamos la invitación por correo a ${lastInvite.email}.`
                     : `No pudimos enviar el correo a ${lastInvite.email}. Compártele este enlace:`}
                 </p>
-                <p className="text-xs text-sky-800">
+                <p className="text-xs text-slate-800">
                   {lastInvite.needsActivation
                     ? 'Con este enlace define su contraseña y queda vinculada a ti. Vence en 7 días.'
                     : 'Ya tiene cuenta: con este enlace inicia sesión y acepta la invitación.'}
                 </p>
-                <code className="block text-xs bg-white border border-sky-200 rounded px-2 py-1 break-all">{lastInvite.inviteUrl}</code>
+                <code className="block text-xs bg-white border border-slate-200 rounded px-2 py-1 break-all">{lastInvite.inviteUrl}</code>
                 <div className="flex flex-wrap gap-2">
-                  <button type="button" onClick={copyInviteLink} className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold bg-white border border-sky-300 rounded-lg hover:bg-sky-100">
+                  <button type="button" onClick={copyInviteLink} className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold bg-white border border-slate-300 rounded-lg hover:bg-slate-100">
                     <Copy className="w-3.5 h-3.5" /> Copiar enlace
                   </button>
                   <a href={whatsappInviteUrl(lastInvite)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold bg-emerald-600 text-white rounded-lg hover:bg-emerald-700">
                     <MessageCircle className="w-3.5 h-3.5" /> Enviar por WhatsApp
                   </a>
-                  <button type="button" onClick={() => setLastInvite(null)} className="px-3 py-1.5 text-xs text-sky-800 hover:underline">
+                  <button type="button" onClick={() => setLastInvite(null)} className="px-3 py-1.5 text-xs text-slate-800 hover:underline">
                     Cerrar
                   </button>
                 </div>

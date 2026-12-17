@@ -10,6 +10,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import DoctorQueueDashboard from '../../components/waitingRoom/DoctorQueueDashboard';
 import AssistantDoctorBanner from '../../components/assistant/AssistantDoctorBanner';
+import Navbar from '../../components/common/Navbar/Navbar';
 import useWaitingRoom from '../../hooks/useWaitingRoom';
 import { useAuth } from '../../context/AuthContext';
 import appointmentService from '../../services/appointmentService';
@@ -17,11 +18,10 @@ import prescriptionAPI from '../../services/prescriptionService';
 import api from '../../services/api';
 import toast from 'react-hot-toast';
 import './DoctorWaitingRoomPage.css';
-import { doctorTitle } from '../../utils/doctorTitle';
 
 const DoctorWaitingRoomPage = () => {
   const navigate = useNavigate();
-  const { user: authUser, logout } = useAuth();
+  const { user: authUser } = useAuth();
   const token = localStorage.getItem('citamed_token');
   const user = authUser || JSON.parse(localStorage.getItem('citamed_user') || '{}');
 
@@ -265,89 +265,11 @@ const DoctorWaitingRoomPage = () => {
     );
   }
 
-  const handleLogout = async () => {
-    await logout();
-    navigate('/login');
-  };
 
   return (
     <div className="doctor-waiting-room">
-      <AssistantDoctorBanner />
-      {/* Header de navegación */}
-      <header className="doctor-wr-header">
-        <div className="header-left">
-          <Link
-            to={user?.role === 'assistant' ? '/asistente' : '/medico/dashboard'}
-            className="btn-back"
-            title={user?.role === 'assistant' ? 'Volver al portal' : 'Volver al inicio'}
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" width="24" height="24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-            </svg>
-          </Link>
-          <div className="header-brand">
-            <h1>Sala de espera</h1>
-            <span className="header-subtitle">
-              {user?.role === 'assistant' ? 'Portal de la asistente' : 'Espacio médico'}
-            </span>
-          </div>
-        </div>
-
-        <div className="header-center">
-          <div
-            className={`connection-status ${connected ? 'connected' : reconnecting ? 'reconnecting' : 'disconnected'}`}
-            title="Conexión de la sala con el servidor. Tu estado para recibir pacientes se cambia abajo."
-          >
-            <span className="status-dot"></span>
-            <span className="status-text">{connected ? 'Sala en tiempo real' : reconnecting ? 'Reconectando...' : 'Sin conexión'}</span>
-          </div>
-        </div>
-
-        <div className="header-right">
-          {user?.role !== 'assistant' && (
-            <Link
-              to="/medico/consulta/nueva"
-              className="btn-new-consult inline-flex items-center gap-1.5 px-3 py-1.5 bg-primary text-white text-xs sm:text-sm font-semibold rounded-lg hover:bg-primary/90 transition shadow-sm mr-2"
-              style={{ backgroundColor: '#0F766E', color: '#fff', padding: '6px 12px', minHeight: '44px', borderRadius: '8px', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '6px', fontWeight: '600', fontSize: '13px', whiteSpace: 'nowrap' }}
-            >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" width="16" height="16" strokeWidth="2.5">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
-              </svg>
-              Nueva consulta
-            </Link>
-          )}
-          <nav className="header-nav">
-            <Link to={user?.role === 'assistant' ? '/asistente' : '/medico/dashboard'} className="nav-link" title={user?.role === 'assistant' ? 'Portal' : 'Inicio'} aria-label={user?.role === 'assistant' ? 'Portal' : 'Inicio'}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" width="20" height="20">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
-                  d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-              </svg>
-              <span className="nav-label">{user?.role === 'assistant' ? 'Portal' : 'Inicio'}</span>
-            </Link>
-            <Link to="/medico/agenda" className="nav-link" title="Agenda" aria-label="Agenda">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" width="20" height="20">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
-                  d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-              </svg>
-              <span className="nav-label">Agenda</span>
-            </Link>
-          </nav>
-
-          <div className="user-menu">
-            <span className="user-name">
-              {user?.role === 'assistant'
-                ? `${user?.firstName || 'Asistente'} (Asistente)`
-                : `${doctorTitle(user?.gender)} ${user?.firstName || ''}`}
-            </span>
-            <button onClick={handleLogout} className="btn-logout" title="Cerrar sesión">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" width="20" height="20">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
-                  d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-              </svg>
-            </button>
-          </div>
-        </div>
-      </header>
+      <Navbar />
+      {user?.role === 'assistant' && <AssistantDoctorBanner />}
 
       {error && (
         <div className="error-banner">

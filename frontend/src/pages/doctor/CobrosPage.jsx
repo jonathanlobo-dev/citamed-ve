@@ -38,9 +38,9 @@ import PaymentSettingsDrawer from '../../components/payments/PaymentSettingsDraw
 import RecordPaymentDrawer from '../../components/payments/RecordPaymentDrawer';
 
 const METHOD_LABELS = {
-  pago_movil: { label: 'Pago Móvil', icon: Smartphone, color: 'text-sky-600 bg-sky-50' },
-  transferencia: { label: 'Transferencia', icon: Building, color: 'text-indigo-600 bg-indigo-50' },
-  zelle: { label: 'Zelle', icon: DollarSign, color: 'text-purple-600 bg-purple-50' },
+  pago_movil: { label: 'Pago Móvil', icon: Smartphone, color: 'text-slate-600 bg-slate-50' },
+  transferencia: { label: 'Transferencia', icon: Building, color: 'text-teal-600 bg-teal-50' },
+  zelle: { label: 'Zelle', icon: DollarSign, color: 'text-teal-600 bg-teal-50' },
   efectivo_usd: { label: 'Efectivo USD', icon: DollarSign, color: 'text-emerald-600 bg-emerald-50' },
   efectivo_ves: { label: 'Efectivo Bs.', icon: Banknote, color: 'text-teal-600 bg-teal-50' }
 };
@@ -66,6 +66,11 @@ export default function CobrosPage() {
   // Estados de datos
   const [pendingList, setPendingList] = useState([]);
   const [receivableData, setReceivableData] = useState({ totalCount: 0, totalAmountUsd: 0, data: [] });
+  // Cuántas consultas hay por cobrar, para la pestaña (se pide al entrar, no solo al abrirla)
+  const [receivableCount, setReceivableCount] = useState(0);
+  useEffect(() => {
+    paymentService.listReceivable().then((res) => { if (res?.success) setReceivableCount(res.data?.count || 0); }).catch(() => {});
+  }, []);
   const [historyData, setHistoryData] = useState({ total: 0, totals: {}, data: [], page: 1, totalPages: 1 });
   // Total cobrado en el mes (encabezado, diseño REV1)
   const [monthTotals, setMonthTotals] = useState(null);
@@ -353,7 +358,7 @@ export default function CobrosPage() {
           <div className="mt-4 grid grid-cols-3 gap-1 rounded-xl bg-white/10 p-1">
             {[
               ['pending', `Por validar${pendingList.length > 0 ? ` · ${pendingList.length}` : ''}`],
-              ['receivable', `Por cobrar${receivableData.totalCount > 0 ? ` · ${receivableData.totalCount}` : ''}`],
+              ['receivable', `Por cobrar${(receivableData.totalCount || receivableCount) > 0 ? ` · ${receivableData.totalCount || receivableCount}` : ''}`],
               ['history', 'Historial']
             ].map(([key, label]) => (
               <button
@@ -455,14 +460,14 @@ export default function CobrosPage() {
                           {/* Montos */}
                           <div className="text-left sm:text-right">
                             <div className="text-xl font-black text-slate-900">
-                              ${Number(payment.amountUsd).toFixed(2)}{' '}
+                              ${Number(payment.amountUsd).toLocaleString('es-VE', FMT2)}{' '}
                               <span className="text-xs font-medium text-slate-500">USD</span>
                             </div>
                             {payment.amountVes && (
                               <div className="text-xs font-bold text-primary">
                                 Bs. {Number(payment.amountVes).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                 <span className="text-slate-400 font-normal ml-1">
-                                  (Tasa: {Number(payment.exchangeRate).toFixed(2)})
+                                  (Tasa: {Number(payment.exchangeRate).toLocaleString('es-VE', FMT2)})
                                 </span>
                               </div>
                             )}
@@ -576,7 +581,7 @@ export default function CobrosPage() {
                       Total adeudado
                     </span>
                     <div className="text-2xl font-black text-primary">
-                      ${Number(receivableData.totalAmountUsd || 0).toFixed(2)}{' '}
+                      ${Number(receivableData.totalAmountUsd || 0).toLocaleString('es-VE', FMT2)}{' '}
                       <span className="text-xs font-semibold text-slate-500">USD</span>
                     </div>
                   </div>
@@ -626,7 +631,7 @@ export default function CobrosPage() {
                         <div className="flex items-center justify-between sm:justify-end gap-4 w-full sm:w-auto">
                           <div className="text-left sm:text-right">
                             <div className="text-lg font-black text-slate-900">
-                              ${fee.toFixed(2)}{' '}
+                              ${fee.toLocaleString('es-VE', FMT2)}{' '}
                               <span className="text-xs font-medium text-slate-500">USD</span>
                             </div>
                             {feeVes && (
@@ -720,7 +725,7 @@ export default function CobrosPage() {
                         Total cobrado en el rango
                       </span>
                       <div className="text-2xl font-black mt-0.5">
-                        ${Number(historyData.totals.totalUsd || 0).toFixed(2)}{' '}
+                        ${Number(historyData.totals.totalUsd || 0).toLocaleString('es-VE', FMT2)}{' '}
                         <span className="text-xs font-normal text-slate-300">USD</span>
                       </div>
                     </div>
@@ -811,7 +816,7 @@ export default function CobrosPage() {
                             {/* Monto */}
                             <div className="text-left sm:text-right">
                               <div className="text-base sm:text-lg font-black text-slate-900">
-                                ${Number(payment.amountUsd).toFixed(2)}{' '}
+                                ${Number(payment.amountUsd).toLocaleString('es-VE', FMT2)}{' '}
                                 <span className="text-xs font-medium text-slate-500">USD</span>
                               </div>
                               {payment.amountVes && (

@@ -414,9 +414,9 @@ const BasicInfoEditor = ({ profile, onSave, saving }) => {
         <label className="block text-sm font-medium text-gray-700 mb-2">Idiomas</label>
         <div className="flex flex-wrap gap-2 mb-3">
           {formData.languages.map((lang, idx) => (
-            <span key={idx} className="inline-flex items-center gap-1 px-3 py-1.5 bg-indigo-50 text-indigo-700 rounded-lg text-sm font-medium">
+            <span key={idx} className="inline-flex items-center gap-1 px-3 py-1.5 bg-teal-50 text-teal-700 rounded-lg text-sm font-medium">
               {lang}
-              <button onClick={() => removeLanguage(lang)} className="hover:text-indigo-900">
+              <button onClick={() => removeLanguage(lang)} className="hover:text-teal-900">
                 <X className="w-3 h-3" />
               </button>
             </span>
@@ -431,7 +431,7 @@ const BasicInfoEditor = ({ profile, onSave, saving }) => {
             className="flex-1 px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-teal-500"
             onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addLanguage())}
           />
-          <button onClick={addLanguage} className="px-4 py-2 bg-indigo-100 text-indigo-700 rounded-xl hover:bg-indigo-200">
+          <button onClick={addLanguage} className="px-4 py-2 bg-teal-100 text-teal-700 rounded-xl hover:bg-teal-200">
             <Plus className="w-5 h-5" />
           </button>
         </div>
@@ -880,10 +880,10 @@ const ExperienceEditor = ({ experience = [], onAdd, onUpdate, onDelete, saving }
     <div className="space-y-4">
       {/* Lista de experiencia */}
       {experience.map((exp) => (
-        <div key={exp.id} className="flex items-start justify-between p-4 bg-purple-50 rounded-xl border border-purple-100">
+        <div key={exp.id} className="flex items-start justify-between p-4 bg-teal-50 rounded-xl border border-teal-100">
           <div className="flex gap-3">
-            <div className="p-2 bg-purple-100 rounded-lg">
-              <Briefcase className="w-5 h-5 text-purple-600" />
+            <div className="p-2 bg-teal-100 rounded-lg">
+              <Briefcase className="w-5 h-5 text-teal-600" />
             </div>
             <div>
               <div className="flex items-center gap-2">
@@ -892,7 +892,7 @@ const ExperienceEditor = ({ experience = [], onAdd, onUpdate, onDelete, saving }
                   <span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full">Actual</span>
                 )}
               </div>
-              <p className="text-purple-600">{exp.institution}</p>
+              <p className="text-teal-600">{exp.institution}</p>
               <p className="text-sm text-gray-500">
                 {formatDate(exp.startDate)} - {formatDate(exp.endDate)}
                 {exp.city && ` • ${exp.city}`}
@@ -912,21 +912,21 @@ const ExperienceEditor = ({ experience = [], onAdd, onUpdate, onDelete, saving }
 
       {/* Formulario */}
       {showForm ? (
-        <div className="p-4 border-2 border-dashed border-purple-300 rounded-xl bg-purple-50/50 space-y-4">
+        <div className="p-4 border-2 border-dashed border-teal-300 rounded-xl bg-teal-50/50 space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <input
               type="text"
               value={formData.position}
               onChange={(e) => setFormData(prev => ({ ...prev, position: e.target.value }))}
               placeholder="Cargo (ej: Médico Internista)"
-              className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500"
+              className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-teal-500"
             />
             <input
               type="text"
               value={formData.institution}
               onChange={(e) => setFormData(prev => ({ ...prev, institution: e.target.value }))}
               placeholder="Institución"
-              className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500"
+              className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-teal-500"
             />
           </div>
           <div className="grid grid-cols-2 gap-4">
@@ -973,7 +973,7 @@ const ExperienceEditor = ({ experience = [], onAdd, onUpdate, onDelete, saving }
               type="checkbox"
               checked={formData.isCurrent}
               onChange={(e) => setFormData(prev => ({ ...prev, isCurrent: e.target.checked, endDate: '' }))}
-              className="w-5 h-5 text-purple-600 rounded"
+              className="w-5 h-5 text-teal-600 rounded"
             />
             <span className="text-gray-700">Trabajo actual</span>
           </label>
@@ -988,7 +988,7 @@ const ExperienceEditor = ({ experience = [], onAdd, onUpdate, onDelete, saving }
             <button
               onClick={handleSubmit}
               disabled={saving}
-              className="px-4 py-2 bg-purple-600 text-white rounded-xl font-medium hover:bg-purple-700 flex items-center gap-2"
+              className="px-4 py-2 bg-teal-600 text-white rounded-xl font-medium hover:bg-teal-700 flex items-center gap-2"
             >
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
               {editingId ? 'Actualizar' : 'Agregar'}
@@ -1001,7 +1001,7 @@ const ExperienceEditor = ({ experience = [], onAdd, onUpdate, onDelete, saving }
       ) : (
         <button
           onClick={() => setShowForm(true)}
-          className="w-full py-4 border-2 border-dashed border-gray-300 rounded-xl text-gray-500 hover:border-purple-500 hover:text-purple-600 hover:bg-purple-50/50 flex items-center justify-center gap-2 transition-all"
+          className="w-full py-4 border-2 border-dashed border-gray-300 rounded-xl text-gray-500 hover:border-teal-500 hover:text-teal-600 hover:bg-teal-50/50 flex items-center justify-center gap-2 transition-all"
         >
           <Plus className="w-5 h-5" />
           Agregar experiencia profesional
@@ -1426,9 +1426,9 @@ const DoctorProfileEditPage = () => {
                   {profile?.experience?.length > 0 ? (
                     <div className="space-y-4">
                       {profile.experience.map((exp, idx) => (
-                        <div key={idx} className="flex gap-4 p-4 bg-gradient-to-r from-purple-50 to-transparent rounded-xl border border-purple-100">
-                          <div className="p-3 bg-purple-100 rounded-xl h-fit">
-                            <Briefcase className="w-6 h-6 text-purple-600" />
+                        <div key={idx} className="flex gap-4 p-4 bg-gradient-to-r from-teal-50 to-transparent rounded-xl border border-teal-100">
+                          <div className="p-3 bg-teal-100 rounded-xl h-fit">
+                            <Briefcase className="w-6 h-6 text-teal-600" />
                           </div>
                           <div className="flex-1">
                             <div className="flex items-center gap-3">
@@ -1439,7 +1439,7 @@ const DoctorProfileEditPage = () => {
                                 </span>
                               )}
                             </div>
-                            <p className="text-purple-600 font-medium">{exp.institution}</p>
+                            <p className="text-teal-600 font-medium">{exp.institution}</p>
                             <div className="flex items-center gap-2 mt-2 text-sm text-gray-500">
                               <Clock className="w-4 h-4" />
                               <span>
@@ -1511,7 +1511,7 @@ const DoctorProfileEditPage = () => {
                 <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
                   <div className="flex items-center justify-between mb-4">
                     <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-                      <Languages className="w-5 h-5 text-indigo-600" />
+                      <Languages className="w-5 h-5 text-teal-600" />
                       Idiomas
                     </h3>
                     <button onClick={() => setEditingSection('basic')} className="text-teal-600 hover:text-teal-700">
@@ -1521,7 +1521,7 @@ const DoctorProfileEditPage = () => {
                   {profile?.languages?.length > 0 ? (
                     <div className="flex flex-wrap gap-2">
                       {profile.languages.map((lang, idx) => (
-                        <span key={idx} className="bg-indigo-50 text-indigo-700 px-4 py-2 rounded-xl text-sm font-medium">
+                        <span key={idx} className="bg-teal-50 text-teal-700 px-4 py-2 rounded-xl text-sm font-medium">
                           {lang}
                         </span>
                       ))}
@@ -1562,7 +1562,7 @@ const DoctorProfileEditPage = () => {
                   </div>
 
                   <div className={`relative overflow-hidden rounded-2xl border-2 border-gray-100 bg-white p-5 ${profile?.telemedicineEnabled && profile?.priceTeleconsultation > 0 ? '' : 'opacity-60'}`}>
-                    <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center mb-4">
+                    <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500 to-teal-500 flex items-center justify-center mb-4">
                       <Video className="w-7 h-7 text-white" />
                     </div>
                     <h4 className="font-bold text-gray-900 text-lg mb-1">Teleconsulta</h4>
@@ -1578,14 +1578,14 @@ const DoctorProfileEditPage = () => {
                   </div>
 
                   <div className={`relative overflow-hidden rounded-2xl border-2 border-gray-100 bg-white p-5 ${profile?.homeVisitsEnabled && profile?.priceHomeVisit > 0 ? '' : 'opacity-60'}`}>
-                    <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center mb-4">
+                    <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-teal-500 to-pink-500 flex items-center justify-center mb-4">
                       <Home className="w-7 h-7 text-white" />
                     </div>
                     <h4 className="font-bold text-gray-900 text-lg mb-1">Visita a Domicilio</h4>
                     <p className="text-sm text-gray-500 mb-3">Atención en tu hogar</p>
                     {profile?.homeVisitsEnabled && profile?.priceHomeVisit > 0 ? (
                       <div className="flex items-baseline gap-1">
-                        <span className="text-3xl font-bold text-purple-600">${profile.priceHomeVisit}</span>
+                        <span className="text-3xl font-bold text-teal-600">${profile.priceHomeVisit}</span>
                         <span className="text-gray-400 text-sm">USD</span>
                       </div>
                     ) : (

@@ -774,7 +774,7 @@ const AllergiesTab = ({ allergies, onAdd, onUpdate, onDelete, saving }) => {
           <div className="space-y-4">
             {allergies.map(item => (
               <div key={item.id} className={`flex items-start justify-between p-4 rounded-lg border-l-4 ${
-                item.severity === 'life_threatening' ? 'border-purple-500 bg-purple-50' :
+                item.severity === 'life_threatening' ? 'border-teal-500 bg-teal-50' :
                 item.severity === 'severe' ? 'border-red-500 bg-red-50' :
                 item.severity === 'moderate' ? 'border-orange-500 bg-orange-50' :
                 'border-yellow-500 bg-yellow-50'
@@ -786,7 +786,7 @@ const AllergiesTab = ({ allergies, onAdd, onUpdate, onDelete, saving }) => {
                       {patientService.formatAllergyType(item.allergyType)}
                     </span>
                     <span className={`text-xs px-2 py-0.5 rounded-full ${
-                      item.severity === 'life_threatening' ? 'bg-purple-100 text-purple-800' :
+                      item.severity === 'life_threatening' ? 'bg-teal-100 text-teal-800' :
                       item.severity === 'severe' ? 'bg-red-100 text-red-800' :
                       item.severity === 'moderate' ? 'bg-orange-100 text-orange-800' :
                       'bg-yellow-100 text-yellow-800'

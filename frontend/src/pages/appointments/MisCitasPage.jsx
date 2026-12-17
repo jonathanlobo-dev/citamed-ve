@@ -466,13 +466,6 @@ const MisCitasPage = () => {
               </span>
             </button>
           ))}
-          <button
-            onClick={fetchAppointments}
-            className="ml-auto min-h-[44px] px-4 py-2 rounded-full bg-white text-gray-600 hover:bg-gray-100 flex items-center gap-2"
-          >
-            <RefreshCw className="w-4 h-4" />
-            Actualizar
-          </button>
         </div>
 
         {/* Loading State */}
@@ -504,10 +497,10 @@ const MisCitasPage = () => {
           >
             <Calendar className="w-16 h-16 text-gray-300 mx-auto mb-4" />
             <h3 className="text-xl font-semibold text-gray-600 mb-2">
-              No tienes citas {filter !== 'all' ? 'en esta categoria' : ''}
+              No tienes citas {filter !== 'all' ? 'en esta categoría' : ''}
             </h3>
             <p className="text-gray-500 mb-6">
-              Busca un medico y agenda tu primera cita
+              Busca un médico y agenda tu primera cita
             </p>
             <button
               onClick={() => navigate('/directorio')}
@@ -617,7 +610,7 @@ const MisCitasPage = () => {
                   )}
 
                   {/* Action Buttons */}
-                  <div className="flex items-center justify-center gap-2 min-h-[48px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-[#0B2D4A] font-bold hover:bg-slate-50 transition">
+                  <div className="mt-4 grid grid-cols-2 gap-2">
                     {/* Botón Pagar consulta / Ver mi pago (C1) */}
                     {['in_progress', 'completed'].includes(appointment.status) && Number(appointment.consultationFee) > 0 && (() => {
                       const activePayment = paymentsByAppointment[appointment.id];
@@ -644,7 +637,7 @@ const MisCitasPage = () => {
                               : 'bg-[#0F766E] text-white hover:bg-[#0B5F59] font-bold'
                           }`}
                         >
-                          <CreditCard className="flex items-center justify-center gap-2 min-h-[48px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-[#0B2D4A] font-bold hover:bg-slate-50 transition" />
+                          <CreditCard className="w-4 h-4 shrink-0" />
                           {btnLabel}
                         </button>
                       );
@@ -652,9 +645,14 @@ const MisCitasPage = () => {
 
                     {/* Indicador de cita reprogramada */}
                     {appointment.status === 'rescheduled' && (
-                      <span className="inline-flex items-center gap-1.5 text-xs text-amber-800 bg-amber-50 border border-amber-300 col-span-2 px-3 py-2 rounded-xl font-medium">
-                        <CalendarClock className="w-4 h-4 text-amber-600" />
-                        Esta cita fue transferida a una nueva fecha y hora
+                      <span className="col-span-2 inline-flex items-center gap-1.5 text-sm text-slate-600">
+                        <CalendarClock className="w-4 h-4 shrink-0 text-slate-500" />
+                        {(() => {
+                          const moved = appointments.find((a) => a.id === appointment.rescheduledTo);
+                          return moved
+                            ? <span className="first-letter:uppercase">Se movió al {longDayYmd(String(moved.appointmentDate).slice(0, 10))} · {formatTime12(moved.appointmentTime)}</span>
+                            : 'Se movió a otra fecha';
+                        })()}
                       </span>
                     )}
 
@@ -664,9 +662,9 @@ const MisCitasPage = () => {
                         onClick={() => handleGoToWaitingRoom(appointment.id)}
                         className="flex items-center justify-center gap-2 min-h-[48px] px-3 py-2 rounded-xl bg-[#0F766E] text-white font-bold hover:bg-[#0B5F59] transition"
                       >
-                        <Users className="flex items-center justify-center gap-2 min-h-[48px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-[#0B2D4A] font-bold hover:bg-slate-50 transition" />
+                        <Users className="w-4 h-4 shrink-0" />
                         Ir a la sala
-                        <ChevronRight className="flex items-center justify-center gap-2 min-h-[48px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-[#0B2D4A] font-bold hover:bg-slate-50 transition" />
+                        <ChevronRight className="w-4 h-4 shrink-0" />
                       </button>
                     )}
 
@@ -684,7 +682,7 @@ const MisCitasPage = () => {
                         onClick={() => navigate(`/agendar/${appointment.doctorProfile?.id || appointment.doctorProfileId}?reschedule=${appointment.id}`)}
                         className="flex items-center justify-center gap-2 min-h-[48px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-[#0B2D4A] font-bold hover:bg-slate-50 transition"
                       >
-                        <CalendarClock className="flex items-center justify-center gap-2 min-h-[48px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-[#0B2D4A] font-bold hover:bg-slate-50 transition" />
+                        <CalendarClock className="w-4 h-4 shrink-0" />
                         Reprogramar
                       </button>
                     )}
@@ -696,7 +694,7 @@ const MisCitasPage = () => {
                         onClick={() => navigate(`/agendar/${appointment.doctorProfile?.id || appointment.doctorProfileId}`)}
                         className="flex items-center justify-center gap-2 min-h-[48px] px-3 py-2 rounded-xl bg-[#0F766E] text-white font-bold hover:bg-[#0B5F59] transition"
                       >
-                        <CalendarClock className="flex items-center justify-center gap-2 min-h-[48px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-[#0B2D4A] font-bold hover:bg-slate-50 transition" />
+                        <CalendarClock className="w-4 h-4 shrink-0" />
                         Agendar de nuevo
                       </button>
                     )}
@@ -707,7 +705,7 @@ const MisCitasPage = () => {
                         onClick={() => handleCancelAppointment(appointment.id)}
                         className="flex items-center justify-center gap-2 min-h-[48px] px-3 py-2 rounded-xl border border-red-200 bg-white text-red-700 font-bold hover:bg-red-50 transition"
                       >
-                        <XCircle className="flex items-center justify-center gap-2 min-h-[48px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-[#0B2D4A] font-bold hover:bg-slate-50 transition" />
+                        <XCircle className="w-4 h-4 shrink-0" />
                         Cancelar
                       </button>
                     )}
@@ -720,7 +718,7 @@ const MisCitasPage = () => {
                         rel="noopener noreferrer"
                         className="flex items-center justify-center gap-2 min-h-[48px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-[#0B2D4A] font-bold hover:bg-slate-50 transition"
                       >
-                        <MessageCircle className="flex items-center justify-center gap-2 min-h-[48px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-[#0B2D4A] font-bold hover:bg-slate-50 transition" />
+                        <MessageCircle className="w-4 h-4 shrink-0" />
                         WhatsApp
                       </a>
                     )}
@@ -731,7 +729,7 @@ const MisCitasPage = () => {
                         onClick={() => setRateAppointment(appointment)}
                         className="flex items-center justify-center gap-2 min-h-[48px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-[#0B2D4A] font-bold hover:bg-slate-50 transition"
                       >
-                        <Star className="flex items-center justify-center gap-2 min-h-[48px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-[#0B2D4A] font-bold hover:bg-slate-50 transition" />
+                        <Star className="w-4 h-4 shrink-0" />
                         Calificar consulta
                       </button>
                     )}
@@ -745,7 +743,7 @@ const MisCitasPage = () => {
                           className="flex items-center justify-center gap-2 min-h-[48px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-[#0B2D4A] font-bold hover:bg-slate-50 transition"
                           title="Ver indicaciones del tratamiento para el paciente"
                         >
-                          <Sparkles className="flex items-center justify-center gap-2 min-h-[48px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-[#0B2D4A] font-bold hover:bg-slate-50 transition" />
+                          <Sparkles className="w-4 h-4 shrink-0" />
                           {loadingInstructionsAptId === appointment.id ? 'Cargando...' : 'Ver indicaciones'}
                         </button>
                         {/* Informe, constancias y récipes de esta consulta (QA Nacho 05/12) */}
@@ -753,7 +751,7 @@ const MisCitasPage = () => {
                           onClick={() => navigate(`/paciente/mi-historia?consulta=${appointment.id}`)}
                           className="flex items-center justify-center gap-2 min-h-[48px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-[#0B2D4A] font-bold hover:bg-slate-50 transition"
                         >
-                          <FileText className="flex items-center justify-center gap-2 min-h-[48px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-[#0B2D4A] font-bold hover:bg-slate-50 transition" />
+                          <FileText className="w-4 h-4 shrink-0" />
                           Ver esta consulta
                         </button>
                         {/* Récipe: solo si el médico lo emitió */}
@@ -764,7 +762,7 @@ const MisCitasPage = () => {
                           className="flex items-center justify-center gap-2 min-h-[48px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-[#0B2D4A] font-bold hover:bg-slate-50 transition"
                           title="Descargar récipe oficial en PDF"
                         >
-                          <Download className="flex items-center justify-center gap-2 min-h-[48px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-[#0B2D4A] font-bold hover:bg-slate-50 transition" />
+                          <Download className="w-4 h-4 shrink-0" />
                           {recipeLoadingId === appointment.id ? 'Descargando...' : 'Descargar récipe'}
                         </button>
                         <button
@@ -773,7 +771,7 @@ const MisCitasPage = () => {
                           className="flex items-center justify-center gap-2 min-h-[48px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-[#0B2D4A] font-bold hover:bg-slate-50 transition"
                           title="Compartir por WhatsApp"
                         >
-                          <Share2 className="flex items-center justify-center gap-2 min-h-[48px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-[#0B2D4A] font-bold hover:bg-slate-50 transition" />
+                          <Share2 className="w-4 h-4 shrink-0" />
                           Compartir
                         </button>
                         </>)}
@@ -785,7 +783,7 @@ const MisCitasPage = () => {
                       onClick={() => navigate(`/doctor/${appointment.doctorProfile?.id || appointment.doctorProfileId}`)}
                       className="flex items-center justify-center gap-2 min-h-[48px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-[#0B2D4A] font-bold hover:bg-slate-50 transition"
                     >
-                      <User className="flex items-center justify-center gap-2 min-h-[48px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-[#0B2D4A] font-bold hover:bg-slate-50 transition" />
+                      <User className="w-4 h-4 shrink-0" />
                       Ver médico
                     </button>
 
@@ -797,7 +795,7 @@ const MisCitasPage = () => {
                         rel="noopener noreferrer"
                         className="flex items-center justify-center gap-2 min-h-[48px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-[#0B2D4A] font-bold hover:bg-slate-50 transition"
                       >
-                        <Navigation className="flex items-center justify-center gap-2 min-h-[48px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-[#0B2D4A] font-bold hover:bg-slate-50 transition" />
+                        <Navigation className="w-4 h-4 shrink-0" />
                         Cómo llegar
                       </a>
                     )}
@@ -850,9 +848,9 @@ const MisCitasPage = () => {
         size="md"
       >
         <div className="space-y-4 text-sm text-slate-700 p-1">
-          <div className="p-3 bg-purple-50 border border-purple-200 rounded-lg flex items-start gap-2.5">
-            <Sparkles className="w-5 h-5 text-purple-600 flex-shrink-0 mt-0.5" />
-            <p className="text-xs text-purple-900 leading-relaxed">
+          <div className="p-3 bg-teal-50 border border-teal-200 rounded-lg flex items-start gap-2.5">
+            <Sparkles className="w-5 h-5 text-teal-600 flex-shrink-0 mt-0.5" />
+            <p className="text-xs text-teal-900 leading-relaxed">
               Guía de tratamiento preparada por tu médico tratante para ayudarte a cumplir con tu medicación de forma clara y segura.
             </p>
           </div>

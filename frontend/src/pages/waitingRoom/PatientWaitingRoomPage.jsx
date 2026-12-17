@@ -551,7 +551,8 @@ const PatientWaitingRoomPage = () => {
       if (scheduled > entry) entry = scheduled;
     }
 
-    return entry.toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit' });
+    // «2:45 pm», igual que en el resto de la app (sin «02:45 p. m.»)
+    return formatTime12(`${String(entry.getHours()).padStart(2, '0')}:${String(entry.getMinutes()).padStart(2, '0')}`);
   };
 
   if (loading) {
@@ -593,10 +594,6 @@ const PatientWaitingRoomPage = () => {
   // Igual que el semáforo y la tarjeta de afuera: los que van antes según el puesto
   // (appointmentsAhead del servidor podía venir en 0 y decía "0 personas delante").
   // El servidor ya cuenta con la regla de la sala (primero los que llegaron); si no lo trae, por puesto
-  // DEF-19: la API de mi turno lo manda como appointmentsAhead; el socket como peopleAhead
-  const aheadFromServer = [myQueueEntry?.appointmentsAhead, myQueueEntry?.peopleAhead, myPosition?.peopleAhead].find((v) => Number.isFinite(v));
-  const peopleAhead = Number.isFinite(aheadFromServer) ? aheadFromServer : Math.max(0, position - 1);
-  const peopleBehind = Math.max(0, (queue?.length || localQueue?.length || 0) - position);
 
   const isToday = isAppointmentToday();
   const isConfirmed = appointment?.status === 'confirmed';
@@ -610,9 +607,6 @@ const PatientWaitingRoomPage = () => {
   const isTurnActive = (isMyTurn || currentStatus === 'called') && !consultationStarted;
   // DEF-23 / DEC-09: estado de la sala del médico
   const presence = socketPresence || (isDoctorOnline ? 'attending' : 'closed');
-  const presenceText = presence === 'attending' ? 'Médico atendiendo'
-    : presence === 'paused' ? 'Médico en pausa: nadie pierde su lugar'
-      : 'El médico aún no abre su sala';
   const showConnectionLost = !isPreview && (browserOffline || (everConnectedRef.current && !connected));
 
   return (
@@ -772,96 +766,11 @@ const PatientWaitingRoomPage = () => {
             />
             )}
 
-            {appointment?.status !== 'completed' && <PushOptIn className="mb-4" />}
+            {appointment?.status !== 'completed' && <PushOptIn className="mb-4" hideIosHint />}
 
             {/* Con la consulta finalizada no se muestran cola, demora ni ubicación (QA Nacho 08/12) */}
             {appointment?.status !== 'completed' && (
             <>
-            {/* Estado del médico (no aplica en vista previa) */}
-            {!isPreview && (
-            <div className="top-row">
-              {/* Panel de estadísticas del doctor */}
-              <div className="doctor-stats-panel">
-                <h3>Estado de la Consulta</h3>
-
-                <div className="stats-grid">
-                  {doctorStatus.avgConsultationTime && (
-                  <div className="stat-item">
-                    <span className="stat-icon">⏱️</span>
-                    <div className="stat-content">
-                      <span className="stat-value">{doctorStatus.avgConsultationTime} min</span>
-                      <span className="stat-label">Duración promedio</span>
-                    </div>
-                  </div>
-                  )}
-
-                  {getEstimatedEntryTime() && (
-                  <div className="stat-item">
-                    <span className="stat-icon">🕐</span>
-                    <div className="stat-content">
-                      <span className="stat-value">{getEstimatedEntryTime()}</span>
-                      <span className="stat-label">Hora estimada entrada</span>
-                    </div>
-                  </div>
-                  )}
-
-                  <div className="stat-item">
-                    <span className="stat-icon">👥</span>
-                    <div className="stat-content">
-                      <span className="stat-value">{peopleAhead}</span>
-                      <span className="stat-label">Personas delante</span>
-                    </div>
-                  </div>
-
-                  <div className="stat-item">
-                    <span className="stat-icon">👤</span>
-                    <div className="stat-content">
-                      <span className="stat-value">{peopleBehind}</span>
-                      <span className="stat-label">Personas detrás</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Estado adelantado/atrasado */}
-                <div className={`doctor-timing ${doctorStatus.isDelayed ? 'delayed' : doctorStatus.isAhead ? 'ahead' : 'on-time'}`}>
-                  {doctorStatus.isDelayed ? (
-                    <>
-                      <span className="timing-icon">⚠️</span>
-                      <span>El doctor va {doctorStatus.delayMinutes} min atrasado</span>
-                    </>
-                  ) : doctorStatus.isAhead ? (
-                    <>
-                      <span className="timing-icon">🚀</span>
-                      <span>El doctor va {doctorStatus.delayMinutes} min adelantado</span>
-                    </>
-                  ) : presence === 'attending' ? (
-                    <>
-                      <span className="timing-icon">✅</span>
-                      <span>El médico está atendiendo</span>
-                    </>
-                  ) : presence === 'paused' ? (
-                    <>
-                      <span className="timing-icon">⏸️</span>
-                      <span>El médico pausó la atención. Nadie pierde su lugar.</span>
-                    </>
-                  ) : (
-                    <>
-                      <span className="timing-icon">⏳</span>
-                      <span>Te avisaremos cuando el médico abra su sala</span>
-                    </>
-                  )}
-                </div>
-
-                {/* Estado online del doctor */}
-                <div className={`doctor-online-status ${presence === 'attending' ? 'online' : 'offline'}`}>
-                  <span className="status-dot"></span>
-                  <span>{presenceText}</span>
-                </div>
-              </div>
-            </div>
-
-            )}
-
             {/* Fila inferior: Ubicación + Info de cita */}
             <div className="bottom-row">
               <LocationTracker

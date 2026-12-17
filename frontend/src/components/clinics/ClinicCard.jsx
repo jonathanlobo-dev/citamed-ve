@@ -191,7 +191,7 @@ const ClinicCard = ({ clinic, variant = 'default' }) => {
                 <span className="px-2 py-0.5 bg-green-50 text-green-600 text-xs rounded-full">Farmacia</span>
               )}
               {mainLocation.hasLaboratory && (
-                <span className="px-2 py-0.5 bg-purple-50 text-purple-600 text-xs rounded-full">Laboratorio</span>
+                <span className="px-2 py-0.5 bg-teal-50 text-teal-600 text-xs rounded-full">Laboratorio</span>
               )}
               {mainLocation.hasParking && (
                 <span className="px-2 py-0.5 bg-blue-50 text-blue-600 text-xs rounded-full">Estacionamiento</span>

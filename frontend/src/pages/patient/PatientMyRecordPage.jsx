@@ -512,7 +512,7 @@ export default function PatientMyRecordPage() {
                                 </span>
                               )}
                               {docTypes.map((t) => (
-                                <span key={t} className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700">
+                                <span key={t} className="inline-flex items-center gap-1 rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-teal-700">
                                   <FileText className="w-3 h-3" /> {t}
                                 </span>
                               ))}
@@ -595,8 +595,8 @@ export default function PatientMyRecordPage() {
                       </div>
 
                       {p.patientInstructions && (
-                        <div className="mt-2 p-2 bg-purple-50/60 border border-purple-100 rounded text-xs text-slate-700">
-                          <span className="font-semibold text-purple-900 block mb-0.5">Indicaciones del tratamiento:</span>
+                        <div className="mt-2 p-2 bg-teal-50/60 border border-teal-100 rounded text-xs text-slate-700">
+                          <span className="font-semibold text-teal-900 block mb-0.5">Indicaciones del tratamiento:</span>
                           <p className="whitespace-pre-line text-slate-600 line-clamp-3 text-[11px] leading-relaxed">{p.patientInstructions}</p>
                         </div>
                       )}
@@ -868,7 +868,7 @@ export default function PatientMyRecordPage() {
             <div className="patient-my-data-card">
               <div className="patient-my-data-card-header">
                 <div className="flex items-center gap-2">
-                  <Activity className="w-4 h-4 text-indigo-600" />
+                  <Activity className="w-4 h-4 text-teal-600" />
                   <h3 className="text-sm font-bold text-slate-800">
                     Antecedentes Médicos ({medicalHistory.length})
                   </h3>
@@ -924,7 +924,7 @@ export default function PatientMyRecordPage() {
             <div className="patient-my-data-card">
               <div className="patient-my-data-card-header">
                 <div className="flex items-center gap-2">
-                  <Pill className="w-4 h-4 text-purple-600" />
+                  <Pill className="w-4 h-4 text-teal-600" />
                   <h3 className="text-sm font-bold text-slate-800">
                     Medicamentos que Tomas Habitualmente ({medications.length})
                   </h3>
@@ -1107,9 +1107,9 @@ export default function PatientMyRecordPage() {
                 </span>
                 <div className="space-y-2">
                   {selectedConsultation.prescriptions?.map((p) => (
-                    <div key={p.id} className="p-2.5 bg-purple-50/50 rounded-lg border border-purple-100 space-y-1">
+                    <div key={p.id} className="p-2.5 bg-teal-50/50 rounded-lg border border-teal-100 space-y-1">
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-purple-900">
+                        <span className="text-xs font-bold text-teal-900">
                           Récipe #{p.verificationCode}
                           {p.status === 'voided' && <span className="ml-2 rounded bg-red-100 px-1.5 py-0.5 text-[10px] font-bold text-red-700">Anulado</span>}
                         </span>
@@ -1122,7 +1122,7 @@ export default function PatientMyRecordPage() {
                         </button>
                       </div>
                       {p.patientInstructions && (
-                        <p className="text-[11px] text-slate-600 whitespace-pre-line leading-relaxed pt-1 border-t border-purple-100/60">
+                        <p className="text-[11px] text-slate-600 whitespace-pre-line leading-relaxed pt-1 border-t border-teal-100/60">
                           <strong>Indicaciones:</strong> {p.patientInstructions}
                         </p>
                       )}

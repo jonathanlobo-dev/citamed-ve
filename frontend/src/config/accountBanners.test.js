@@ -6,25 +6,10 @@ const doctor = (profile, over = {}) => user({ role: 'doctor', profile, ...over }
 const keys = (u, p = '/dashboard') => getAccountBanners(u, p).map((b) => b.key);
 
 describe('aviso de correo sin verificar', () => {
-  test('solo sale en el inicio y en Mi cuenta', () => {
-    expect(keys(user({ emailVerified: false }), '/paciente/mis-citas')).toEqual([]);
-    expect(keys(user({ emailVerified: false }), '/medico/dashboard')).toEqual(['email']);
-  });
-  test.each(['patient', 'doctor', 'provider'])('se muestra a %s con el correo sin verificar', (role) => {
-    expect(keys(user({ role, emailVerified: false, profile: { isVerified: true } }))).toContain('email');
-  });
-  test('no se muestra si ya está verificado', () => {
-    expect(keys(user())).toEqual([]);
-  });
-  test('no asusta con sesiones viejas donde emailVerified aún no existe', () => {
-    expect(keys(user({ emailVerified: undefined }))).toEqual([]);
-  });
-  test.each(['admin', 'assistant'])('no se muestra a %s', (role) => {
-    expect(keys(user({ role, emailVerified: false }))).toEqual([]);
-  });
-  test('el botón lleva a verificar y vuelve a la pantalla donde estaba', () => {
-    const [b] = getAccountBanners(user({ emailVerified: false }), '/cuenta');
-    expect(b.to).toBe('/verificar/email?returnTo=%2Fcuenta');
+  test('ya no sale como franja en ninguna pantalla (ahora es una tarjeta)', () => {
+    for (const p of ['/dashboard', '/medico/dashboard', '/cuenta', '/paciente/mis-citas']) {
+      expect(keys(user({ emailVerified: false }), p)).toEqual([]);
+    }
   });
 });
 
@@ -46,8 +31,8 @@ describe('aviso de verificación profesional', () => {
   test('un estado desconocido se trata como sin verificar', () => {
     expect(keys(doctor({ isVerified: false, verificationStatus: 'raro' }))).toEqual(['doctor']);
   });
-  test('correo sin verificar y médico sin verificar: salen los dos, el del correo primero', () => {
-    expect(keys(doctor({ isVerified: false, verificationStatus: 'pending' }, { emailVerified: false }))).toEqual(['email', 'doctor']);
+  test('correo sin verificar y médico sin verificar: solo sale el profesional', () => {
+    expect(keys(doctor({ isVerified: false, verificationStatus: 'pending' }, { emailVerified: false }), '/medico/agenda')).toEqual(['doctor']);
   });
   test('un paciente nunca ve el aviso profesional', () => {
     expect(keys(user({ profile: { isVerified: false } }))).toEqual([]);

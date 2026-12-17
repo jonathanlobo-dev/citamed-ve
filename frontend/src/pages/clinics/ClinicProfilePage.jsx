@@ -369,7 +369,7 @@ const ClinicProfilePage = () => {
                         </span>
                       )}
                       {selectedLocation.hasLaboratory && (
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-purple-50 text-purple-700 rounded-lg text-sm">
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-teal-50 text-teal-700 rounded-lg text-sm">
                           <FaFlask className="w-4 h-4" />
                           Laboratorio
                         </span>
@@ -605,7 +605,7 @@ const ClinicProfilePage = () => {
                           <span className="text-xs px-2 py-1 bg-green-50 text-green-600 rounded">Farmacia</span>
                         )}
                         {location.hasLaboratory && (
-                          <span className="text-xs px-2 py-1 bg-purple-50 text-purple-600 rounded">Laboratorio</span>
+                          <span className="text-xs px-2 py-1 bg-teal-50 text-teal-600 rounded">Laboratorio</span>
                         )}
                       </div>
 

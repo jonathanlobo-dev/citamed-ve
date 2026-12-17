@@ -113,7 +113,15 @@ export default function NotificationsBell({ tone = 'light' }) {
     <div className="relative" ref={ref}>
       <button
         type="button"
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => {
+          // Al abrirla se dan por vistos (QA Nacho 17/12: el número se quedaba en 99). La lista
+          // conserva el resaltado de los nuevos mientras está abierta.
+          if (!open && unread > 0) {
+            setUnread(0);
+            markAllNotificationsRead().catch(() => {});
+          }
+          setOpen(!open);
+        }}
         className={`relative p-2 rounded-lg transition-colors ${iconTone}`}
         aria-label={unread ? `Avisos, ${unread} sin leer` : 'Avisos'}
         aria-expanded={open}

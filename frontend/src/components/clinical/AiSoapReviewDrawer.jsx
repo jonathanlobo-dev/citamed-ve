@@ -319,11 +319,11 @@ export default function AiSoapReviewDrawer({
                     </div>
                   )}
                   <div
-                    className={`p-2.5 bg-sky-50/60 border border-sky-200 rounded ${
+                    className={`p-2.5 bg-slate-50/60 border border-slate-200 rounded ${
                       !currText ? 'md:col-span-2' : ''
                     }`}
                   >
-                    <span className="font-semibold text-sky-800 block mb-1">
+                    <span className="font-semibold text-slate-800 block mb-1">
                       Propuesta de la IA:
                     </span>
                     <p className="text-slate-800 whitespace-pre-wrap">{propText}</p>
@@ -397,7 +397,7 @@ export default function AiSoapReviewDrawer({
           ) && (
             <div className="space-y-3">
               <h3 className="text-sm font-bold text-slate-800 flex items-center gap-2 border-b pb-2">
-                <Stethoscope className="w-4 h-4 text-indigo-600" /> Examen Físico por Sistemas
+                <Stethoscope className="w-4 h-4 text-teal-600" /> Examen Físico por Sistemas
               </h3>
 
               <div className="space-y-2">
@@ -410,7 +410,7 @@ export default function AiSoapReviewDrawer({
                       key={systemKey}
                       className={`p-3 border rounded-lg flex items-start gap-2.5 transition ${
                         selectedExam[systemKey]
-                          ? 'bg-indigo-50/40 border-indigo-200'
+                          ? 'bg-teal-50/40 border-teal-200'
                           : 'bg-slate-50 border-slate-200 opacity-60'
                       }`}
                     >
@@ -424,7 +424,7 @@ export default function AiSoapReviewDrawer({
                           }))
                         }
                         aria-label={`Aplicar ${label}`}
-                        className="rounded text-indigo-600 focus:ring-indigo-500 h-4 w-4 mt-0.5"
+                        className="rounded text-teal-600 focus:ring-teal-500 h-4 w-4 mt-0.5"
                       />
                       <div className="text-xs flex-1">
                         <div className="flex items-center gap-2 mb-1">
@@ -452,7 +452,7 @@ export default function AiSoapReviewDrawer({
         {rxItems.length > 0 && (
           <div className="space-y-3">
             <h3 className="text-sm font-bold text-slate-800 flex items-center gap-2 border-b pb-2">
-              <Pill className="w-4 h-4 text-purple-600" /> Tratamiento Farmacológico Propuesto
+              <Pill className="w-4 h-4 text-teal-600" /> Tratamiento Farmacológico Propuesto
             </h3>
 
             <div className="space-y-3">
@@ -461,7 +461,7 @@ export default function AiSoapReviewDrawer({
                   key={idx}
                   className={`p-3.5 border rounded-lg space-y-2.5 transition ${
                     selectedRxItems[idx]
-                      ? 'bg-purple-50/30 border-purple-200'
+                      ? 'bg-teal-50/30 border-teal-200'
                       : 'bg-slate-50 border-slate-200 opacity-60'
                   }`}
                 >
@@ -477,7 +477,7 @@ export default function AiSoapReviewDrawer({
                             return u;
                           })
                         }
-                        className="rounded text-purple-600 focus:ring-purple-500 h-4 w-4"
+                        className="rounded text-teal-600 focus:ring-teal-500 h-4 w-4"
                       />
                       <span>Medicamento #{idx + 1}: {item.medication || 'Sin nombre'}</span>
                     </label>
@@ -571,7 +571,7 @@ export default function AiSoapReviewDrawer({
                       type="checkbox"
                       checked={applyIndications}
                       onChange={(e) => setApplyIndications(e.target.checked)}
-                      className="rounded text-purple-600 focus:ring-purple-500 h-4 w-4"
+                      className="rounded text-teal-600 focus:ring-teal-500 h-4 w-4"
                     />
                     <span>Indicaciones generales del récipe</span>
                   </label>
@@ -584,10 +584,10 @@ export default function AiSoapReviewDrawer({
 
         {/* 5. SECCIÓN: ÓRDENES DE LABORATORIO */}
         {labOrders.length > 0 && (
-          <div className="p-3.5 bg-indigo-50/50 border border-indigo-200 rounded-lg space-y-2 text-xs">
+          <div className="p-3.5 bg-teal-50/50 border border-teal-200 rounded-lg space-y-2 text-xs">
             <div className="flex items-center justify-between">
-              <span className="font-bold text-indigo-900 flex items-center gap-1.5">
-                <Activity className="w-4 h-4 text-indigo-600" /> Exámenes sugeridos en consulta:
+              <span className="font-bold text-teal-900 flex items-center gap-1.5">
+                <Activity className="w-4 h-4 text-teal-600" /> Exámenes sugeridos en consulta:
               </span>
               {onCreateLabOrders && (
                 <button
@@ -596,13 +596,13 @@ export default function AiSoapReviewDrawer({
                     onCreateLabOrders(labOrders);
                     onClose();
                   }}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 bg-indigo-600 text-white rounded font-medium hover:bg-indigo-700 transition"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 bg-teal-600 text-white rounded font-medium hover:bg-teal-700 transition"
                 >
                   <FileSpreadsheet className="w-3.5 h-3.5" /> Crear orden con esto
                 </button>
               )}
             </div>
-            <ul className="list-disc list-inside text-indigo-800 space-y-0.5 pl-1">
+            <ul className="list-disc list-inside text-teal-800 space-y-0.5 pl-1">
               {labOrders.map((exam, idx) => (
                 <li key={idx}>{exam}</li>
               ))}

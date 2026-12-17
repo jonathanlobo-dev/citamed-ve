@@ -100,12 +100,12 @@ export default function ClinicalTextField({
               type="button"
               disabled={!value || !value.trim() || improving}
               onClick={() => onImprove(value)}
-              className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-md border border-sky-200 bg-sky-50 text-sky-700 hover:bg-sky-100 hover:text-sky-800 transition-all disabled:opacity-40 disabled:cursor-not-allowed shadow-xs"
+              className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-md border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 hover:text-slate-800 transition-all disabled:opacity-40 disabled:cursor-not-allowed shadow-xs"
               title="Mejorar redacción ortográfica y gramatical con IA"
             >
               {improving ? (
                 <>
-                  <Loader2 className="w-3.5 h-3.5 animate-spin text-sky-600" />
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-slate-600" />
                   <span>Corrigiendo...</span>
                 </>
               ) : (

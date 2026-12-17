@@ -655,7 +655,7 @@ export default function PatientRecordPage() {
             <section className="patient-record-card">
               <div className="patient-record-card-header">
                 <div className="flex items-center gap-2">
-                  <Activity className="w-5 h-5 text-indigo-600" />
+                  <Activity className="w-5 h-5 text-teal-600" />
                   <h2 className="text-base font-bold text-slate-800">
                     Antecedentes y Condiciones ({medicalHistory.length})
                   </h2>
@@ -698,7 +698,7 @@ export default function PatientRecordPage() {
             <section className="patient-record-card">
               <div className="patient-record-card-header">
                 <div className="flex items-center gap-2">
-                  <Pill className="w-5 h-5 text-purple-600" />
+                  <Pill className="w-5 h-5 text-teal-600" />
                   <h2 className="text-base font-bold text-slate-800">
                     Medicamentos Habituales ({medications.length})
                   </h2>

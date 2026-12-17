@@ -11,6 +11,7 @@ import {
   ShieldCheck, MapPin, Clock, CreditCard, Camera, Link2, Star, Armchair, Wallet, UserRound, IdCard } from 'lucide-react';
 
 import { useAuth } from '../context/AuthContext';
+import EmailVerifyCard from '../components/common/EmailVerifyCard';
 import useDoctorProfile from '../hooks/useDoctorProfile';
 import { FEATURES } from '../config/features';
 import DoctorShell from '../components/doctor/DoctorShell';
@@ -139,6 +140,7 @@ function DashboardMedico() {
       </ScreenHero>
 
       <main className="min-w-0 max-w-3xl mx-auto px-5 py-5 space-y-3">
+        {user?.emailVerified === false && <EmailVerifyCard returnTo="/medico/dashboard" />}
         {/* Tres datos rápidos */}
         <div className="grid grid-cols-3 gap-3">
           <Stat value={arrived ?? '–'} label={arrived === 1 ? 'llegó' : 'llegaron'} to="/medico/sala-espera" />

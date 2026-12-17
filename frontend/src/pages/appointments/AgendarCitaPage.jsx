@@ -434,7 +434,7 @@ const AgendarCitaPage = () => {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.3 }}
-                className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl p-5 mb-6 border border-blue-200"
+                className="bg-gradient-to-r from-blue-50 to-teal-50 rounded-xl p-5 mb-6 border border-blue-200"
               >
                 <h3 className="text-sm font-semibold text-blue-800 mb-3 flex items-center justify-center gap-2">
                   <Users className="w-4 h-4" />
@@ -447,17 +447,17 @@ const AgendarCitaPage = () => {
                   </div>
                   {queueInfo.appointmentsAhead > 0 && (
                     <div className="text-center">
-                      <div className="text-3xl font-bold text-indigo-600">{queueInfo.appointmentsAhead}</div>
-                      <div className="text-xs text-indigo-700">Antes de ti</div>
+                      <div className="text-3xl font-bold text-teal-600">{queueInfo.appointmentsAhead}</div>
+                      <div className="text-xs text-teal-700">Antes de ti</div>
                     </div>
                   )}
                   {queueInfo.estimatedWaitMinutes > 0 && (
                     <div className="text-center">
-                      <div className="text-3xl font-bold text-purple-600 flex items-center justify-center gap-1">
+                      <div className="text-3xl font-bold text-teal-600 flex items-center justify-center gap-1">
                         <Timer className="w-5 h-5" />
                         {queueInfo.estimatedWaitMinutes}
                       </div>
-                      <div className="text-xs text-purple-700">Min. espera est.</div>
+                      <div className="text-xs text-teal-700">Min. espera est.</div>
                     </div>
                   )}
                 </div>

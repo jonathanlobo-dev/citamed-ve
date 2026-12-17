@@ -40,10 +40,10 @@ const RoleSelector = ({ onRoleSelect, selectedRole }) => {
       name: 'Clínica/Centro Médico',
       description: 'Gestionar múltiples médicos y servicios',
       icon: Building2,
-      color: 'bg-purple-500',
-      hoverColor: 'hover:bg-purple-50',
-      borderColor: 'border-purple-500',
-      textColor: 'text-purple-700'
+      color: 'bg-teal-500',
+      hoverColor: 'hover:bg-teal-50',
+      borderColor: 'border-teal-500',
+      textColor: 'text-teal-700'
     },
     {
       id: 'pharmacy',

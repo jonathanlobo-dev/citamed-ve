@@ -300,7 +300,7 @@ export default function VerificarDocumentoPage() {
               {(data.type === 'prescription' || data.type === 'recipe') && (
                 <div className="verificar-doc-section">
                   <div className="flex items-center gap-2 mb-3 border-b pb-2">
-                    <Pill className="w-5 h-5 text-purple-600" />
+                    <Pill className="w-5 h-5 text-teal-600" />
                     <h3 className="text-base font-bold text-slate-800">
                       Medicamentos Prescritos (
                       {(data.medications || data.summary?.medications || []).length})
@@ -445,7 +445,7 @@ export default function VerificarDocumentoPage() {
               {data.type === 'medical_report' && (
                 <div className="verificar-doc-section">
                   <div className="flex items-center gap-2 mb-3 border-b pb-2">
-                    <FileText className="w-5 h-5 text-indigo-600" />
+                    <FileText className="w-5 h-5 text-teal-600" />
                     <h3 className="text-base font-bold text-slate-800">Informe Médico</h3>
                   </div>
 
