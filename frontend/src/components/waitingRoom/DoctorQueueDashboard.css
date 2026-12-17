@@ -4,8 +4,9 @@
  */
 
 .doctor-dashboard {
-  padding: 24px;
-  max-width: 1400px;
+  /* Sin relleno: la franja azul va de borde a borde (diseño REV1 de Nacho); el contenido se centra adentro */
+  padding: 0;
+  max-width: none;
   margin: 0 auto;
 }
 
