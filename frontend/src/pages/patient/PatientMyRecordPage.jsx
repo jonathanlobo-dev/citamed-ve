@@ -38,6 +38,10 @@ import './PatientMyRecordPage.css';
 import { todayCaracas } from '../../utils/financeLabels';
 import { plural } from '../../utils/plural';
 
+const MONTHS_ES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+const MONTHS_SHORT = ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC'];
+const DOC_CHIP = { medical_report: 'Informe', report: 'Informe', medical_certificate: 'Constancia', certificate: 'Constancia', rest: 'Reposo', rest_note: 'Reposo', medical_rest: 'Reposo', exam_order: 'Orden', lab_order: 'Orden', referral: 'Referencia' };
+
 export default function PatientMyRecordPage() {
   const navigate = useNavigate();
 
@@ -396,23 +400,35 @@ export default function PatientMyRecordPage() {
     : consultations;
   const latestConsultationId = consultations[0]?.id;
 
+  const totalRecipes = consultations.reduce((n, c) => n + (c.prescriptions?.length || 0), 0);
+
   return (
     <div className="patient-my-record-page">
       <Navbar />
 
-      <main className="patient-my-record-container">
-        {/* Encabezado Mobile-First */}
-        <header className="patient-my-record-header">
-          <div className="patient-my-record-header-badge">
-            <Activity className="w-3.5 h-3.5 mr-1 text-teal-600" />
-            <span>Tu expediente</span>
-          </div>
-          <h1 className="patient-my-record-title">Mi historia</h1>
-          <p className="patient-my-record-subtitle">
-            {plural(consultations.length, 'consulta')} · {plural(consultations.reduce((n, c) => n + (c.prescriptions?.length || 0), 0), 'récipe')}
-          </p>
-        </header>
+      {/* Franja azul (diseño REV1 de Nacho, pantalla 14): resumen y buscador */}
+      <section className="bg-gradient-to-b from-[#0B2D4A] to-[#071C2E] text-white">
+        <div className="max-w-3xl mx-auto px-5 pt-6 pb-6">
+          <p className="text-xs font-bold uppercase tracking-[0.15em] text-[#00BFA6]">Mi historia</p>
+          <h1 className="mt-1 text-3xl font-extrabold leading-tight">
+            {plural(consultations.length, 'consulta')} · {plural(totalRecipes, 'récipe')}
+          </h1>
+          {activeTab === 'consultas' && consultations.length > 1 && (
+            <div className="relative mt-4">
+              <Search className="w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" />
+              <input
+                type="search"
+                value={consultSearch}
+                onChange={(e) => { setConsultSearch(e.target.value); setConsultVisible(10); }}
+                placeholder="Buscar médico, motivo o fecha"
+                className="w-full rounded-2xl bg-white py-3.5 pl-12 pr-4 text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#00BFA6]"
+              />
+            </div>
+          )}
+        </div>
+      </section>
 
+      <main className="patient-my-record-container">
         {/* Barra de pestañas móvil scrollable */}
         <nav className="patient-my-record-tabs-bar">
           <button
@@ -430,7 +446,7 @@ export default function PatientMyRecordPage() {
             onClick={() => setActiveTab('documentos')}
           >
             <FileText className="w-4 h-4 mr-1.5" />
-            <span>Récipes y Docs</span>
+            <span>Récipes y documentos</span>
             <span className="badge">{totalDocuments}</span>
           </button>
           <button
@@ -439,7 +455,7 @@ export default function PatientMyRecordPage() {
             onClick={() => setActiveTab('archivos')}
           >
             <Paperclip className="w-4 h-4 mr-1.5" />
-            <span>Mis Archivos</span>
+            <span>Mis archivos</span>
             <span className="badge">{attachments.length}</span>
           </button>
           <button
@@ -448,89 +464,68 @@ export default function PatientMyRecordPage() {
             onClick={() => setActiveTab('datos_medicos')}
           >
             <Heart className="w-4 h-4 mr-1.5" />
-            <span>Mis Datos</span>
+            <span>Mis datos</span>
           </button>
         </nav>
 
         {/* 1. SECCIÓN CONSULTAS */}
         {activeTab === 'consultas' && (
           <div className="patient-my-record-section">
-            <h2 className="sr-only">Mis Consultas Médicas</h2>
-            {consultations.length > 1 && (
-              <div className="relative mb-3">
-                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                <input
-                  type="search"
-                  value={consultSearch}
-                  onChange={(e) => { setConsultSearch(e.target.value); setConsultVisible(10); }}
-                  placeholder="Buscar por médico, especialidad, motivo o fecha"
-                  className="w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-9 pr-3 text-sm"
-                />
-              </div>
-            )}
+            <h2 className="sr-only">Mis consultas médicas</h2>
             {consultations.length > 0 && filteredConsultations.length === 0 && (
               <p className="text-sm text-slate-500 text-center py-6">No hay consultas que coincidan con "{consultSearch}".</p>
             )}
             {consultations.length > 0 ? (
-              <div className="patient-my-consultations-list">
-                {filteredConsultations.slice(0, consultVisible).map((c) => (
-                  <div
-                    key={c.id}
-                    className="patient-my-consultation-card"
-                    onClick={() => {
-                      setSelectedConsultation(c);
-                      setDrawerType('consultation');
-                    }}
-                    role="button"
-                    tabIndex={0}
-                  >
-                    <div className="patient-my-consultation-header">
-                      <div>
-                        <span className="patient-my-consultation-date">
-                          <Calendar className="w-3.5 h-3.5 mr-1 text-slate-400" />
-                          {formatDate(c.appointmentDate)} {c.appointmentTime ? `· ${c.appointmentTime.slice(0, 5)}` : ''}
-                        </span>
-                        <h3 className="patient-my-consultation-doctor">
-                          {c.doctor?.fullName || 'Médico tratante'}
-                        </h3>
-                        <span className="patient-my-consultation-specialty">
-                          {c.doctor?.specialty || 'Medicina General'}
-                          {c.doctor?.clinicName && ` · ${c.doctor.clinicName}`}
-                        </span>
-                      </div>
-                      <span className="patient-my-chip-completed">
-                        {c.id === latestConsultationId ? 'Última consulta' : 'Atendida'}
-                      </span>
-                    </div>
-
-                    {(c.diagnosis || c.treatment || c.soapNote?.plan) && (
-                    <div className="patient-my-consultation-body">
-                      {c.diagnosis && (
-                        <div className="patient-my-consultation-field">
-                          <strong>Diagnóstico:</strong> {c.diagnosis}
-                        </div>
+              <div className="space-y-2">
+                {filteredConsultations.slice(0, consultVisible).map((c, i, list) => {
+                  const ymd = String(c.appointmentDate || '').slice(0, 10);
+                  const [yy, mm, dd] = ymd.split('-');
+                  const monthKey = `${yy}-${mm}`;
+                  const showMonth = i === 0 || String(list[i - 1].appointmentDate || '').slice(0, 7) !== monthKey;
+                  const docTypes = [...new Set((c.medicalDocuments || []).map((d) => DOC_CHIP[d.documentType || d.type] || 'Documento'))];
+                  return (
+                    <div key={c.id}>
+                      {showMonth && yy && (
+                        <p className="mt-2 mb-2 text-xs font-bold uppercase tracking-[0.12em] text-slate-500">
+                          {MONTHS_ES[Number(mm) - 1]} {yy}
+                        </p>
                       )}
-                      {(c.treatment || c.soapNote?.plan) && (
-                        <div className="patient-my-consultation-field text-slate-600">
-                          <strong>Plan / Tratamiento:</strong> {c.treatment || c.soapNote?.plan}
-                        </div>
-                      )}
+                      <button
+                        type="button"
+                        onClick={() => { setSelectedConsultation(c); setDrawerType('consultation'); }}
+                        className="w-full text-left bg-white rounded-2xl shadow-sm p-4 flex gap-4"
+                      >
+                        <span className="w-12 shrink-0 text-center border-r border-slate-200 pr-3">
+                          <span className="block text-2xl font-extrabold text-[#0B2D4A] leading-none">{dd || '--'}</span>
+                          <span className="block mt-1 text-xs font-semibold text-slate-500">{MONTHS_SHORT[Number(mm) - 1] || ''}</span>
+                        </span>
+                        <span className="flex-1 min-w-0">
+                          <span className="block font-bold text-[#0B2D4A] truncate">{c.reasonForVisit || c.diagnosis || 'Consulta'}</span>
+                          <span className="block text-sm text-slate-500 truncate">
+                            {c.doctor?.fullName || 'Médico tratante'} · {c.doctor?.specialty || 'Medicina general'}
+                          </span>
+                          {(c.prescriptions?.length > 0 || docTypes.length > 0 || c.id === latestConsultationId) && (
+                            <span className="mt-2 flex flex-wrap gap-1.5">
+                              {c.prescriptions?.length > 0 && (
+                                <span className="inline-flex items-center gap-1 rounded-full bg-[#E6F4F1] px-2.5 py-0.5 text-xs font-semibold text-[#0F766E]">
+                                  <FileText className="w-3 h-3" /> {c.prescriptions.length === 1 ? 'Récipe' : `${c.prescriptions.length} récipes`}
+                                </span>
+                              )}
+                              {docTypes.map((t) => (
+                                <span key={t} className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700">
+                                  <FileText className="w-3 h-3" /> {t}
+                                </span>
+                              ))}
+                              {c.id === latestConsultationId && (
+                                <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-600">Última consulta</span>
+                              )}
+                            </span>
+                          )}
+                        </span>
+                      </button>
                     </div>
-                    )}
-
-                    <div className="patient-my-consultation-footer">
-                      <div className="text-xs text-slate-500">
-                        {c.prescriptions?.length > 0 && (
-                          <span className="mr-2 inline-block rounded-full bg-teal-50 px-2 py-0.5 text-xs font-semibold text-teal-800">{c.prescriptions.length} {c.prescriptions.length === 1 ? 'récipe' : 'récipes'}</span>
-                        )}
-                        {c.medicalDocuments?.length > 0 && (
-                          <span className="inline-block rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700">{c.medicalDocuments.length} {c.medicalDocuments.length === 1 ? 'documento' : 'documentos'}</span>
-                        )}
-                      </div>
-                      <span className="patient-my-link-more">Ver detalles →</span>
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
                 {filteredConsultations.length > consultVisible && (
                   <button
                     type="button"

@@ -564,209 +564,52 @@ const PatientProfilePage = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50" ref={printRef}>
-      {/* Header Espectacular */}
-      <div className="relative overflow-hidden">
-        {/* Fondo con gradiente y patrón */}
-        <div className="absolute inset-0 bg-[#0B2D4A]">
-          <div className="absolute inset-0 opacity-10">
-            <div className="absolute top-0 left-0 w-full h-full" style={{
-              backgroundImage: `radial-gradient(circle at 25% 25%, white 2px, transparent 2px),
-                               radial-gradient(circle at 75% 75%, white 2px, transparent 2px)`,
-              backgroundSize: '60px 60px'
-            }}></div>
+    <div className="min-h-screen bg-[#F2F6F8]" ref={printRef}>
+      <Navbar />
+      {/* Franja azul (diseño REV1 de Nacho, pantalla 15) */}
+      <section className="bg-gradient-to-b from-[#0B2D4A] to-[#071C2E] text-white">
+        <div className="max-w-3xl mx-auto px-5 pt-6 pb-6">
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-xs font-bold uppercase tracking-[0.15em] text-[#00BFA6]">Mi perfil de salud</p>
+            <ProfileActions onExportPDF={handleExportPDF} onShare={handleShare} onPrint={handlePrint} />
           </div>
-          {/* Decoraciones flotantes */}
-          <div className="absolute -top-20 -right-20 w-80 h-80 bg-white/5 rounded-full blur-3xl"></div>
-          <div className="absolute -bottom-20 -left-20 w-60 h-60 bg-teal-400/10 rounded-full blur-2xl"></div>
-        </div>
-
-        <div className="relative max-w-6xl mx-auto px-4 py-8">
-          {/* Navegación superior */}
-          <div className="flex items-center justify-between mb-8">
-            <Link
-              to="/dashboard"
-              className="flex items-center gap-2 text-white/80 hover:text-white transition-colors group"
-            >
-              <ArrowLeft className="w-5 h-5 group-hover:-translate-x-1 transition-transform" />
-              <span>Volver al panel</span>
-            </Link>
-
-            <ProfileActions
-              onExportPDF={handleExportPDF}
-              onShare={handleShare}
-              onPrint={handlePrint}
-            />
+          <h1 className="mt-1 text-3xl font-extrabold leading-tight">Lo que tu médico necesita saber</h1>
+          <div className="mt-4 flex items-center justify-between text-sm text-white/80">
+            <span>Perfil completo</span>
+            <span className="font-bold text-white">{completeness?.percentage || 0} %</span>
           </div>
-
-          <div className="flex flex-col lg:flex-row gap-8 items-start lg:items-center">
-            {/* Foto/Avatar Mejorado */}
-            <motion.div
-              initial={{ scale: 0.8, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              className="relative"
+          <div className="mt-1.5 h-2 rounded-full bg-white/15 overflow-hidden">
+            <div className="h-full rounded-full bg-[#00BFA6]" style={{ width: `${completeness?.percentage || 0}%` }} />
+          </div>
+          <div className="mt-4 flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => photoInputRef.current?.click()}
+              disabled={uploadingPhoto}
+              className="relative w-11 h-11 shrink-0 rounded-full bg-white/10 overflow-hidden flex items-center justify-center"
+              aria-label="Cambiar foto de perfil"
+              title="Cambiar foto"
             >
-              <div className="w-32 h-32 md:w-40 md:h-40 rounded-2xl bg-white/10 backdrop-blur-sm flex items-center justify-center overflow-hidden border-4 border-white/30 shadow-2xl">
-                {(profile.profilePhoto || profile.photoUrl) ? (
-                  <img
-                    src={profile.profilePhoto || profile.photoUrl}
-                    alt="Foto de perfil"
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <User className="w-16 h-16 md:w-20 md:h-20 text-white/60" />
-                )}
-              </div>
-              {/* Cambiar foto */}
-              <button
-                type="button"
-                onClick={() => photoInputRef.current?.click()}
-                disabled={uploadingPhoto}
-                className="absolute bottom-2 left-2 min-h-[40px] px-3 rounded-xl bg-white/90 text-teal-700 text-xs font-semibold flex items-center gap-1.5 shadow-lg hover:bg-white disabled:opacity-60"
-                aria-label="Cambiar foto de perfil"
-              >
-                <Camera className="w-4 h-4" />
-                {uploadingPhoto ? 'Subiendo…' : 'Cambiar foto'}
-              </button>
-              <input
-                ref={photoInputRef}
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                className="hidden"
-                onChange={handlePhotoSelected}
-              />
-              {/* Badge de verificado */}
-              {profile.isVerified && (
-                <div className="absolute -bottom-2 -right-2 bg-white rounded-full p-1.5 shadow-lg">
-                  <BadgeCheck className="w-6 h-6 text-teal-500" />
-                </div>
+              {(profile.profilePhoto || profile.photoUrl) ? (
+                <img src={profile.profilePhoto || profile.photoUrl} alt="" className="w-full h-full object-cover" />
+              ) : (
+                <Camera className="w-5 h-5 text-white/70" />
               )}
-              {/* Indicador de completitud circular */}
-              <div className="absolute -top-2 -left-2 bg-white rounded-full p-2 shadow-lg">
-                <div className="relative w-10 h-10">
-                  <svg className="w-10 h-10 transform -rotate-90">
-                    <circle
-                      cx="20"
-                      cy="20"
-                      r="16"
-                      stroke="#e5e7eb"
-                      strokeWidth="4"
-                      fill="none"
-                    />
-                    <circle
-                      cx="20"
-                      cy="20"
-                      r="16"
-                      stroke={completeness?.percentage >= 80 ? '#10b981' : completeness?.percentage >= 50 ? '#f59e0b' : '#ef4444'}
-                      strokeWidth="4"
-                      fill="none"
-                      strokeDasharray={`${(completeness?.percentage || 0) * 1.005} 100`}
-                      strokeLinecap="round"
-                    />
-                  </svg>
-                  <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-gray-700">
-                    {completeness?.percentage || 0}%
-                  </span>
-                </div>
-              </div>
-            </motion.div>
-
-            {/* Info principal */}
-            <div className="flex-1 text-white">
-              <motion.div
-                initial={{ y: 20, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ delay: 0.1 }}
-              >
-                <h1 className="text-3xl md:text-4xl font-bold mb-2">
-                  Mi Perfil de Salud
-                </h1>
-                <p className="text-teal-100 text-lg mb-4">
-                  Tu historial médico completo en un solo lugar
-                </p>
-
-                {/* Info rápida del paciente */}
-                {profile.User && (
-                  <div className="flex flex-wrap items-center gap-4 text-sm text-teal-100 mb-4">
-                    <span className="flex items-center gap-1">
-                      <User className="w-4 h-4" />
-                      {profile.User.firstName} {profile.User.lastName}
-                    </span>
-                    {profile.User.email && (
-                      <span className="flex items-center gap-1">
-                        <Mail className="w-4 h-4" />
-                        {profile.User.email}
-                      </span>
-                    )}
-                    {profile.bloodType && (
-                      <span className="flex items-center gap-1 bg-red-500/20 px-2 py-0.5 rounded-full">
-                        <Droplet className="w-4 h-4" />
-                        {patientService.formatBloodType(profile.bloodType)}
-                      </span>
-                    )}
-                  </div>
-                )}
-
-                {/* Alertas rápidas mejoradas */}
-                <div className="flex flex-wrap gap-3">
-                  {criticalAllergies.length > 0 && (
-                    <motion.div
-                      initial={{ scale: 0 }}
-                      animate={{ scale: 1 }}
-                      className="flex items-center gap-2 bg-red-500/30 backdrop-blur-sm px-4 py-2 rounded-xl border border-red-400/30"
-                    >
-                      <AlertTriangle className="w-5 h-5 text-red-300" />
-                      <span className="font-medium">{criticalAllergies.length} {criticalAllergies.length === 1 ? 'alergia crítica' : 'alergias críticas'}</span>
-                    </motion.div>
-                  )}
-                  {chronicConditions.length > 0 && (
-                    <motion.div
-                      initial={{ scale: 0 }}
-                      animate={{ scale: 1 }}
-                      transition={{ delay: 0.1 }}
-                      className="flex items-center gap-2 bg-orange-500/30 backdrop-blur-sm px-4 py-2 rounded-xl border border-orange-400/30"
-                    >
-                      <Activity className="w-5 h-5 text-orange-300" />
-                      <span className="font-medium">{chronicConditions.length} {chronicConditions.length === 1 ? 'condición crónica' : 'condiciones crónicas'}</span>
-                    </motion.div>
-                  )}
-                  {activeMeds.length > 0 && (
-                    <motion.div
-                      initial={{ scale: 0 }}
-                      animate={{ scale: 1 }}
-                      transition={{ delay: 0.2 }}
-                      className="flex items-center gap-2 bg-blue-500/30 backdrop-blur-sm px-4 py-2 rounded-xl border border-blue-400/30"
-                    >
-                      <Pill className="w-5 h-5 text-blue-300" />
-                      <span className="font-medium">{activeMeds.length} {activeMeds.length === 1 ? 'medicamento activo' : 'medicamentos activos'}</span>
-                    </motion.div>
-                  )}
-                </div>
-              </motion.div>
-            </div>
-
-            {/* Botón editar */}
-            <motion.div
-              initial={{ x: 20, opacity: 0 }}
-              animate={{ x: 0, opacity: 1 }}
-              transition={{ delay: 0.2 }}
-            >
-              <Link
-                to="/perfil-paciente/editar"
-                className="flex items-center gap-3 bg-white text-teal-600 px-8 py-4 rounded-xl font-semibold hover:bg-teal-50 transition-all hover:shadow-xl shadow-lg group"
-              >
-                <Edit className="w-5 h-5 group-hover:rotate-12 transition-transform" />
-                Editar Perfil
-                <ChevronRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-              </Link>
-            </motion.div>
+            </button>
+            <input ref={photoInputRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={handlePhotoSelected} />
+            <span className="flex-1 min-w-0 text-sm text-white/80 truncate">
+              {uploadingPhoto ? 'Subiendo foto…' : `${profile.User?.firstName || ''} ${profile.User?.lastName || ''}`.trim()}
+            </span>
+            <Link to="/perfil-paciente/editar" className="shrink-0 inline-flex items-center gap-1.5 rounded-xl bg-white/10 px-3 py-2 text-sm font-semibold hover:bg-white/15">
+              <Edit className="w-4 h-4" /> Editar
+            </Link>
           </div>
         </div>
-      </div>
+      </section>
 
       {/* Tabs Mejorados */}
       <div className="bg-white border-b sticky top-0 z-10 shadow-sm">
-        <div className="max-w-6xl mx-auto px-4">
+        <div className="max-w-3xl mx-auto px-2">
           <nav className="flex gap-1 overflow-x-auto scrollbar-hide">
             {tabs.map(tab => (
               <button
@@ -774,7 +617,7 @@ const PatientProfilePage = () => {
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center gap-2 px-3 sm:px-5 py-4 text-sm sm:text-base font-medium border-b-2 transition-all whitespace-nowrap ${
                   activeTab === tab.id
-                    ? 'border-teal-500 text-teal-600 bg-teal-50/50'
+                    ? 'border-[#0F766E] text-[#0F766E]'
                     : 'border-transparent text-gray-500 hover:text-gray-700 hover:bg-gray-50'
                 }`}
               >
@@ -787,7 +630,7 @@ const PatientProfilePage = () => {
       </div>
 
       {/* Contenido */}
-      <div className="max-w-6xl mx-auto px-4 py-8">
+      <div className="max-w-3xl mx-auto px-5 py-5">
         <motion.div
           key={activeTab}
           initial={{ opacity: 0, y: 20 }}
@@ -796,137 +639,73 @@ const PatientProfilePage = () => {
         >
           {/* Tab: Resumen (Overview) */}
           {activeTab === 'overview' && (
-            <div className="space-y-6">
-              {/* Tarjetas de resumen de salud */}
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <HealthSummaryCard
-                  title="Alergias"
-                  value={allergies.length}
-                  subtitle={criticalAllergies.length > 0 ? `${criticalAllergies.length} ${criticalAllergies.length === 1 ? 'crítica' : 'críticas'}` : 'Ninguna crítica'}
-                  icon={AlertTriangle}
-                  color={allergies.length > 0 ? 'red' : 'green'}
-                />
-                <HealthSummaryCard
-                  title="Condiciones"
-                  value={medicalHistory.length}
-                  subtitle={chronicConditions.length > 0 ? `${chronicConditions.length} ${chronicConditions.length === 1 ? 'crónica' : 'crónicas'}` : 'Sin crónicas'}
-                  icon={Heart}
-                  color={chronicConditions.length > 0 ? 'orange' : 'teal'}
-                />
-                <HealthSummaryCard
-                  title="Medicamentos"
-                  value={activeMeds.length}
-                  subtitle="Activos actualmente"
-                  icon={Pill}
-                  color="blue"
-                />
-                <HealthSummaryCard
-                  title="Perfil"
-                  value={`${completeness?.percentage || 0}%`}
-                  subtitle={completeness?.percentage >= 80 ? 'Completo' : 'Por completar'}
-                  icon={User}
-                  color={completeness?.percentage >= 80 ? 'green' : 'purple'}
-                />
+            <div className="space-y-3">
+              {/* Alergias arriba y en rojo (lo crítico primero) */}
+              {allergies.length > 0 ? (
+                <div className="rounded-2xl bg-white shadow-sm border-l-4 border-red-600 p-4">
+                  <p className="flex items-center gap-1.5 text-lg font-extrabold text-red-700">
+                    <AlertTriangle className="w-5 h-5" /> Alergias
+                  </p>
+                  <p className="mt-1 text-sm text-slate-700">
+                    {allergies.map((al) => `${al.allergen}${al.severity ? ` (${String(patientService.formatAllergySeverity(al.severity)).toLowerCase()})` : ''}`).join(', ')}
+                  </p>
+                </div>
+              ) : (
+                <div className="rounded-2xl bg-white shadow-sm p-4 flex items-center gap-2 text-slate-600">
+                  <CheckCircle className="w-5 h-5 text-emerald-600" /> Sin alergias registradas
+                </div>
+              )}
+
+              <div className="grid grid-cols-3 gap-2">
+                {[
+                  ['Sangre', profile.bloodType ? patientService.formatBloodType(profile.bloodType) : '—'],
+                  ['Altura', profile.height ? `${profile.height} cm` : '—'],
+                  ['Peso', profile.weight ? `${profile.weight} kg` : '—']
+                ].map(([label, value]) => (
+                  <div key={label} className="rounded-2xl bg-white shadow-sm py-3 text-center">
+                    <p className="text-sm text-slate-500">{label}</p>
+                    <p className="text-xl font-extrabold text-[#0B2D4A]">{value}</p>
+                  </div>
+                ))}
               </div>
 
-              {/* Grid de información rápida */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                {/* Datos vitales */}
-                <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-                    <Activity className="w-5 h-5 text-teal-500" />
-                    Datos Vitales
-                  </h3>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="bg-gray-50 rounded-xl p-4">
-                      <div className="flex items-center gap-2 mb-2">
-                        <Droplet className="w-5 h-5 text-red-500" />
-                        <span className="text-sm text-gray-500">Tipo de Sangre</span>
-                      </div>
-                      <p className="text-2xl font-bold text-gray-900">
-                        {patientService.formatBloodType(profile.bloodType)}
-                      </p>
-                    </div>
-                    {bmiData && (
-                      <div className="bg-gray-50 rounded-xl p-4">
-                        <div className="flex items-center gap-2 mb-2">
-                          <Scale className="w-5 h-5 text-blue-500" />
-                          <span className="text-sm text-gray-500">IMC</span>
-                        </div>
-                        <p className="text-2xl font-bold text-gray-900">{bmiData.bmi}</p>
-                        <span className={`text-xs px-2 py-0.5 rounded-full ${
-                          bmiData.color === 'green' ? 'bg-green-100 text-green-700' :
-                          bmiData.color === 'yellow' ? 'bg-yellow-100 text-yellow-700' :
-                          'bg-red-100 text-red-700'
-                        }`}>
-                          {bmiData.category}
-                        </span>
-                      </div>
-                    )}
-                    <div className="bg-gray-50 rounded-xl p-4">
-                      <div className="flex items-center gap-2 mb-2">
-                        <Ruler className="w-5 h-5 text-purple-500" />
-                        <span className="text-sm text-gray-500">Altura</span>
-                      </div>
-                      <p className="text-2xl font-bold text-gray-900">
-                        {profile.height ? `${profile.height} cm` : '-'}
-                      </p>
-                    </div>
-                    <div className="bg-gray-50 rounded-xl p-4">
-                      <div className="flex items-center gap-2 mb-2">
-                        <Scale className="w-5 h-5 text-green-500" />
-                        <span className="text-sm text-gray-500">Peso</span>
-                      </div>
-                      <p className="text-2xl font-bold text-gray-900">
-                        {profile.weight ? `${profile.weight} kg` : '-'}
-                      </p>
-                    </div>
-                  </div>
+              {completeness?.percentage < 100 && completeness?.missing?.length > 0 && (
+                <div className="rounded-2xl bg-white shadow-sm p-4 flex items-center gap-3">
+                  <span className="w-11 h-11 shrink-0 rounded-xl bg-[#E6F4F1] flex items-center justify-center">
+                    <User className="w-5 h-5 text-[#0F766E]" />
+                  </span>
+                  <span className="flex-1 min-w-0">
+                    <span className="block font-bold text-[#0B2D4A] leading-tight">Completa {String(completeness.missing[0]).toLowerCase()}{completeness.missing[1] ? ` y ${String(completeness.missing[1]).toLowerCase()}` : ''}</span>
+                    <span className="block text-sm text-slate-500">
+                      {completeness.missing.length === 1 ? 'Te falta 1 dato' : `Te faltan ${completeness.missing.length} datos`} para completar tu perfil
+                    </span>
+                  </span>
+                  <Link to="/perfil-paciente/editar" className="shrink-0 rounded-full bg-[#0F766E] px-4 py-2 text-sm font-bold text-white hover:bg-[#0B5F59]">
+                    Completar
+                  </Link>
                 </div>
+              )}
 
-                {/* Alergias críticas */}
-                <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-                    <AlertTriangle className="w-5 h-5 text-red-500" />
-                    Alergias Importantes
-                  </h3>
-                  {criticalAllergies.length > 0 ? (
-                    <div className="space-y-3">
-                      {criticalAllergies.slice(0, 4).map(allergy => (
-                        <div
-                          key={allergy.id}
-                          className="flex items-center justify-between p-3 bg-red-50 rounded-xl border border-red-100"
-                        >
-                          <div>
-                            <p className="font-semibold text-gray-900">{allergy.allergen}</p>
-                            <p className="text-sm text-gray-500">{patientService.formatAllergyType(allergy.allergyType)}</p>
-                          </div>
-                          <SeverityBadge severity={allergy.severity} />
-                        </div>
-                      ))}
-                      {criticalAllergies.length > 4 && (
-                        <button
-                          onClick={() => setActiveTab('allergies')}
-                          className="text-sm text-teal-600 hover:text-teal-700 flex items-center gap-1"
-                        >
-                          Ver todas <ChevronRight className="w-4 h-4" />
-                        </button>
-                      )}
-                    </div>
-                  ) : (
-                    <div className="text-center py-6 bg-gray-50 rounded-xl">
-                      <CheckCircle className="w-10 h-10 text-green-500 mx-auto mb-2" />
-                      <p className="text-gray-500">Sin alergias críticas registradas</p>
-                    </div>
-                  )}
+              {(chronicConditions.length > 0 || activeMeds.length > 0) && (
+                <div className="grid grid-cols-2 gap-2">
+                  <button type="button" onClick={() => setActiveTab('history')} className="rounded-2xl bg-white shadow-sm p-3 text-left">
+                    <p className="text-sm text-slate-500">Condiciones</p>
+                    <p className="font-extrabold text-[#0B2D4A]">{medicalHistory.length}{chronicConditions.length > 0 ? ` · ${chronicConditions.length} ${chronicConditions.length === 1 ? 'crónica' : 'crónicas'}` : ''}</p>
+                  </button>
+                  <button type="button" onClick={() => setActiveTab('medications')} className="rounded-2xl bg-white shadow-sm p-3 text-left">
+                    <p className="text-sm text-slate-500">Medicamentos</p>
+                    <p className="font-extrabold text-[#0B2D4A]">{activeMeds.length} {activeMeds.length === 1 ? 'activo' : 'activos'}</p>
+                  </button>
                 </div>
+              )}
 
+              <div className="grid grid-cols-1 gap-3">
                 {/* Timeline rápido de historial */}
-                <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 lg:col-span-2">
+                <div className="bg-white rounded-2xl p-5 shadow-sm">
                   <div className="flex items-center justify-between mb-4">
                     <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
                       <Heart className="w-5 h-5 text-teal-500" />
-                      Historial Médico Reciente
+                      Historial médico reciente
                     </h3>
                     {medicalHistory.length > 3 && (
                       <button
@@ -941,41 +720,6 @@ const PatientProfilePage = () => {
                 </div>
               </div>
 
-              {/* Completar perfil */}
-              {completeness?.percentage < 80 && completeness?.missing?.length > 0 && (
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="bg-[#0F766E] rounded-2xl p-6 text-white"
-                >
-                  <div className="flex items-start gap-4">
-                    <div className="p-3 bg-white/20 rounded-xl">
-                      <Sparkles className="w-8 h-8" />
-                    </div>
-                    <div className="flex-1">
-                      <h3 className="text-xl font-semibold mb-2">Completa tu perfil</h3>
-                      <p className="text-teal-100 mb-4">
-                        Un perfil completo ayuda a los médicos a brindarte mejor atención.
-                        Te faltan {completeness.missing.length} campos por completar.
-                      </p>
-                      <div className="flex flex-wrap gap-2 mb-4">
-                        {completeness.missing.slice(0, 4).map((field, idx) => (
-                          <span key={idx} className="bg-white/20 px-3 py-1 rounded-full text-sm">
-                            {field}
-                          </span>
-                        ))}
-                      </div>
-                      <Link
-                        to="/perfil-paciente/editar"
-                        className="inline-flex items-center gap-2 bg-white text-teal-600 px-6 py-2 rounded-lg font-semibold hover:bg-teal-50 transition-colors"
-                      >
-                        Completar ahora
-                        <ChevronRight className="w-4 h-4" />
-                      </Link>
-                    </div>
-                  </div>
-                </motion.div>
-              )}
             </div>
           )}
 

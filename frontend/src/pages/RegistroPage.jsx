@@ -12,42 +12,28 @@ import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { goToHome } from '../config/appUrl';
 import { motion } from 'framer-motion';
-import { User, Stethoscope, ArrowLeft } from 'lucide-react';
+import { User, Award, ArrowLeft, ChevronRight } from 'lucide-react';
+import { FEATURES } from '../config/features';
 import { PatientWizard } from '../components/auth/PatientWizard';
 import { DoctorWizard } from '../components/auth/DoctorWizard';
 
+// Diseño REV1 de Nacho (pantalla 03): dos tarjetas, la del médico resaltada.
+// El precio solo se dice cuando la portada con precios está publicada.
 const ROLES = [
   {
     id: 'patient',
     name: 'Soy paciente',
     icon: User,
-    color: 'text-teal-600',
-    bgColor: 'bg-teal-50',
-    borderColor: 'border-teal-200',
-    hoverBorder: 'hover:border-teal-400',
-    description: 'Gratis, siempre. Agenda citas y consulta médicos',
-    features: [
-      'Busca médicos por especialidad',
-      'Agenda citas online',
-      'Historial de consultas',
-      'Recordatorios automáticos'
-    ]
+    tagline: 'Gratis, siempre',
+    description: 'Busca médicos, agenda en minutos y sigue tu turno en vivo.'
   },
   {
     id: 'doctor',
     name: 'Soy médico',
-    icon: Stethoscope,
-    color: 'text-teal-600',
-    bgColor: 'bg-teal-50',
-    borderColor: 'border-teal-200',
-    hoverBorder: 'hover:border-teal-400',
-    description: 'Gestiona tus pacientes y consultas',
-    features: [
-      'Perfil profesional verificado',
-      'Gestión de agenda',
-      'Historial de pacientes',
-      'Récipes y documentos con QR'
-    ]
+    icon: Award,
+    tagline: FEATURES.landingV2 ? 'Desde $20 al mes' : 'Para tu consultorio',
+    description: 'Agenda, sala de espera, historia clínica y récipes con QR.',
+    highlight: true
   }
 ];
 
@@ -56,77 +42,35 @@ const ROLES = [
  */
 function RoleSelector({ onSelect }) {
   return (
-    <div className="w-full max-w-4xl mx-auto">
-      <div className="text-center mb-10">
-        <h1 className="text-3xl md:text-4xl font-bold text-gray-800 mb-3">
-          ¿Cómo vas a usar <span className="text-primary">CitaMed</span>?
-        </h1>
-        <p className="text-gray-600 text-lg">
-          Elige tu tipo de cuenta
-        </p>
-      </div>
+    <div className="max-w-3xl mx-auto px-5 py-5 space-y-3">
+      {ROLES.map((role) => {
+        const IconComponent = role.icon;
+        return (
+          <button
+            key={role.id}
+            type="button"
+            onClick={() => onSelect(role.id)}
+            className={`w-full text-left bg-white rounded-2xl p-5 shadow-sm border-2 transition hover:shadow-md ${role.highlight ? 'border-[#0F766E]' : 'border-transparent'}`}
+          >
+            <span className="flex items-center gap-4">
+              <span className="w-12 h-12 shrink-0 rounded-xl bg-[#E6F4F1] flex items-center justify-center">
+                <IconComponent className="w-6 h-6 text-[#0F766E]" />
+              </span>
+              <span className="flex-1 min-w-0">
+                <span className="block text-lg font-extrabold text-[#0B2D4A]">{role.name}</span>
+                <span className="block text-sm text-slate-500">{role.tagline}</span>
+              </span>
+              <ChevronRight className="w-5 h-5 text-[#0F766E] shrink-0" />
+            </span>
+            <span className="block mt-3 text-sm text-slate-600">{role.description}</span>
+          </button>
+        );
+      })}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 max-w-3xl mx-auto gap-6">
-        {ROLES.map((role, index) => {
-          const IconComponent = role.icon;
-          return (
-            <motion.div
-              key={role.id}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.1 }}
-              onClick={() => onSelect(role.id)}
-              className={`
-                relative p-6 bg-white border-2 ${role.borderColor} rounded-xl
-                ${role.hoverBorder} hover:shadow-xl transition-all cursor-pointer
-                group
-              `}
-            >
-              {/* Icon */}
-              <div className={`
-                w-16 h-16 ${role.bgColor} rounded-full flex items-center justify-center
-                mb-4 mx-auto group-hover:scale-110 transition-transform
-              `}>
-                <IconComponent className={`w-8 h-8 ${role.color}`} />
-              </div>
-
-              {/* Title & Description */}
-              <h3 className="text-xl font-bold text-gray-900 text-center mb-2">
-                {role.name}
-              </h3>
-              <p className="text-gray-600 text-center mb-4">
-                {role.description}
-              </p>
-
-              {/* Features */}
-              <ul className="space-y-2 text-sm text-gray-500">
-                {role.features.map((feature, i) => (
-                  <li key={i} className="flex items-center gap-2">
-                    <span className={`w-1.5 h-1.5 rounded-full ${role.color.replace('text-', 'bg-')}`} />
-                    {feature}
-                  </li>
-                ))}
-              </ul>
-
-              {/* Select indicator */}
-              <div className={`
-                absolute inset-0 rounded-xl border-2 border-transparent
-                group-hover:border-primary/50 transition-colors pointer-events-none
-              `} />
-            </motion.div>
-          );
-        })}
-      </div>
-
-      {/* Login link */}
-      <div className="text-center mt-8">
-        <p className="text-gray-600">
-          ¿Ya tienes cuenta?{' '}
-          <a href="/login" className="text-primary font-semibold hover:underline">
-            Inicia sesión
-          </a>
-        </p>
-      </div>
+      <p className="text-center text-sm text-slate-600 pt-1">
+        ¿Ya tienes cuenta?{' '}
+        <a href="/login" className="font-bold text-[#0B2D4A] hover:underline">Inicia sesión</a>
+      </p>
     </div>
   );
 }
@@ -172,16 +116,39 @@ function RegistroPage() {
     }
   };
 
+  if (!selectedRole) {
+    return (
+      <div className="min-h-screen bg-[#F2F6F8]">
+        <section className="bg-gradient-to-b from-[#0B2D4A] to-[#071C2E] text-white">
+          <div className="max-w-3xl mx-auto px-5 pt-6 pb-7">
+            <button
+              type="button"
+              onClick={() => goToHome(navigate)}
+              className="flex items-center gap-2 text-sm text-white/75 hover:text-white"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              Volver al inicio
+            </button>
+            <p className="mt-5 text-xs font-bold uppercase tracking-[0.15em] text-[#00BFA6]">Crea tu cuenta</p>
+            <h1 className="mt-1 text-3xl font-extrabold leading-tight">¿Cómo vas a usar CitaMed?</h1>
+            <p className="mt-2 text-white/80">Elige una opción. Toma menos de un minuto.</p>
+          </div>
+        </section>
+        <RoleSelector onSelect={handleRoleSelect} />
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-primary/5 via-white to-secondary/5 py-8 px-4">
       {/* Back button */}
       <div className="max-w-4xl mx-auto mb-6">
         <button
-          onClick={() => selectedRole ? handleBack() : goToHome(navigate)}
+          onClick={handleBack}
           className="flex items-center gap-2 text-gray-600 hover:text-primary transition-colors"
         >
           <ArrowLeft className="w-5 h-5" />
-          {selectedRole ? 'Cambiar tipo de cuenta' : 'Volver al inicio'}
+          Cambiar tipo de cuenta
         </button>
       </div>
 
@@ -193,7 +160,7 @@ function RegistroPage() {
         exit={{ opacity: 0, y: -10 }}
         transition={{ duration: 0.2 }}
       >
-        {selectedRole ? renderWizard() : <RoleSelector onSelect={handleRoleSelect} />}
+        {renderWizard()}
       </motion.div>
     </div>
   );

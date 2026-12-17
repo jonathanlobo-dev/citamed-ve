@@ -7,7 +7,6 @@
 
 import { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { homeUrl } from '../../config/appUrl';
 import { motion } from 'framer-motion';
 import {
   User,
@@ -35,11 +34,13 @@ import {
   Stethoscope,
   Building2,
   BadgeCheck,
+  Check,
   TrendingUp,
   Users,
   ThumbsUp
 } from 'lucide-react';
 import Navbar from '../../components/common/Navbar/Navbar';
+import { getPublicReviews } from '../../services/reviewsService';
 import useDoctorProfile from '../../hooks/useDoctorProfile';
 import { buildWhatsAppUrl } from '../../utils/whatsapp';
 import { doctorTitle, genderOf } from '../../utils/doctorTitle';
@@ -193,7 +194,7 @@ const AvailabilityCard = ({ availability }) => {
     // Sin horario publicado: se dice en vez de dejar la tarjeta vacía (QA PAC-UX-002)
     return (
       <p className="text-sm text-gray-600">
-        Este médico todavía no ha publicado su horario aquí. Usa <strong>Agendar Cita</strong> para ver los días y horas disponibles.
+        Este médico todavía no ha publicado su horario aquí. Usa <strong>Agendar cita</strong> para ver los días y horas disponibles.
       </p>
     );
   }
@@ -234,6 +235,8 @@ const DoctorProfilePage = () => {
   } = useDoctorProfile();
 
   const [activeTab, setActiveTab] = useState('info');
+  const [reviewSummary, setReviewSummary] = useState({ average: 0, total: 0 });
+  const [topReview, setTopReview] = useState(null);
 
   useEffect(() => {
     if (doctorId) {
@@ -241,6 +244,26 @@ const DoctorProfilePage = () => {
       fetchAvailability(parseInt(doctorId));
     }
   }, [doctorId, fetchProfile, fetchAvailability]);
+
+  // Nota y reseñas leídas de las reseñas mismas (no del total guardado en el perfil, DEF-44)
+  useEffect(() => {
+    const profileId = profile?.id;
+    if (!profileId) return undefined;
+    let cancelled = false;
+    getPublicReviews(profileId, { hasComment: 'true' }, { limit: 1 })
+      .then((res) => {
+        if (cancelled) return;
+        const data = res?.data || {};
+        setReviewSummary({ average: Number(data.stats?.average) || 0, total: Number(data.stats?.total) || 0 });
+        setTopReview(data.reviews?.find((r) => r.comment) || null);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        const avg = Number(profile?.averageRating) || 0;
+        setReviewSummary({ average: avg, total: avg > 0 ? Number(profile?.totalReviews) || 0 : 0 });
+      });
+    return () => { cancelled = true; };
+  }, [profile?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (loading) {
     return (
@@ -292,6 +315,12 @@ const DoctorProfilePage = () => {
     { id: 'location', label: 'Ubicación', icon: MapPin }
   ];
 
+  const lowestFeeRaw = Math.min(
+    ...[profile.consultationFee, profile.priceTeleconsultation].map(Number).filter((n) => n > 0),
+    Infinity
+  );
+  const lowestFee = Number.isFinite(lowestFeeRaw) ? lowestFeeRaw : 0;
+
   // Calcular estadísticas
   const stats = {
     experience: profile.experienceYears || 0,
@@ -301,242 +330,91 @@ const DoctorProfilePage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-teal-50/30">
+    <div className="min-h-screen bg-[#F2F6F8]">
       <Navbar />
 
-      {/* Hero Header Premium */}
-      <div className="relative overflow-hidden">
-        {/* Fondo con patrón */}
-        <div className="absolute inset-0 bg-gradient-to-br from-teal-600 via-teal-500 to-cyan-500">
-          <svg className="absolute inset-0 w-full h-full opacity-10" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <pattern id="heroPattern" x="0" y="0" width="40" height="40" patternUnits="userSpaceOnUse">
-                <circle cx="20" cy="20" r="1" fill="white" />
-              </pattern>
-            </defs>
-            <rect width="100%" height="100%" fill="url(#heroPattern)" />
-          </svg>
-          {/* Círculos decorativos */}
-          <div className="absolute -top-24 -right-24 w-96 h-96 bg-white/10 rounded-full blur-3xl" />
-          <div className="absolute -bottom-24 -left-24 w-96 h-96 bg-cyan-400/20 rounded-full blur-3xl" />
-        </div>
-
-        <div className="relative max-w-6xl mx-auto px-4 py-8 lg:py-12">
-          {/* Breadcrumb */}
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="flex items-center gap-2 text-white/70 text-sm mb-8"
-          >
-            <a href={homeUrl()} className="hover:text-white transition-colors">Inicio</a>
-            <ChevronRight className="w-4 h-4" />
-            <Link to="/directorio" className="hover:text-white transition-colors">Directorio Médico</Link>
-            <ChevronRight className="w-4 h-4" />
-            <span className="text-white">{doctorTitle(genderOf(profile))} {profile.firstName} {profile.lastName}</span>
-          </motion.div>
-
-          <div className="flex flex-col lg:flex-row gap-8 items-start">
-            {/* Columna izquierda - Foto y acciones */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              className="w-full lg:w-auto flex flex-col items-center"
-            >
-              {/* Foto con anillo de estado */}
-              <div className="relative">
-                <div className="w-40 h-40 lg:w-48 lg:h-48 rounded-full bg-white p-1.5 shadow-2xl">
-                  <div className="w-full h-full rounded-full overflow-hidden bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center">
-                    {profile.profilePhoto ? (
-                      <img
-                        src={profile.profilePhoto}
-                        alt={`${doctorTitle(genderOf(profile))} ${profile.firstName}`}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <User className="w-20 h-20 text-gray-400" />
-                    )}
-                  </div>
-                </div>
-                {/* Badge de verificación flotante */}
-                {(profile.isVerified || profile.verificationStatus === 'approved') && (
-                  <div className="absolute -bottom-2 -right-2 w-14 h-14 bg-emerald-500 rounded-full flex items-center justify-center shadow-lg border-4 border-white">
-                    <BadgeCheck className="w-7 h-7 text-white" />
-                  </div>
-                )}
-              </div>
-
-              {/* Acciones rápidas mobile */}
-              <div className="flex gap-3 mt-6 lg:hidden">
-                <button className="p-3 bg-white/20 rounded-xl hover:bg-white/30 transition-colors">
-                  <Heart className="w-5 h-5 text-white" />
-                </button>
-                <button className="p-3 bg-white/20 rounded-xl hover:bg-white/30 transition-colors">
-                  <Share2 className="w-5 h-5 text-white" />
-                </button>
-              </div>
-            </motion.div>
-
-            {/* Columna central - Info principal */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 }}
-              className="flex-1 w-full min-w-0 text-center lg:text-left"
-            >
-              {/* Verificación */}
-              <div className="mb-3">
-                <VerificationBadge isVerified={profile.isVerified} verificationStatus={profile.verificationStatus} />
-              </div>
-
-              {/* Nombre */}
-              <h1 className="text-3xl lg:text-4xl font-extrabold text-white mb-3">
-                {doctorTitle(genderOf(profile))} {profile.firstName} {profile.lastName}
-              </h1>
-
-              {/* Especialidades */}
-              <div className="flex flex-wrap gap-2 justify-center lg:justify-start mb-6">
-                {profile.specialtiesList?.map((spec, idx) => (
-                  <SpecialtyBadge key={idx} specialty={spec} isPrimary={spec.isPrimary || idx === 0} />
-                ))}
-                {profile.specialty && !profile.specialtiesList?.length && (
-                  <SpecialtyBadge specialty={profile.specialty?.name || profile.specialty} isPrimary />
-                )}
-              </div>
-
-              {/* Bio corta */}
-              {profile.bio && (
-                <p className="text-white/80 text-lg max-w-xl mb-6 leading-relaxed">
-                  {profile.bio.length > 150 ? `${profile.bio.substring(0, 150)}...` : profile.bio}
-                </p>
-              )}
-
-              {/* Ubicación y contacto rápido */}
-              <div className="flex flex-wrap gap-4 justify-center lg:justify-start text-white/80">
-                {profile.city && (
-                  <div className="flex items-center gap-2">
-                    <MapPin className="w-5 h-5" />
-                    <span>{profile.city}{profile.state && `, ${profile.state}`}</span>
-                  </div>
-                )}
-                {profile.languages?.length > 0 && (
-                  <div className="flex items-center gap-2">
-                    <Languages className="w-5 h-5" />
-                    <span>{profile.languages.join(', ')}</span>
-                  </div>
-                )}
-              </div>
-            </motion.div>
-
-            {/* Columna derecha - CTA y acciones */}
-            <motion.div
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.2 }}
-              className="w-full lg:w-auto"
-            >
-              {/* Card de reserva */}
-              <div className="bg-white rounded-2xl shadow-2xl p-6 w-full sm:min-w-[280px]">
-                <div className="text-center mb-4">
-                  <p className="text-gray-500 text-sm mb-1">Consulta desde</p>
-                  {Number(profile.consultationFee) > 0 || Number(profile.priceTeleconsultation) > 0 ? (
-                    <div className="flex items-baseline justify-center gap-1">
-                      <span className="text-4xl font-bold text-teal-600">
-                        ${Math.min(
-                          ...[profile.consultationFee, profile.priceTeleconsultation]
-                            .map(Number)
-                            .filter((n) => n > 0)
-                        ).toFixed(2)}
-                      </span>
-                      <span className="text-gray-400">USD</span>
-                    </div>
-                  ) : (
-                    <span className="text-xl text-gray-400">Consultar</span>
-                  )}
-                </div>
-
-                {(profile.hasSchedule === false || profile.isVerified === false) ? (
-                  <div className="mb-3 rounded-xl bg-amber-50 border border-amber-200 p-3 text-center">
-                    <p className="text-sm font-semibold text-amber-800">Aún no tiene agenda abierta</p>
-                    <p className="text-xs text-amber-700 mt-1">Este médico todavía no ha publicado sus horarios.</p>
-                  </div>
-                ) : (
-                  <button
-                    onClick={() => navigate(`/agendar/${profile?.id || doctorId}`)}
-                    className="w-full bg-gradient-to-r from-teal-500 to-cyan-500 text-white py-4 rounded-xl font-bold text-lg hover:from-teal-600 hover:to-cyan-600 transition-all shadow-lg hover:shadow-xl flex items-center justify-center gap-2 mb-3"
-                  >
-                    <Calendar className="w-5 h-5" />
-                    Agendar Cita
-                  </button>
-                )}
-
-                {waUrl && (
-                  <a
-                    href={waUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-full bg-green-500 text-white py-3 rounded-xl font-semibold hover:bg-green-600 transition-all flex items-center justify-center gap-2"
-                  >
-                    <MessageCircle className="w-5 h-5" />
-                    {profile.hasSchedule === false ? 'Escribir al consultorio por WhatsApp' : 'Contactar por WhatsApp'}
-                  </a>
-                )}
-
-                {/* Acciones adicionales desktop */}
-                <div className="hidden lg:flex gap-2 mt-4 pt-4 border-t border-gray-100">
-                  <button className="flex-1 p-3 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors flex items-center justify-center gap-2 text-gray-600">
-                    <Heart className="w-4 h-4" />
-                    <span className="text-sm">Guardar</span>
-                  </button>
-                  <button className="flex-1 p-3 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors flex items-center justify-center gap-2 text-gray-600">
-                    <Share2 className="w-4 h-4" />
-                    <span className="text-sm">Compartir</span>
-                  </button>
-                </div>
-              </div>
-            </motion.div>
+      {/* Franja azul (diseño REV1 de Nacho, pantalla 05): foto, sello, nombre,
+          nota con reseñas y precio, y debajo Agendar cita con una reseña real. */}
+      <section className="bg-gradient-to-b from-[#0B2D4A] to-[#071C2E] text-white">
+        <div className="max-w-3xl mx-auto px-5 pt-8 pb-7 text-center">
+          <div className="mx-auto w-28 h-28 rounded-full border-4 border-[#00BFA6] bg-[#0F766E] overflow-hidden flex items-center justify-center">
+            {profile.profilePhoto ? (
+              <img src={profile.profilePhoto} alt={`${doctorTitle(genderOf(profile))} ${profile.firstName}`} className="w-full h-full object-cover" />
+            ) : (
+              <span className="text-4xl font-extrabold">{`${profile.firstName?.[0] || ''}${profile.lastName?.[0] || ''}`.toUpperCase()}</span>
+            )}
           </div>
-
-          {/* Estadísticas */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3 }}
-            className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8"
-          >
-            {stats.experience > 0 && (
-              <StatCard
-                icon={Award}
-                value={`${stats.experience}+`}
-                label="Años de experiencia"
-                color="bg-amber-500"
-              />
+          {(profile.isVerified || profile.verificationStatus === 'approved') && (
+            <span className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-sm font-semibold text-[#5EEAD4]">
+              <Check className="w-4 h-4" /> Médico verificado
+            </span>
+          )}
+          <h1 className="mt-2 text-3xl font-extrabold leading-tight">
+            {doctorTitle(genderOf(profile))} {profile.firstName} {profile.lastName}
+          </h1>
+          <p className="mt-1 text-white/75">
+            {profile.specialtiesList?.[0]?.name || profile.specialtiesList?.[0] || profile.specialty?.name || profile.specialty || 'Medicina general'}
+            {profile.city && ` · ${profile.city}`}
+          </p>
+          <div className="mt-4 flex justify-center gap-3">
+            <div className="rounded-xl bg-white/10 px-5 py-2.5 min-w-[6.5rem]">
+              {reviewSummary.total > 0 ? (
+                <>
+                  <p className="text-2xl font-extrabold">{reviewSummary.average.toFixed(1).replace('.', ',')} <span className="text-[#FF8A00]">★</span></p>
+                  <p className="text-xs text-white/70">{reviewSummary.total === 1 ? '1 reseña' : `${reviewSummary.total} reseñas`}</p>
+                </>
+              ) : (
+                <>
+                  <p className="text-lg font-extrabold leading-8">Nuevo</p>
+                  <p className="text-xs text-white/70">en CitaMed</p>
+                </>
+              )}
+            </div>
+            {lowestFee > 0 && (
+              <div className="rounded-xl bg-white/10 px-5 py-2.5 min-w-[6.5rem]">
+                <p className="text-2xl font-extrabold">${Number.isInteger(lowestFee) ? lowestFee : lowestFee.toFixed(2)}</p>
+                <p className="text-xs text-white/70">la consulta</p>
+              </div>
             )}
-            {stats.rating && (
-              <StatCard
-                icon={Star}
-                value={stats.rating}
-                label={`${stats.reviews} reseñas`}
-                color="bg-yellow-500"
-              />
-            )}
-            {profile.acceptingNewPatients && (
-              <StatCard
-                icon={Users}
-                value="Sí"
-                label="Acepta nuevos pacientes"
-                color="bg-green-500"
-              />
-            )}
-            {profile.telemedicineEnabled && (
-              <StatCard
-                icon={Video}
-                value="Disponible"
-                label="Telemedicina"
-                color="bg-blue-500"
-              />
-            )}
-          </motion.div>
+          </div>
         </div>
+      </section>
+
+      <div className="max-w-3xl mx-auto px-5 pt-5 space-y-3">
+        {(profile.hasSchedule === false || profile.isVerified === false) ? (
+          <div className="rounded-2xl bg-amber-50 border border-amber-200 p-4 text-center">
+            <p className="font-semibold text-amber-800">Aún no tiene agenda abierta</p>
+            <p className="text-sm text-amber-700 mt-1">Este médico todavía no ha publicado sus horarios.</p>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => navigate(`/agendar/${profile?.id || doctorId}`)}
+            className="w-full rounded-2xl bg-[#0F766E] py-4 text-lg font-bold text-white hover:bg-[#0B5F59] flex items-center justify-center gap-2"
+          >
+            <Calendar className="w-5 h-5" />
+            Agendar cita
+          </button>
+        )}
+        {waUrl && (
+          <a
+            href={waUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full rounded-2xl border border-slate-200 bg-white py-3 font-semibold text-[#0B2D4A] flex items-center justify-center gap-2"
+          >
+            <MessageCircle className="w-5 h-5 text-emerald-600" />
+            Escribir al consultorio
+          </a>
+        )}
+        {topReview && (
+          <figure className="rounded-2xl bg-white shadow-sm p-4">
+            <blockquote className="font-bold text-[#0B2D4A]">«{topReview.comment}»</blockquote>
+            <figcaption className="mt-1 text-sm text-slate-500">
+              <span className="text-[#FF8A00]">{'★'.repeat(Math.round(topReview.overallRating || 5))}</span> · Paciente verificado
+            </figcaption>
+          </figure>
+        )}
       </div>
 
       {/* Tabs de navegación */}
@@ -874,10 +752,10 @@ const DoctorProfilePage = () => {
           ) : (
             <button
               onClick={() => navigate(`/agendar/${profile?.id || doctorId}`)}
-              className="flex-1 bg-gradient-to-r from-teal-500 to-cyan-500 text-white py-3 rounded-xl font-bold flex items-center justify-center gap-2"
+              className="flex-1 bg-[#0F766E] text-white py-3 rounded-2xl font-bold flex items-center justify-center gap-2"
             >
               <Calendar className="w-5 h-5" />
-              Agendar Cita
+              Agendar cita
             </button>
           )}
           {waUrl && (

@@ -5,7 +5,7 @@ import { buildWhatsAppUrl } from '../utils/whatsapp';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Search, Loader, Star, MapPin, Calendar, Award, Users, X, Video,
-  Building2, CheckCircle, SlidersHorizontal, Phone, Clock, Heart,
+  Building2, CheckCircle, Check, SlidersHorizontal, Phone, Clock, Heart,
   Shield, Stethoscope, ChevronRight, Sparkles
 } from 'lucide-react';
 import Navbar from '../components/common/Navbar/Navbar';
@@ -13,191 +13,66 @@ import searchService from '../services/searchService';
 import toast from 'react-hot-toast';
 import { doctorTitle } from '../utils/doctorTitle';
 
-// Componente de tarjeta de doctor premium
-const DoctorCard = ({ doctor, index, onViewProfile, onSchedule }) => {
+// Tarjeta compacta (diseño REV1 de Nacho, pantalla 04): foto, nombre, especialidad,
+// sellos, ciudad, precio y un solo botón. Tocar la tarjeta abre el perfil.
+const DoctorCard = ({ doctor, onViewProfile, onSchedule }) => {
   const hasRating = parseFloat(doctor.average_rating) > 0;
-  const hasPhoto = doctor.profile_photo;
-  const primarySpecialty = doctor.specialties_text?.[0] || 'Medicina General';
+  const primarySpecialty = doctor.specialties_text?.[0] || 'Medicina general';
+  const price = parseFloat(doctor.consultation_price_in_person) || parseFloat(doctor.consultation_price_online) || 0;
+  const initials = (doctor.full_name || 'D').split(' ').filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
+  const id = doctor.doctor_profile_id || doctor.doctor_id;
+  const waUrl = doctor.hasSchedule === false
+    ? buildWhatsAppUrl(doctor.whatsappNumber, `Hola ${doctor.full_name}, te escribo desde CitaMed.`)
+    : null;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 30 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.05, duration: 0.4 }}
-      whileHover={{ y: -8, transition: { duration: 0.2 } }}
-      className="group relative bg-white rounded-3xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-500"
-    >
-      {/* Gradient overlay superior */}
-      <div className="absolute inset-x-0 top-0 h-16 bg-[#0D304B]" />
-
-      {/* Badge verificado */}
-      {doctor.is_verified && (
-        <div className="absolute top-4 right-4 z-10">
-          <div className="flex items-center gap-1.5 bg-white/95 backdrop-blur-sm rounded-full px-3 py-1.5 shadow-lg">
-            <Shield className="w-4 h-4 text-[#00A38F]" />
-            <span className="text-xs font-bold text-[#0B5E4F]">Verificado</span>
-          </div>
-        </div>
-      )}
-
-      {/* Contenido principal */}
-      <div className="relative pt-24 px-6 pb-6">
-        {/* Foto de perfil */}
-        <div className="relative mx-auto w-28 h-28 -mt-24 mb-4">
-          <div className="absolute inset-0 bg-[#E3F4EF] rounded-full opacity-60" />
-          {hasPhoto ? (
-            <img
-              src={doctor.profile_photo}
-              alt={`${doctorTitle(doctor.gender)} ${doctor.full_name}`}
-              className="w-full h-full rounded-full object-cover border-4 border-white shadow-xl"
-              onError={(e) => {
-                e.target.style.display = 'none';
-                e.target.nextSibling.style.display = 'flex';
-              }}
-            />
-          ) : null}
-          <div
-            className={`w-full h-full rounded-full bg-[#E3F4EF] border-4 border-white shadow-xl flex items-center justify-center ${hasPhoto ? 'hidden' : ''}`}
-          >
-            <span className="text-3xl font-bold text-[#0B5E4F]">
-              {doctor.full_name?.charAt(0)?.toUpperCase() || 'D'}
-            </span>
-          </div>
-
-          {/* Indicador de disponibilidad */}
-          {doctor.accepts_new_patients && (
-            <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-green-500 rounded-full border-3 border-white flex items-center justify-center">
-              <CheckCircle className="w-4 h-4 text-white" />
-            </div>
-          )}
-        </div>
-
-        {/* Nombre y especialidad */}
-        <div className="text-center mb-4">
-          <h3 className="text-xl font-bold text-gray-900 mb-1 group-hover:text-[#00A38F] transition-colors">
-            {doctorTitle(doctor.gender)} {doctor.full_name}
-          </h3>
-          <div className="flex items-center justify-center gap-2">
-            <Stethoscope className="w-4 h-4 text-[#00A38F]" />
-            <p className="text-[#3E7F73] font-medium">{primarySpecialty}</p>
-          </div>
-        </div>
-
-        {/* Rating y reseñas */}
-        {hasRating ? (
-          <div className="flex items-center justify-center gap-3 mb-4">
-            <div className="flex items-center gap-1 bg-amber-50 px-3 py-1.5 rounded-full">
-              <Star className="w-5 h-5 text-amber-500 fill-amber-500" />
-              <span className="font-bold text-amber-700">
-                {parseFloat(doctor.average_rating).toFixed(1)}
-              </span>
-            </div>
-            <span className="text-gray-500 text-sm">
-              {doctor.total_reviews} reseña{doctor.total_reviews !== 1 ? 's' : ''}
-            </span>
-          </div>
+    <div className="bg-white rounded-2xl shadow-sm p-4">
+      <button type="button" onClick={() => onViewProfile(id)} className="w-full flex items-start gap-3 text-left">
+        {doctor.profile_photo ? (
+          <img src={doctor.profile_photo} alt="" className="w-14 h-14 rounded-xl object-cover shrink-0" />
         ) : (
-          <div className="flex items-center justify-center gap-2 mb-4 text-gray-400">
-            <Sparkles className="w-4 h-4" />
-            <span className="text-sm">Nuevo en CitaMed</span>
-          </div>
+          <span className="w-14 h-14 rounded-xl bg-[#0F766E] text-white text-lg font-extrabold flex items-center justify-center shrink-0">{initials}</span>
         )}
-
-        {/* Información clave para el paciente */}
-        <div className="space-y-3 mb-5">
-          {/* Ubicación */}
-          <div className="flex items-center gap-2 text-gray-600">
-            <div className="w-8 h-8 rounded-lg bg-[#F5F8F9] flex items-center justify-center flex-shrink-0">
-              <MapPin className="w-4 h-4 text-[#0D304B]" />
-            </div>
-            <span className="text-sm font-medium truncate">
-              {doctor.city ? `${doctor.city}${doctor.state ? `, ${doctor.state}` : ''}` : 'Ubicación no especificada'}
-            </span>
-          </div>
-
-          {/* Horario/Disponibilidad */}
-          <div className="flex items-center gap-2 text-gray-600">
-            <div className="w-8 h-8 rounded-lg bg-green-50 flex items-center justify-center flex-shrink-0">
-              <Clock className="w-4 h-4 text-green-500" />
-            </div>
-            <span className="text-sm font-medium">
-              {doctor.hasSchedule === false ? (
-                <span className="text-amber-600">Aún no tiene agenda abierta</span>
-              ) : doctor.has_availability ? (
-                <span className="text-green-600">Disponible para citas</span>
-              ) : (
-                <span className="text-gray-400">Sin horario definido</span>
-              )}
-            </span>
-          </div>
-
-          {/* Experiencia */}
-          {doctor.years_of_experience > 0 && (
-            <div className="flex items-center gap-2 text-gray-600">
-              <div className="w-8 h-8 rounded-lg bg-amber-50 flex items-center justify-center flex-shrink-0">
-                <Award className="w-4 h-4 text-amber-500" />
-              </div>
-              <span className="text-sm font-medium">
-                {doctor.years_of_experience} años de experiencia
+        <span className="flex-1 min-w-0">
+          <span className="block font-extrabold text-[#0B2D4A] leading-tight">{doctorTitle(doctor.gender)} {doctor.full_name}</span>
+          <span className="block text-sm font-semibold text-[#0F766E]">{primarySpecialty}</span>
+          <span className="mt-1.5 flex flex-wrap gap-1.5">
+            {doctor.is_verified && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
+                <Check className="w-3 h-3" /> Verificado
               </span>
-            </div>
-          )}
-
-          {/* Precios */}
-          <div className="flex items-center gap-3 pt-1">
-            {parseFloat(doctor.consultation_price_in_person) > 0 && (
-              <div className="flex items-center gap-1.5 bg-[#E3F4EF] border border-[#CBEAE1] px-3 py-1.5 rounded-lg">
-                <Building2 className="w-4 h-4 text-[#00A38F]" />
-                <span className="text-sm font-bold text-[#0B5E4F]">
-                  ${parseFloat(doctor.consultation_price_in_person).toFixed(0)}
-                </span>
-              </div>
             )}
-            {parseFloat(doctor.consultation_price_online) > 0 && (
-              <div className="flex items-center gap-1.5 bg-[#F5F8F9] border border-[#E1E8EC] px-3 py-1.5 rounded-lg">
-                <Video className="w-4 h-4 text-[#0D304B]" />
-                <span className="text-sm font-bold text-[#0D304B]">
-                  ${parseFloat(doctor.consultation_price_online).toFixed(0)}
-                </span>
-              </div>
+            {hasRating ? (
+              <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
+                <Star className="w-3 h-3 fill-amber-500 text-amber-500" /> {parseFloat(doctor.average_rating).toFixed(1).replace('.', ',')} · {doctor.total_reviews} reseña{doctor.total_reviews !== 1 ? 's' : ''}
+              </span>
+            ) : (
+              <span className="rounded-full bg-orange-50 px-2.5 py-0.5 text-xs font-semibold text-orange-700">Nuevo en CitaMed</span>
             )}
-            {!parseFloat(doctor.consultation_price_in_person) && !parseFloat(doctor.consultation_price_online) && (
-              <span className="text-sm text-gray-400 italic">Precio a consultar</span>
-            )}
-          </div>
-        </div>
-
-        {/* Botones de acción */}
-        <div className="flex gap-3">
-          <button
-            onClick={() => onViewProfile(doctor.doctor_profile_id || doctor.doctor_id)}
-            className="flex-1 py-3 px-4 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold rounded-xl transition-all duration-200 flex items-center justify-center gap-2"
-          >
-            Ver Perfil
-          </button>
-          {doctor.hasSchedule === false ? (
-            buildWhatsAppUrl(doctor.whatsappNumber, `Hola ${doctor.full_name}, te escribo desde CitaMed.`) && (
-              <a
-                href={buildWhatsAppUrl(doctor.whatsappNumber, `Hola ${doctor.full_name}, te escribo desde CitaMed.`)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex-1 py-3 px-4 bg-emerald-500 hover:bg-emerald-600 text-white font-semibold rounded-xl transition-all duration-200 flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/25"
-              >
-                Escribir al consultorio
-              </a>
-            )
-          ) : (
-            <button
-              onClick={() => onSchedule(doctor.doctor_profile_id || doctor.doctor_id)}
-              className="flex-1 py-3 px-4 bg-[#0D304B] hover:bg-[#123F62] text-white font-semibold rounded-xl transition-all duration-200 flex items-center justify-center gap-2"
-            >
-              <Calendar className="w-4 h-4" />
-              Agendar
-            </button>
-          )}
-        </div>
+          </span>
+        </span>
+      </button>
+      <div className="mt-3 flex items-center justify-between">
+        <span className="flex items-center gap-1.5 text-sm text-slate-500">
+          <MapPin className="w-4 h-4" />
+          {doctor.city || 'Venezuela'}
+        </span>
+        {price > 0 && <span className="text-lg font-extrabold text-[#0B2D4A]">${price.toFixed(0)}</span>}
       </div>
-    </motion.div>
+      {doctor.hasSchedule === false ? (
+        waUrl ? (
+          <a href={waUrl} target="_blank" rel="noopener noreferrer" className="mt-3 block w-full rounded-2xl bg-[#0F766E] py-3 text-center font-bold text-white hover:bg-[#0B5F59]">
+            Escribir al consultorio
+          </a>
+        ) : (
+          <p className="mt-3 rounded-2xl bg-slate-100 py-3 text-center text-sm font-semibold text-slate-500">Aún no tiene agenda abierta</p>
+        )
+      ) : (
+        <button type="button" onClick={() => onSchedule(id)} className="mt-3 w-full rounded-2xl bg-[#0F766E] py-3 font-bold text-white hover:bg-[#0B5F59]">
+          Agendar
+        </button>
+      )}
+    </div>
   );
 };
 
@@ -245,6 +120,8 @@ function DirectorioMedicoPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState(true);
   const [cities, setCities] = useState([]);
+  const [sortBy, setSortBy] = useState('rating');
+  const [showFilters, setShowFilters] = useState(false);
 
   useEffect(() => {
     const specialtyFromURL = searchParams.get('specialty');
@@ -379,144 +256,87 @@ function DirectorioMedicoPage() {
     );
   }
 
+  const priceOf = (d) => parseFloat(d.consultation_price_in_person) || parseFloat(d.consultation_price_online) || Infinity;
+  const sortedDoctors = [...filteredDoctors].sort((a, b) => {
+    if (sortBy === 'price') return priceOf(a) - priceOf(b);
+    if (sortBy === 'name') return String(a.full_name).localeCompare(String(b.full_name), 'es');
+    return (parseFloat(b.average_rating) || 0) - (parseFloat(a.average_rating) || 0)
+      || (b.total_reviews || 0) - (a.total_reviews || 0);
+  });
+
   return (
-    <div className="min-h-screen bg-[#F5F8F9]">
+    <div className="min-h-screen bg-[#F2F6F8]">
       <Navbar />
 
-      {/* HERO SECTION PREMIUM */}
-      <section className="relative overflow-hidden">
-        {/* Background con patrón */}
-        <div className="absolute inset-0 bg-[#0D304B]" />
-        <div className="absolute inset-0 opacity-10">
-          <div className="absolute inset-0" style={{
-            backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.4'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
-          }} />
-        </div>
-
-        <div className="relative container mx-auto px-4 py-16 lg:py-24">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="max-w-5xl mx-auto"
-          >
-            {/* Título */}
-            <div className="text-center mb-10">
-              <h1 className="text-4xl md:text-5xl lg:text-6xl font-black text-white mb-4 tracking-tight">
-                Directorio Médico
-              </h1>
-              <p className="text-xl text-white/90 max-w-2xl mx-auto">
-                Encuentra los mejores especialistas verificados de Venezuela
-              </p>
-            </div>
-
-            {/* Barra de búsqueda premium */}
-            <div className="relative mb-8">
-              <div className="absolute inset-0 bg-white/20 backdrop-blur-xl rounded-2xl" />
-              <div className="relative p-2">
-                <div className="flex items-center bg-white rounded-xl shadow-2xl">
-                  <div className="flex-1 relative">
-                    <Search className="absolute left-5 top-1/2 -translate-y-1/2 w-6 h-6 text-gray-400" />
-                    <input
-                      type="text"
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="Nombre, especialidad o ciudad"
-                      className="w-full pl-14 pr-4 py-5 text-lg rounded-xl focus:outline-none focus:ring-2 focus:ring-[#00A38F] bg-transparent"
-                    />
-                  </div>
-                  <button
-                    onClick={() => navigate('/buscar')}
-                    className="hidden md:flex items-center gap-2 px-6 py-4 mr-2 bg-[#00A38F] text-white font-bold rounded-xl hover:bg-[#0B5F59] transition-all"
-                  >
-                    <SlidersHorizontal className="w-5 h-5" />
-                    Avanzada
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            {/* Filtros */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-              <select
-                value={selectedSpecialty}
-                onChange={(e) => setSelectedSpecialty(e.target.value)}
-                className="w-full px-5 py-4 rounded-xl bg-white/95 backdrop-blur text-gray-800 font-medium focus:outline-none focus:ring-2 focus:ring-white/50 cursor-pointer shadow-lg"
-              >
-                <option value="">Todas las especialidades</option>
-                {specialties.map((s) => (
-                  <option key={s.id} value={s.name}>{s.name}</option>
-                ))}
-              </select>
-
-              <select
-                value={selectedCity}
-                onChange={(e) => setSelectedCity(e.target.value)}
-                className="w-full px-5 py-4 rounded-xl bg-white/95 backdrop-blur text-gray-800 font-medium focus:outline-none focus:ring-2 focus:ring-white/50 cursor-pointer shadow-lg"
-              >
-                <option value="">Todas las ciudades</option>
-                {cities.map((city) => (
-                  <option key={city} value={city}>{city}</option>
-                ))}
-              </select>
-
-              <select
-                value={priceRange}
-                onChange={(e) => setPriceRange(e.target.value)}
-                className="w-full px-5 py-4 rounded-xl bg-white/95 backdrop-blur text-gray-800 font-medium focus:outline-none focus:ring-2 focus:ring-white/50 cursor-pointer shadow-lg"
-              >
-                <option value="all">Todos los precios</option>
-                <option value="low">Menos de $30</option>
-                <option value="medium">$30 - $60</option>
-                <option value="high">Más de $60</option>
-              </select>
-            </div>
-
-            {/* Resultados y limpiar filtros */}
-            <div className="flex items-center justify-between flex-wrap gap-4">
-              <div className="flex items-center gap-4">
-                <div className="bg-white/20 backdrop-blur-sm rounded-full px-5 py-2.5">
-                  <span className="text-white font-bold text-lg">
-                    {filteredDoctors.length}
-                  </span>
-                  <span className="text-white/90 ml-2">
-                    médico{filteredDoctors.length !== 1 ? 's' : ''} encontrado{filteredDoctors.length !== 1 ? 's' : ''}
-                  </span>
-                </div>
-                {activeFiltersCount > 0 && (
-                  <button
-                    onClick={clearFilters}
-                    className="flex items-center gap-2 px-4 py-2.5 bg-white/20 hover:bg-white/30 text-white rounded-full font-medium transition-all"
-                  >
-                    <X className="w-4 h-4" />
-                    Limpiar ({activeFiltersCount})
-                  </button>
-                )}
-              </div>
-            </div>
-          </motion.div>
-        </div>
-
-        {/* Wave decorativa */}
-        <div className="absolute bottom-0 left-0 right-0">
-          <svg viewBox="0 0 1440 120" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full">
-            <path
-              d="M0 120L60 105C120 90 240 60 360 45C480 30 600 30 720 37.5C840 45 960 60 1080 67.5C1200 75 1320 75 1380 75L1440 75V120H1380C1320 120 1200 120 1080 120C960 120 840 120 720 120C600 120 480 120 360 120C240 120 120 120 60 120H0Z"
-              fill="url(#gradient)"
+      {/* Franja azul (diseño REV1 de Nacho, pantalla 04) */}
+      <section className="bg-gradient-to-b from-[#0B2D4A] to-[#071C2E] text-white">
+        <div className="max-w-3xl mx-auto px-5 pt-6 pb-6">
+          <p className="text-xs font-bold uppercase tracking-[0.15em] text-[#00BFA6]">Directorio</p>
+          <h1 className="mt-1 text-3xl font-extrabold leading-tight">Encuentra a tu médico</h1>
+          <div className="relative mt-4">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Especialidad, nombre o ciudad"
+              className="w-full pl-12 pr-4 py-3.5 rounded-2xl bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#00BFA6]"
             />
-            <defs>
-              <linearGradient id="gradient" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#F5F8F9" stopOpacity="0.1" />
-                <stop offset="100%" stopColor="#F5F8F9" />
-              </linearGradient>
-            </defs>
-          </svg>
+          </div>
         </div>
       </section>
 
-      {/* GRID DE MÉDICOS */}
-      <section className="py-16 -mt-8 relative z-10">
-        <div className="container mx-auto px-4 lg:px-8">
+      <section className="max-w-3xl mx-auto px-5 py-4">
+        <div className="flex items-center justify-between gap-2 text-sm">
+          <p className="text-slate-600">
+            <strong className="text-[#0B2D4A]">{filteredDoctors.length} médico{filteredDoctors.length !== 1 ? 's' : ''}</strong>
+            {' · '}
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value)}
+              aria-label="Ordenar"
+              className="bg-transparent text-slate-600 font-medium focus:outline-none cursor-pointer"
+            >
+              <option value="rating">Mejor valorados</option>
+              <option value="price">Menor precio</option>
+              <option value="name">Por nombre</option>
+            </select>
+          </p>
+          <button
+            type="button"
+            onClick={() => setShowFilters((v) => !v)}
+            className="inline-flex items-center gap-1.5 font-semibold text-[#0F766E]"
+          >
+            <SlidersHorizontal className="w-4 h-4" />
+            Filtros{activeFiltersCount > 0 ? ` (${activeFiltersCount})` : ''}
+          </button>
+        </div>
+
+        {showFilters && (
+          <div className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <select value={selectedSpecialty} onChange={(e) => setSelectedSpecialty(e.target.value)} className="w-full min-w-0 px-3 py-2.5 rounded-xl bg-white border border-slate-200 text-sm">
+              <option value="">Todas las especialidades</option>
+              {specialties.map((s) => (<option key={s.id} value={s.name}>{s.name}</option>))}
+            </select>
+            <select value={selectedCity} onChange={(e) => setSelectedCity(e.target.value)} className="w-full min-w-0 px-3 py-2.5 rounded-xl bg-white border border-slate-200 text-sm">
+              <option value="">Todas las ciudades</option>
+              {cities.map((city) => (<option key={city} value={city}>{city}</option>))}
+            </select>
+            <select value={priceRange} onChange={(e) => setPriceRange(e.target.value)} className="w-full min-w-0 px-3 py-2.5 rounded-xl bg-white border border-slate-200 text-sm">
+              <option value="all">Todos los precios</option>
+              <option value="low">Menos de $30</option>
+              <option value="medium">$30 a $60</option>
+              <option value="high">Más de $60</option>
+            </select>
+            {activeFiltersCount > 0 && (
+              <button type="button" onClick={clearFilters} className="sm:col-span-3 inline-flex items-center justify-center gap-1.5 py-2 text-sm font-semibold text-slate-600">
+                <X className="w-4 h-4" /> Limpiar filtros
+              </button>
+            )}
+          </div>
+        )}
+
+        <div className="mt-3">
           {filteredDoctors.length === 0 ? (
             <EmptyState
               hasFilters={activeFiltersCount > 0}
@@ -524,12 +344,11 @@ function DirectorioMedicoPage() {
               totalDoctors={doctors.length}
             />
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
-              {filteredDoctors.map((doctor, index) => (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {sortedDoctors.map((doctor) => (
                 <DoctorCard
                   key={doctor.doctor_id}
                   doctor={doctor}
-                  index={index}
                   onViewProfile={handleViewProfile}
                   onSchedule={handleSchedule}
                 />
@@ -541,7 +360,7 @@ function DirectorioMedicoPage() {
 
       {/* Footer CTA */}
       {filteredDoctors.length > 0 && (
-        <section className="py-16 bg-[#0D304B]">
+        <section className="py-10 bg-[#0B2D4A]">
           <div className="container mx-auto px-4 text-center">
             <h2 className="text-3xl font-bold text-white mb-4">
               ¿Eres profesional de la salud?
@@ -553,7 +372,7 @@ function DirectorioMedicoPage() {
               onClick={() => navigate('/registro?role=doctor')}
               className="inline-flex items-center gap-2 px-8 py-4 bg-white text-[#0D304B] font-bold rounded-xl hover:bg-gray-100 transition-all shadow-xl"
             >
-              Registrarme como Médico
+              Registrarme como médico
               <ChevronRight className="w-5 h-5" />
             </button>
           </div>

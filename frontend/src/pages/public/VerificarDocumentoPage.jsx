@@ -209,8 +209,8 @@ export default function VerificarDocumentoPage() {
                   <CheckCircle2 className="w-8 h-8 text-emerald-600" />
                 </div>
                 <div className="verificar-doc-banner-text">
-                  <h2>{typeInfo.label} Válido y Auténtico</h2>
-                  <p>Documento médico electrónico oficial certificado por la plataforma CitaMed.</p>
+                  <h2>Documento válido</h2>
+                  <p>{typeInfo.label}{data.doctorName ? ` · ${data.doctorName}` : ''}. Emitido y verificado en CitaMed.</p>
                 </div>
               </div>
             ) : (
@@ -219,7 +219,7 @@ export default function VerificarDocumentoPage() {
                   <XCircle className="w-8 h-8 text-rose-600" />
                 </div>
                 <div className="verificar-doc-banner-text">
-                  <h2>Documento Anulado</h2>
+                  <h2>Documento anulado</h2>
                   <p>
                     Este documento fue anulado por el médico tratante y carece de validez médica o
                     farmacéutica.
@@ -235,7 +235,7 @@ export default function VerificarDocumentoPage() {
                   <div className="flex items-center gap-2">
                     <TypeIcon className="w-5 h-5 text-primary" />
                     <h3 className="text-base font-bold text-slate-800">
-                      Información del Documento
+                      Información del documento
                     </h3>
                   </div>
                   <span className={`verificar-type-tag ${typeInfo.color}`}>{typeInfo.label}</span>

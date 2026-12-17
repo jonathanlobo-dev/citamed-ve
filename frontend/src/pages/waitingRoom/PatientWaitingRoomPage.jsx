@@ -28,6 +28,9 @@ import { useAuth } from '../../context/AuthContext';
 import './PatientWaitingRoomPage.css';
 import { doctorTitle } from '../../utils/doctorTitle';
 import PushOptIn from '../../components/common/PushOptIn';
+import { ChevronLeft } from 'lucide-react';
+import BrandLogo from '../../components/common/BrandLogo';
+import NotificationsBell from '../../components/common/NotificationsBell';
 import { displayAddress } from '../../utils/clinicAddress';
 import { formatTime12 } from '../../utils/appointmentLabels';
 
@@ -42,7 +45,7 @@ const showNotification = (title, options) => {
 const PatientWaitingRoomPage = () => {
   const { appointmentId } = useParams();
   const navigate = useNavigate();
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
 
   const token = localStorage.getItem('citamed_token');
 
@@ -551,11 +554,6 @@ const PatientWaitingRoomPage = () => {
     return entry.toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit' });
   };
 
-  const handleLogout = async () => {
-    await logout();
-    navigate('/login');
-  };
-
   if (loading) {
     return (
       <div className="waiting-room-page loading">
@@ -588,7 +586,6 @@ const PatientWaitingRoomPage = () => {
   }
 
   const doctorName = `${doctorTitle(appointment.doctor?.gender)} ${appointment.doctor?.firstName || ''} ${appointment.doctor?.lastName || ''}`.trim();
-  const specialty = appointment.doctorProfile?.specialty?.name || 'Medicina General';
   // Usar myQueueEntry primero, luego myPosition del WebSocket
   const position = myQueueEntry?.position || myPosition?.position || 0;
   const currentStatus = myQueueEntry?.status || myPosition?.status || 'scheduled';
@@ -620,38 +617,16 @@ const PatientWaitingRoomPage = () => {
 
   return (
     <div className="waiting-room-page enterprise">
-      {/* Header */}
-      <header className="wr-header">
-        <div className="header-left">
-          <button onClick={() => navigate(-1)} className="btn-back" aria-label="Volver">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-            </svg>
-          </button>
-          <div className="header-info">
-            <h1>Sala de Espera Virtual</h1>
-            <div className="header-meta">
-              <span className="doctor-name">{doctorName}</span>
-              <span className="separator">•</span>
-              <span className="specialty">{specialty}</span>
-            </div>
+      {/* Barra de arriba (diseño REV1 de Nacho, pantalla 13): volver, logo y campanita */}
+      <header className="sticky top-0 z-40 bg-[#0B2D4A] text-white">
+        <div className="max-w-3xl mx-auto h-14 px-3 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1 min-w-0">
+            <button type="button" onClick={() => navigate(-1)} className="p-2 rounded-lg hover:bg-white/10" aria-label="Volver">
+              <ChevronLeft className="w-5 h-5" />
+            </button>
+            <Link to="/dashboard" aria-label="Ir al inicio"><BrandLogo variant="negativo" textClassName="text-lg" /></Link>
           </div>
-        </div>
-        <div className="header-center">
-          <div className={`connection-badge ${connected ? 'online' : 'offline'}`}>
-            <span className="connection-dot"></span>
-            <span className="connection-text">{connected ? 'En línea' : 'Reconectando...'}</span>
-          </div>
-        </div>
-        <div className="header-right">
-          <Link to="/paciente/mis-citas" className="nav-link">Mis citas</Link>
-          <Link to="/dashboard" className="nav-link">Inicio</Link>
-          <button onClick={handleLogout} className="btn-logout" title="Cerrar sesión">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" width="20" height="20">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
-                d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-            </svg>
-          </button>
+          <NotificationsBell tone="dark" />
         </div>
       </header>
 
@@ -771,7 +746,6 @@ const PatientWaitingRoomPage = () => {
                 <p className="text-sm mt-1">{isPending ? 'Tu médico aún no confirma la cita. ' : ''}{isToday ? '' : 'La sala se activa el día de tu cita. '}Así se verá tu silla; te avisaremos cuando cambie.</p>
               </div>
             )}
-            {appointment?.status !== 'completed' && <PushOptIn className="mb-4" />}
             {/* Tu turno + plano de sillas (diseño de Nacho, 03/12): tu silla avanza hacia el consultorio */}
             {appointment?.status === 'completed' ? (
               <div className="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-center">
@@ -797,6 +771,8 @@ const PatientWaitingRoomPage = () => {
               preview={isPreview}
             />
             )}
+
+            {appointment?.status !== 'completed' && <PushOptIn className="mb-4" />}
 
             {/* Con la consulta finalizada no se muestran cola, demora ni ubicación (QA Nacho 08/12) */}
             {appointment?.status !== 'completed' && (

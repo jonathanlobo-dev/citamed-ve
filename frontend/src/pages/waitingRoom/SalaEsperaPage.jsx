@@ -18,7 +18,8 @@ import {
   CheckCircle,
   User,
   MapPin,
-  Armchair
+  Armchair,
+  Search
 } from 'lucide-react';
 import Navbar from '../../components/common/Navbar/Navbar';
 import appointmentService from '../../services/appointmentService';
@@ -66,55 +67,31 @@ const SalaEsperaPage = () => {
   const getStatusBadge = (status) => {
     const configs = {
       pending: { label: 'Por confirmar', color: 'bg-amber-100 text-amber-800', icon: AlertCircle },
-      scheduled: { label: 'Programada', color: 'bg-blue-100 text-blue-800', icon: Calendar },
-      confirmed: { label: 'Confirmada', color: 'bg-green-100 text-green-800', icon: CheckCircle },
-      in_progress: { label: 'En Curso', color: 'bg-teal-100 text-teal-800', icon: Clock }
+      scheduled: { label: 'Confirmada', color: 'bg-[#E6F4F1] text-[#0F766E]', icon: Calendar },
+      confirmed: { label: 'Confirmada', color: 'bg-[#E6F4F1] text-[#0F766E]', icon: CheckCircle },
+      in_progress: { label: 'En consulta', color: 'bg-teal-100 text-teal-800', icon: Clock }
     };
     return configs[status] || configs.scheduled;
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-teal-50">
+    <div className="min-h-screen bg-[#F2F6F8]">
       <Navbar />
 
-      {/* Hero Section */}
-      <section className="relative overflow-hidden bg-gradient-to-r from-[#0B2D4A] to-[#0F766E] py-16">
-        <div className="absolute inset-0 opacity-20">
-          <div className="absolute inset-0" style={{
-            backgroundImage: 'radial-gradient(circle at 20% 80%, rgba(255,255,255,0.3) 0%, transparent 50%)',
-          }} />
-        </div>
-
-        <div className="container mx-auto px-4 relative">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="text-center"
-          >
-            <div className="flex justify-center mb-6">
-              <div className="w-20 h-20 bg-white/20 backdrop-blur rounded-2xl flex items-center justify-center">
-                <Armchair className="w-10 h-10 text-white" />
-              </div>
-            </div>
-            <h1 className="text-4xl md:text-5xl font-black text-white mb-4">
-              Sala de Espera Virtual
-            </h1>
-            <p className="text-xl text-white/90 max-w-2xl mx-auto">
-              Visualiza tu turno en tiempo real. Sin filas, sin esperas innecesarias.
-            </p>
-          </motion.div>
-        </div>
-
-        <div className="absolute bottom-0 left-0 right-0">
-          <svg viewBox="0 0 1440 100" fill="none" className="w-full">
-            <path d="M0 100L1440 100L1440 0C1200 80 720 80 0 0L0 100Z" fill="white" fillOpacity="0.1"/>
-          </svg>
+      {/* Franja azul (diseño REV1 de Nacho, pantalla 12) */}
+      <section className="bg-gradient-to-b from-[#0B2D4A] to-[#071C2E] text-white">
+        <div className="max-w-3xl mx-auto px-5 pt-7 pb-7 text-center">
+          <div className="mx-auto w-14 h-14 rounded-2xl bg-[#0F766E]/60 flex items-center justify-center">
+            <Armchair className="w-7 h-7 text-[#5EEAD4]" />
+          </div>
+          <h1 className="mt-4 text-3xl font-extrabold">Sala de espera</h1>
+          <p className="mt-1 text-white/75">Sigue tu turno en vivo desde el teléfono.</p>
         </div>
       </section>
 
       {/* Contenido Principal */}
-      <section className="py-12 -mt-8 relative z-10">
-        <div className="container mx-auto px-4 max-w-4xl">
+      <section className="py-5">
+        <div className="max-w-3xl mx-auto px-5">
 
           {/* Loading */}
           {loading && (
@@ -145,31 +122,30 @@ const SalaEsperaPage = () => {
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="bg-white rounded-2xl shadow-xl p-12 text-center"
+              className="bg-white rounded-2xl shadow-sm p-6 text-center"
             >
-              <div className="w-24 h-24 bg-teal-100 rounded-full flex items-center justify-center mx-auto mb-6">
-                <Calendar className="w-12 h-12 text-teal-500" />
+              <div className="w-12 h-12 bg-[#E6F4F1] rounded-xl flex items-center justify-center mx-auto mb-4">
+                <Calendar className="w-6 h-6 text-[#0F766E]" />
               </div>
-              <h2 className="text-2xl font-bold text-gray-800 mb-3">
-                No tienes citas para hoy
+              <h2 className="text-xl font-extrabold text-[#0B2D4A] mb-2">
+                No tienes citas hoy
               </h2>
-              <p className="text-gray-600 mb-8 max-w-md mx-auto">
-                El día de tu cita, aquí verás tu turno y cuántas personas tienes delante, en vivo.
+              <p className="text-sm text-slate-600 mb-5 max-w-md mx-auto">
+                Cuando tengas una cita para hoy, aquí verás tu turno y cuántas personas tienes delante.
               </p>
 
-              <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <div className="flex flex-col gap-2">
                 <button
                   onClick={() => navigate('/directorio')}
-                  className="px-6 py-3 bg-[#0F766E] text-white rounded-xl font-semibold hover:bg-[#0B5F59] transition flex items-center justify-center gap-2"
+                  className="w-full py-3.5 bg-[#0F766E] text-white rounded-2xl font-bold hover:bg-[#0B5F59] transition flex items-center justify-center gap-2"
                 >
-                  <User className="w-5 h-5" />
+                  <Search className="w-5 h-5" />
                   Buscar médico
                 </button>
                 <button
                   onClick={() => navigate('/paciente/mis-citas')}
-                  className="px-6 py-3 border border-slate-300 text-[#0B2D4A] rounded-xl font-semibold hover:bg-slate-50 transition flex items-center justify-center gap-2"
+                  className="w-full py-3.5 border border-slate-300 text-[#0B2D4A] rounded-2xl font-bold hover:bg-slate-50 transition flex items-center justify-center gap-2"
                 >
-                  <Calendar className="w-5 h-5" />
                   Ver mis citas
                 </button>
               </div>
@@ -178,10 +154,10 @@ const SalaEsperaPage = () => {
 
           {/* Citas de hoy */}
           {!loading && !error && appointments.length > 0 && (
-            <div className="space-y-6">
-              <div className="text-center mb-8">
-                <h2 className="text-2xl font-bold text-gray-800">
-                  Tus Citas de Hoy
+            <div className="space-y-3">
+              <div className="mb-2">
+                <h2 className="text-xl font-extrabold text-[#0B2D4A]">
+                  Tus citas de hoy
                 </h2>
                 <p className="text-gray-600">
                   Selecciona una cita para entrar a la sala de espera
@@ -198,13 +174,13 @@ const SalaEsperaPage = () => {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: index * 0.1 }}
-                    className="bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-100 hover:shadow-xl transition-all"
+                    className="bg-white rounded-2xl shadow-sm overflow-hidden"
                   >
                     <div className="p-6">
                       <div className="flex flex-wrap items-start justify-between gap-4 mb-4">
                         {/* Info del Doctor */}
                         <div className="flex items-center gap-4">
-                          <div className="w-16 h-16 bg-gradient-to-br from-[#0B2D4A] to-[#0F766E] rounded-full flex items-center justify-center text-white text-xl font-bold">
+                          <div className="w-14 h-14 bg-[#0B2D4A] rounded-full flex items-center justify-center text-white text-xl font-bold">
                             {appointment.doctor?.firstName?.[0] || 'D'}
                             {appointment.doctor?.lastName?.[0] || 'R'}
                           </div>
@@ -213,7 +189,7 @@ const SalaEsperaPage = () => {
                               {doctorTitle(appointment.doctor?.gender)} {appointment.doctor?.firstName} {appointment.doctor?.lastName}
                             </h3>
                             <p className="text-gray-500">
-                              {appointment.doctorProfile?.specialty?.name || 'Medicina General'}
+                              {appointment.doctorProfile?.specialty?.name || 'Medicina general'}
                             </p>
                           </div>
                         </div>
@@ -259,7 +235,7 @@ const SalaEsperaPage = () => {
                         className="w-full py-4 bg-[#0F766E] text-white rounded-xl font-bold text-lg hover:bg-[#0B5F59] transition-all flex items-center justify-center gap-3 shadow-lg"
                       >
                         <Armchair className="w-6 h-6" />
-                        Entrar a Sala de Espera
+                        Entrar a la sala
                         <ChevronRight className="w-5 h-5" />
                       </button>
                       )}
@@ -269,8 +245,8 @@ const SalaEsperaPage = () => {
               })}
 
               {/* Info adicional */}
-              <div className="bg-teal-50 rounded-xl p-6 text-center">
-                <p className="text-teal-800">
+              <div className="rounded-2xl bg-[#E6F4F1] p-4 text-center">
+                <p className="text-sm text-[#0B5F59]">
                   <strong>Consejo:</strong> Entra a la sala de espera 15 minutos antes de tu cita
                   para asegurar tu lugar en la cola virtual.
                 </p>

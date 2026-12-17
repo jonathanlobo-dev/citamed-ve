@@ -129,7 +129,7 @@ function Navbar() {
         </div>
       </header>
     )}
-    <nav className={`${isPatient ? 'hidden md:block ' : ''}${mobileMenuOpen ? 'bg-white' : 'bg-white/90'} backdrop-blur border-b border-slate-200 sticky z-50`} style={{ top: 'var(--patient-top-h, 0px)' }}>
+    <nav className={`${isPatient ? 'hidden md:block ' : ''}bg-[#0B2D4A] text-white sticky z-50`} style={{ top: 'var(--patient-top-h, 0px)' }}>
       <div className="container mx-auto px-4 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* LOGO */}
@@ -138,7 +138,7 @@ function Navbar() {
             className="flex items-center cursor-pointer hover:opacity-80 transition-opacity"
           >
 <h1 className="flex items-baseline">
-              <BrandLogo />
+              <BrandLogo variant="negativo" />
               <span
                 className="sr-only text-[10px] font-mono font-medium text-gray-400 opacity-60 hover:opacity-100 transition-opacity cursor-default tracking-wider select-none"
                 title={`CitaMed v${typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '0.4.0'} · Commit #${typeof __COMMIT_HASH__ !== 'undefined' ? __COMMIT_HASH__ : 'f7ab5f4'}`}
@@ -159,7 +159,7 @@ function Navbar() {
                   onChange={(e) => setSearchQuery(e.target.value)}
                   onFocus={() => searchResults && setShowSearchDropdown(true)}
                   placeholder="Buscar médicos, especialidades, ciudades..."
-                  className="w-full pl-12 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary focus:bg-white transition-all"
+                  className="w-full pl-12 pr-4 py-2.5 bg-white border border-white rounded-full text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#00BFA6]/60 transition-all"
                 />
                 {searchLoading && (
                   <div className="absolute right-4 top-1/2 -translate-y-1/2">
@@ -273,7 +273,7 @@ function Navbar() {
                 key={item.label}
                 onClick={item.action}
                 title={item.label}
-                className="flex items-center gap-2 px-3 py-2 text-gray-700 hover:text-primary hover:bg-gray-50 rounded-lg transition-colors font-medium text-sm"
+                className="flex items-center gap-2 px-3 py-2 text-white/80 hover:text-white hover:bg-white/10 rounded-lg transition-colors font-medium text-sm"
               >
                 {item.icon}
                 <span className="hidden xl:inline">{item.label}</span>
@@ -285,14 +285,14 @@ function Navbar() {
           <div className="hidden lg:flex items-center gap-3">
             {user ? (
               <>
-                <div className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-primary/10 to-secondary/10 rounded-full border border-primary/20">
-                  <User className="w-5 h-5 text-primary" />
+                <div className="flex items-center gap-2 px-4 py-2 bg-white/10 rounded-full">
+                  <User className="w-5 h-5 text-[#00BFA6]" />
                   <div className="flex flex-col">
-                    <span className="text-sm font-bold text-gray-900">
+                    <span className="text-sm font-bold text-white">
                       {user.role === 'doctor' ? `${doctorTitle(user.gender)} ` : ''}
                       {fullName.split(' ')[0]}
                     </span>
-                    <span className="text-xs text-gray-500 capitalize">
+                    <span className="text-xs text-white/60 capitalize">
                       {user.role === 'doctor'
                         ? 'Médico'
                         : user.role === 'patient'
@@ -317,16 +317,18 @@ function Navbar() {
                 ) : (
                   <Button
                     variant="outline"
+                    className="!text-white !border-white/30 hover:!bg-white/10"
                     size="sm"
                     icon={<Calendar className="w-4 h-4" />}
                     onClick={() => navigate(user.role === 'assistant' ? '/asistente' : user.role === 'doctor' ? '/medico/dashboard' : '/dashboard')}
                   >
-                    <span className="hidden xl:inline">Dashboard</span>
+                    <span className="hidden xl:inline">Inicio</span>
                   </Button>
                 )}
                 {canInstall && (
                   <Button
                     variant="outline"
+                    className="!text-white !border-white/30 hover:!bg-white/10"
                     size="sm"
                     icon={<Download className="w-4 h-4" />}
                     onClick={install}
@@ -336,6 +338,7 @@ function Navbar() {
                 )}
                 <Button
                   variant="ghost"
+                  className="!text-white/85 hover:!bg-white/10"
                   size="sm"
                   icon={<UserCog className="w-4 h-4" />}
                   onClick={() => navigate('/cuenta')}
@@ -344,6 +347,7 @@ function Navbar() {
                 </Button>
                 <Button
                   variant="ghost"
+                  className="!text-white/85 hover:!bg-white/10"
                   size="sm"
                   icon={<LogOut className="w-4 h-4" />}
                   onClick={handleLogout}
@@ -357,14 +361,14 @@ function Navbar() {
                 <button
                   type="button"
                   onClick={() => goToApp(navigate, '/login')}
-                  className="text-sm font-semibold px-4 py-2 rounded-xl border border-slate-300 text-slate-900 hover:border-teal-500"
+                  className="text-sm font-semibold px-4 py-2 rounded-xl border border-white/30 text-white hover:border-white"
                 >
                   Iniciar sesión
                 </button>
                 <button
                   type="button"
                   onClick={() => goToApp(navigate, '/registro')}
-                  className="text-sm font-semibold px-4 py-2 rounded-xl bg-primary text-white hover:opacity-90"
+                  className="text-sm font-semibold px-4 py-2 rounded-xl bg-[#0F766E] text-white hover:bg-[#0B5F59]"
                 >
                   Crear cuenta
                 </button>
@@ -375,12 +379,12 @@ function Navbar() {
           {/* MOBILE MENU BUTTON */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="lg:hidden p-2 rounded-lg hover:bg-gray-100 transition-colors"
+            className="lg:hidden p-2 rounded-lg hover:bg-white/10 transition-colors"
           >
             {mobileMenuOpen ? (
-              <X className="w-6 h-6 text-gray-700" />
+              <X className="w-6 h-6 text-white" />
             ) : (
-              <Menu className="w-6 h-6 text-gray-700" />
+              <Menu className="w-6 h-6 text-white" />
             )}
           </button>
         </div>
@@ -394,7 +398,7 @@ function Navbar() {
             onClick={() => setMobileMenuOpen(false)}
             aria-hidden="true"
           />
-          <div className="lg:hidden pb-4 border-t border-gray-200 mt-2 bg-white max-h-[calc(100dvh-5rem)] overflow-y-auto">
+          <div className="lg:hidden pb-4 -mx-4 px-4 text-slate-900 bg-white max-h-[calc(100dvh-5rem)] overflow-y-auto">
             <div className="flex flex-col gap-2 pt-4">
               {/* MOBILE SEARCH BAR */}
               <div className="px-4 pb-4">
