@@ -254,7 +254,7 @@ const DoctorReputationPage = () => {
                         <TrendingUp className={`w-5 h-5 ${
                           progress.insights.trend.direction === 'declining' ? 'rotate-180' : ''
                         }`} />
-                        {progress.insights.trend.recentAverage?.toFixed(1) || 'N/A'}
+                        {progress.insights.trend.recentAverage ? es1(progress.insights.trend.recentAverage) : '—'}
                       </div>
                       <span className="text-sm text-gray-500">
                         basado en {progress.insights.trend.recentCount} reseñas
