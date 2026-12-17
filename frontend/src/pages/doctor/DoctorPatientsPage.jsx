@@ -15,6 +15,7 @@ import {
   FileText,
   FileSpreadsheet
 } from 'lucide-react';
+import { formatTime12 } from '../../utils/appointmentLabels';
 import Navbar from '../../components/common/Navbar/Navbar';
 import clinicalRecordService from '../../services/clinicalRecordService';
 import { FEATURES } from '../../config/features';
@@ -114,79 +115,57 @@ export default function DoctorPatientsPage() {
     }
   };
 
+  const todayStr = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Caracas' }).format(new Date());
+  // «próxima: hoy 1:15 pm», «última: 14/12» o «sin consultas» (diseño REV1)
+  const visitLabel = (patient) => {
+    const next = patient.nextAppointment;
+    if (next?.date) {
+      const when = next.date === todayStr ? 'hoy' : formatDate(next.date).slice(0, 5);
+      return `próxima: ${when}${next.time ? ` ${formatTime12(next.time)}` : ''}`;
+    }
+    if (patient.lastConsultation?.date) return `última: ${formatDate(patient.lastConsultation.date).slice(0, 5)}`;
+    return 'sin consultas';
+  };
+
   return (
     <div className="doctor-patients-page">
       <Navbar />
 
-      <main className="doctor-patients-container">
-        {/* Encabezado */}
-        <header className="doctor-patients-header">
-          <div className="doctor-patients-header-info">
-            <div className="doctor-patients-title-row flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 w-full">
-              <div className="flex items-center gap-3">
-                <div className="doctor-patients-icon-wrap">
-                  <Users className="w-6 h-6 text-primary" />
-                </div>
-                <div>
-                  <h1 className="doctor-patients-title">Mis Pacientes</h1>
-                  <p className="doctor-patients-subtitle">
-                    Directorio de pacientes con consultas o citas programadas contigo en CitaMed
-                  </p>
-                </div>
-              </div>
-              <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
-                {FEATURES.excelImport && (
-                  <button
-                    type="button"
-                    onClick={() => setDrawerImportOpen(true)}
-                    className="inline-flex items-center justify-center gap-2 px-3.5 py-2 bg-emerald-600 text-white font-semibold text-sm rounded-lg hover:bg-emerald-700 transition shadow-sm"
-                  >
-                    <FileSpreadsheet className="w-4 h-4" />
-                    <span>Importar desde Excel</span>
-                  </button>
-                )}
-                <Link
-                  to="/medico/consulta/nueva"
-                  className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-primary text-white font-semibold text-sm rounded-lg hover:bg-primary/90 transition shadow-sm"
-                >
-                  <Plus className="w-4 h-4" />
-                  Nueva consulta
-                </Link>
-              </div>
-            </div>
-          </div>
-
-          {/* Buscador */}
-          <div className="doctor-patients-search-bar">
-            <div className="doctor-patients-search-input-wrap">
-              <Search className="doctor-patients-search-icon" />
-              <input
-                type="text"
-                className="doctor-patients-search-input"
-                placeholder="Buscar por nombre, apellido o cédula..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                aria-label="Buscar pacientes"
-              />
-              {search && (
-                <button
-                  type="button"
-                  className="doctor-patients-search-clear"
-                  onClick={() => setSearch('')}
-                  aria-label="Limpiar búsqueda"
-                >
-                  &times;
-                </button>
-              )}
-            </div>
-            {!loading && (
-              <span className="doctor-patients-count-badge">
-                {pagination.total} {pagination.total === 1 ? 'paciente' : 'pacientes'}
-              </span>
+      {/* Franja azul (diseño REV1 de Nacho, pantalla 23) */}
+      <section className="bg-gradient-to-b from-[#0B2D4A] to-[#071C2E] text-white">
+        <div className="max-w-3xl mx-auto px-5 pt-6 pb-6">
+          <p className="text-xs font-bold uppercase tracking-[0.15em] text-[#00BFA6]">Mis pacientes</p>
+          <h1 className="mt-1 text-3xl font-extrabold leading-tight">
+            {loading ? 'Mis pacientes' : `${pagination.total} ${pagination.total === 1 ? 'paciente' : 'pacientes'}`}
+          </h1>
+          <div className="relative mt-4">
+            <Search className="w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              className="w-full rounded-2xl bg-white py-3.5 pl-12 pr-10 text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#00BFA6]"
+              placeholder="Nombre, apellido o cédula"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              aria-label="Buscar pacientes"
+            />
+            {search && (
+              <button type="button" onClick={() => setSearch('')} aria-label="Limpiar búsqueda" className="absolute right-3 top-1/2 -translate-y-1/2 px-2 text-xl text-slate-400">&times;</button>
             )}
           </div>
-        </header>
+          <div className={`mt-3 grid gap-2 ${FEATURES.excelImport ? 'grid-cols-2' : 'grid-cols-1'}`}>
+            <Link to="/medico/consulta/nueva" className="rounded-2xl bg-[#0F766E] py-3 text-center font-bold hover:bg-[#0B5F59]">
+              + Nueva consulta
+            </Link>
+            {FEATURES.excelImport && (
+              <button type="button" onClick={() => setDrawerImportOpen(true)} className="rounded-2xl border border-white/30 py-3 font-bold hover:bg-white/10">
+                Importar Excel
+              </button>
+            )}
+          </div>
+        </div>
+      </section>
 
+      <main className="max-w-3xl mx-auto px-5 py-4">
         {/* Mensaje de error */}
         {error && (
           <div className="doctor-patients-error">
@@ -213,100 +192,26 @@ export default function DoctorPatientsPage() {
         {/* Lista de pacientes */}
         {!loading && !error && patients.length > 0 && (
           <>
-            <div className="doctor-patients-list">
+            <div className="space-y-2">
               {patients.map((patient) => {
                 const initials = `${patient.firstName?.[0] || ''}${patient.lastName?.[0] || ''}`.toUpperCase() || 'P';
 
                 return (
-                  <div
+                  <button
                     key={patient.id}
-                    className="doctor-patient-card"
+                    type="button"
                     onClick={() => navigate(`/medico/pacientes/${patient.id}`)}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        navigate(`/medico/pacientes/${patient.id}`);
-                      }
-                    }}
+                    className="w-full text-left bg-white rounded-2xl shadow-sm px-4 py-3 flex items-center gap-3"
                   >
-                    <div className="doctor-patient-avatar">{initials}</div>
-
-                    <div className="doctor-patient-main">
-                      <div className="doctor-patient-primary">
-                        <h2 className="doctor-patient-name">{patient.fullName}</h2>
-                        <div className="doctor-patient-meta">
-                          <span className="doctor-patient-id-badge">
-                            C.I. {patient.identificationNumber || 'No registrada'}
-                          </span>
-                          <span className="doctor-patient-age">
-                            {patient.age || 'Edad no reg.'}
-                          </span>
-                          {patient.bloodType && patient.bloodType !== 'unknown' && (
-                            <span className="doctor-patient-blood">
-                              GS: {patient.bloodType}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-
-                      <div className="doctor-patient-history-grid">
-                        <div className="doctor-patient-history-item">
-                          <span className="doctor-patient-history-label">
-                            <FileText className="w-3.5 h-3.5 mr-1 text-slate-400" />
-                            Última consulta:
-                          </span>
-                          <span className="doctor-patient-history-val">
-                            {patient.lastConsultation ? (
-                              <>
-                                <strong>{formatDate(patient.lastConsultation.date)}</strong>
-                                {patient.lastConsultation.diagnosis && (
-                                  <span className="doctor-patient-diag">
-                                    {' '}
-                                    · {patient.lastConsultation.diagnosis}
-                                  </span>
-                                )}
-                              </>
-                            ) : (
-                              <span className="text-slate-400 italic">Sin consultas previas</span>
-                            )}
-                          </span>
-                        </div>
-
-                        <div className="doctor-patient-history-item">
-                          <span className="doctor-patient-history-label">
-                            <Calendar className="w-3.5 h-3.5 mr-1 text-teal-600" />
-                            Próxima cita:
-                          </span>
-                          <span className="doctor-patient-history-val">
-                            {patient.nextAppointment ? (
-                              <span className="text-teal-700 font-medium">
-                                {formatDate(patient.nextAppointment.date)} a las{' '}
-                                {patient.nextAppointment.time?.slice(0, 5)}
-                              </span>
-                            ) : (
-                              <span className="text-slate-400">No programada</span>
-                            )}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="doctor-patient-action">
-                      <button
-                        type="button"
-                        className="doctor-patient-view-btn"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          navigate(`/medico/pacientes/${patient.id}`);
-                        }}
-                      >
-                        <span>Ver ficha</span>
-                        <ArrowRight className="w-4 h-4 ml-1" />
-                      </button>
-                    </div>
-                  </div>
+                    <span className="w-11 h-11 shrink-0 rounded-full bg-[#E6F4F1] text-[#0F766E] font-extrabold flex items-center justify-center">{initials}</span>
+                    <span className="flex-1 min-w-0">
+                      <span className="block font-bold text-[#0B2D4A] truncate">{patient.fullName}</span>
+                      <span className="block text-sm text-slate-500">
+                        {[patient.identificationNumber, patient.age, visitLabel(patient)].filter(Boolean).join(' · ')}
+                      </span>
+                    </span>
+                    <ChevronRight className="w-5 h-5 text-slate-400 shrink-0" />
+                  </button>
                 );
               })}
             </div>
@@ -380,7 +285,7 @@ export default function DoctorPatientsPage() {
                 onClick={() => navigate('/medico/sala-espera')}
               >
                 <Clock className="w-4 h-4 mr-2" />
-                Ir a la Sala de Espera
+                Ir a la sala de espera
               </button>
               <button
                 type="button"
@@ -388,7 +293,7 @@ export default function DoctorPatientsPage() {
                 onClick={() => navigate('/medico/agenda')}
               >
                 <Calendar className="w-4 h-4 mr-2" />
-                Ver mi Agenda
+                Ver mi agenda
               </button>
             </div>
           </div>

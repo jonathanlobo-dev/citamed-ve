@@ -50,6 +50,26 @@ const GENDER_LABELS = { masculino: 'Masculino', femenino: 'Femenino', otro: 'Otr
 // Lazy loading de Recharts
 const EvolutionCharts = lazy(() => import('../../components/clinical/EvolutionCharts'));
 
+// Signos vitales con coma decimal (diseño REV1): solo los que existen
+const decimalEs = (v) => String(v).replace('.', ',');
+function vitalTiles(v) {
+  const out = [];
+  if (v.systolic && v.diastolic) out.push(['Tensión', `${v.systolic}/${v.diastolic}`]);
+  if (v.heartRate) out.push(['Pulso', `${v.heartRate} lpm`]);
+  if (v.temperature) out.push(['Temp.', `${decimalEs(v.temperature)} °C`]);
+  if (v.oxygenSaturation) out.push(['SatO₂', `${v.oxygenSaturation} %`]);
+  if (v.weightKg) out.push(['Peso', `${decimalEs(v.weightKg)} kg`]);
+  if (v.heightCm) out.push(['Talla', `${v.heightCm} cm`]);
+  if (v.bmi) out.push(['IMC', decimalEs(v.bmi)]);
+  if (v.glucose) out.push(['Glucemia', `${v.glucose} mg/dL`]);
+  return out;
+}
+const SHORT_MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const shortDayMonth = (ymd) => {
+  const [, m, d] = String(ymd || '').slice(0, 10).split('-');
+  return m && d ? `${Number(d)} ${SHORT_MONTHS[Number(m) - 1]}` : '';
+};
+
 export default function PatientRecordPage() {
   const { patientId } = useParams();
   const navigate = useNavigate();
@@ -416,7 +436,7 @@ export default function PatientRecordPage() {
   // Render caso 403 Forbidden
   if (forbidden) {
     return (
-      <div className="patient-record-page">
+      <div className="patient-record-page bg-[#F2F6F8]">
         <Navbar />
         <main className="patient-record-container">
           <div className="patient-record-forbidden">
@@ -490,99 +510,64 @@ export default function PatientRecordPage() {
     <div className="patient-record-page">
       <Navbar />
 
-      <main className="patient-record-container">
-        {/* Barra superior de navegación */}
-        <div className="patient-record-topbar">
-          <button
-            type="button"
-            className="patient-record-back-btn"
-            onClick={() => navigate('/medico/pacientes')}
-          >
-            <ArrowLeft className="w-4 h-4 mr-1.5" />
-            Mis Pacientes
+      {/* Franja azul (diseño REV1 de Nacho, pantalla 24): datos en chips y el botón grande */}
+      <section className="bg-gradient-to-b from-[#0B2D4A] to-[#071C2E] text-white">
+        <div className="max-w-3xl mx-auto px-5 pt-4 pb-6">
+          <button type="button" onClick={() => navigate('/medico/pacientes')} className="flex items-center gap-1.5 text-sm text-white/70 hover:text-white">
+            <ArrowLeft className="w-4 h-4" /> Mis pacientes
           </button>
-          <div className="patient-record-topbar-actions">
-            <button
-              type="button"
-              className="patient-record-btn-secondary"
-              style={{ backgroundColor: 'var(--primary, #0284c7)', color: '#fff', borderColor: 'var(--primary, #0284c7)' }}
-              onClick={() => navigate(`/medico/consulta/nueva?patientId=${patientId}`)}
-            >
-              <Plus className="w-4 h-4 mr-1.5" />
-              Nueva consulta
-            </button>
-            <button
-              type="button"
-              className="patient-record-btn-secondary"
-              onClick={() => navigate('/medico/agenda')}
-            >
-              <Calendar className="w-4 h-4 mr-1.5 text-teal-600" />
-              Agendar consulta
-            </button>
-          </div>
-        </div>
-
-        {/* Encabezado del paciente */}
-        <header className="patient-record-header-card">
-          <div className="patient-record-header-main">
-            <div className="patient-record-avatar">
+          <div className="mt-3 flex items-center gap-4">
+            <span className="w-16 h-16 shrink-0 rounded-full bg-[#0F766E] text-2xl font-extrabold flex items-center justify-center">
               {`${patient.firstName?.[0] || ''}${patient.lastName?.[0] || ''}`.toUpperCase() || 'P'}
-            </div>
-            <div className="patient-record-header-details">
-              <div className="patient-record-name-row">
-                <h1 className="patient-record-name">{patient.fullName}</h1>
-                <span className="patient-record-id-chip">
-                  C.I. {patient.identificationNumber || 'No registrada'}
-                </span>
-                {GENDER_LABELS[patient.gender] && (
-                  <span className="patient-record-gender-chip">
-                    {GENDER_LABELS[patient.gender]}
-                  </span>
-                )}
-                {patient.bloodType && patient.bloodType !== 'unknown' && (
-                  <span className="patient-record-blood-chip">
-                    Grupo: {patient.bloodType}
-                  </span>
-                )}
-              </div>
-
-              <div className="patient-record-demographics">
-                <span>{patient.age || 'Edad no registrada'}</span>
-                {patient.phone && <span>· Tel: {patient.phone}</span>}
-                {patient.email && !/@sin-correo.citamed.ve$/i.test(patient.email) && <span>· {patient.email}</span>}
-              </div>
-
-              {/* Alergias como chips rojos */}
-              <div className="patient-record-allergies-row">
-                <span className="patient-record-allergies-label">
-                  <AlertTriangle className="w-3.5 h-3.5 mr-1 text-rose-600" />
-                  Alergias:
-                </span>
-                {allergies.length > 0 ? (
-                  allergies.map((alg) => (
-                    <span
-                      key={alg.id}
-                      className="patient-record-allergy-chip"
-                      title={alg.reaction ? `Reacción: ${alg.reaction}` : 'Alergia registrada'}
-                    >
-                      {alg.allergen}
-                      {alg.severity && alg.severity !== 'mild' && (
-                        <span className="text-[10px] font-bold uppercase ml-1 opacity-80">
-                          ({labelOf(SEVERITY_LABELS, alg.severity).toLowerCase()})
-                        </span>
-                      )}
-                    </span>
-                  ))
-                ) : (
-                  <span className="text-xs text-slate-500 italic">
-                    Sin alergias conocidas registradas
-                  </span>
-                )}
-              </div>
+            </span>
+            <div className="min-w-0">
+              <h1 className="text-2xl font-extrabold leading-tight">{patient.fullName}</h1>
+              <p className="text-white/75">
+                {[patient.age, patient.identificationNumber, patient.bloodType && patient.bloodType !== 'unknown' ? patient.bloodType : null, GENDER_LABELS[patient.gender]].filter(Boolean).join(' · ')}
+              </p>
             </div>
           </div>
-        </header>
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {allergies.length > 0 ? (
+              allergies.map((alg) => (
+                <span key={alg.id} title={alg.reaction ? `Reacción: ${alg.reaction}` : 'Alergia registrada'} className="inline-flex items-center gap-1 rounded-full bg-red-500/25 px-3 py-1 text-sm font-semibold text-red-100">
+                  <AlertTriangle className="w-3.5 h-3.5" />
+                  {alg.allergen}
+                  {alg.severity && alg.severity !== 'mild' ? ` (${labelOf(SEVERITY_LABELS, alg.severity).toLowerCase()})` : ''}
+                </span>
+              ))
+            ) : (
+              <span className="rounded-full bg-emerald-500/20 px-3 py-1 text-sm font-semibold text-emerald-200">Sin alergias conocidas</span>
+            )}
+            <span className="rounded-full bg-white/10 px-3 py-1 text-sm font-semibold">
+              {consultations.length === 1 ? '1 consulta' : `${consultations.length} consultas`}
+            </span>
+          </div>
+          <div className="mt-4 grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => navigate(`/medico/consulta/nueva?patientId=${patientId}`)}
+              className="rounded-2xl bg-[#0F766E] py-3.5 font-bold hover:bg-[#0B5F59]"
+            >
+              Iniciar consulta
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate('/medico/agenda')}
+              className="rounded-2xl border border-white/30 py-3.5 font-bold hover:bg-white/10"
+            >
+              Agendar
+            </button>
+          </div>
+          {(patient.phone || (patient.email && !/@sin-correo.citamed.ve$/i.test(patient.email))) && (
+            <p className="mt-3 text-xs text-white/60">
+              {[patient.phone, patient.email && !/@sin-correo.citamed.ve$/i.test(patient.email) ? patient.email : null].filter(Boolean).join(' · ')}
+            </p>
+          )}
+        </div>
+      </section>
 
+      <main className="patient-record-container">
         {/* Pestañas de navegación */}
         <nav className="patient-record-tabs-nav">
           <button
@@ -642,6 +627,26 @@ export default function PatientRecordPage() {
         </nav>
 
         {/* CONTENIDO DE PESTAÑAS */}
+
+        {activeTab === 'resumen' && (
+          <section className="mb-4">
+            <h2 className="mb-2 font-extrabold text-[#0B2D4A]">
+              Últimos signos{lastConsultation ? ` · ${shortDayMonth(lastConsultation.appointmentDate)}` : ''}
+            </h2>
+            {latestVitals && vitalTiles(latestVitals).length > 0 ? (
+              <div className="grid grid-cols-3 gap-2">
+                {vitalTiles(latestVitals).map(([label, value]) => (
+                  <div key={label} className="rounded-2xl bg-white shadow-sm px-3 py-2.5">
+                    <p className="text-xs text-slate-500">{label}</p>
+                    <p className="text-lg font-extrabold text-[#0B2D4A] leading-tight">{value}</p>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="rounded-2xl bg-white shadow-sm p-4 text-center text-sm text-slate-500">Aún no hay signos vitales registrados.</p>
+            )}
+          </section>
+        )}
 
         {/* 1. RESUMEN */}
         {activeTab === 'resumen' && (
@@ -771,87 +776,6 @@ export default function PatientRecordPage() {
               )}
             </section>
 
-            {/* Últimos Signos Vitales */}
-            <section className="patient-record-card">
-              <div className="patient-record-card-header">
-                <div className="flex items-center gap-2">
-                  <Heart className="w-5 h-5 text-teal-600" />
-                  <h2 className="text-base font-bold text-slate-800">Últimos Signos Vitales</h2>
-                </div>
-                {lastConsultation && (
-                  <span className="text-xs text-slate-500 font-medium">
-                    {formatDate(lastConsultation.appointmentDate)}
-                  </span>
-                )}
-              </div>
-
-              {latestVitals ? (
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4">
-                  <div className="patient-vital-tile">
-                    <span className="patient-vital-label">Tensión Arterial</span>
-                    <span className="patient-vital-value">
-                      {latestVitals.systolic && latestVitals.diastolic
-                        ? `${latestVitals.systolic}/${latestVitals.diastolic}`
-                        : 'N/A'}{' '}
-                      <small className="text-xs text-slate-400">mmHg</small>
-                    </span>
-                  </div>
-                  <div className="patient-vital-tile">
-                    <span className="patient-vital-label">Frec. Cardíaca</span>
-                    <span className="patient-vital-value">
-                      {latestVitals.heartRate || 'N/A'}{' '}
-                      <small className="text-xs text-slate-400">lpm</small>
-                    </span>
-                  </div>
-                  <div className="patient-vital-tile">
-                    <span className="patient-vital-label">Temperatura</span>
-                    <span className="patient-vital-value">
-                      {latestVitals.temperature || 'N/A'}{' '}
-                      <small className="text-xs text-slate-400">°C</small>
-                    </span>
-                  </div>
-                  <div className="patient-vital-tile">
-                    <span className="patient-vital-label">Saturación O₂</span>
-                    <span className="patient-vital-value">
-                      {latestVitals.oxygenSaturation || 'N/A'}{' '}
-                      <small className="text-xs text-slate-400">%</small>
-                    </span>
-                  </div>
-                  <div className="patient-vital-tile">
-                    <span className="patient-vital-label">Peso</span>
-                    <span className="patient-vital-value">
-                      {latestVitals.weightKg || 'N/A'}{' '}
-                      <small className="text-xs text-slate-400">kg</small>
-                    </span>
-                  </div>
-                  <div className="patient-vital-tile">
-                    <span className="patient-vital-label">Talla</span>
-                    <span className="patient-vital-value">
-                      {latestVitals.heightCm || 'N/A'}{' '}
-                      <small className="text-xs text-slate-400">cm</small>
-                    </span>
-                  </div>
-                  <div className="patient-vital-tile">
-                    <span className="patient-vital-label">IMC Calculado</span>
-                    <span className="patient-vital-value">
-                      {latestVitals.bmi || 'N/A'}{' '}
-                      <small className="text-xs text-slate-400">kg/m²</small>
-                    </span>
-                  </div>
-                  <div className="patient-vital-tile">
-                    <span className="patient-vital-label">Glucemia</span>
-                    <span className="patient-vital-value">
-                      {latestVitals.glucose || 'N/A'}{' '}
-                      <small className="text-xs text-slate-400">mg/dL</small>
-                    </span>
-                  </div>
-                </div>
-              ) : (
-                <p className="text-xs text-slate-500 italic p-4 text-center">
-                  Aún no se han registrado signos vitales en consultas previas.
-                </p>
-              )}
-            </section>
           </div>
         )}
 

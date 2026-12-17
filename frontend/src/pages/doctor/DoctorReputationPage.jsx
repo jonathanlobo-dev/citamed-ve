@@ -45,15 +45,10 @@ const DoctorReputationPage = () => {
     reviews,
     progress,
     loading,
-    loadingStats,
     loadingReviews,
-    loadingProgress,
     submitting,
     levelName,
-    badgeClasses,
-    fetchMyStats,
     fetchMyReviews,
-    fetchReputationProgress,
     replyToReview,
     reviewsPagination,
     refreshAll
@@ -85,6 +80,17 @@ const DoctorReputationPage = () => {
     toast.success('Datos actualizados', { id: 'refresh' });
   };
 
+  // Nota con coma decimal
+  const es1 = (n) => (Number(n) || 0).toFixed(1).replace('.', ',');
+  // Consultas atendidas: el mayor entre el total guardado y el del progreso (DEF-44)
+  const attended = Math.max(Number(reputation?.totalAppointments) || 0, Number(progress?.progress?.appointments?.current) || 0);
+  const apt = progress?.progress?.appointments;
+  const levelBar = progress
+    ? (progress.isMaxLevel
+      ? { pct: 100, nextName: null }
+      : { pct: Math.min(100, Math.round((attended / (apt?.required || 51)) * 100)), required: apt?.required || 51, nextName: progress.nextLevelName || null })
+    : null;
+
   if (loading && !stats) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
@@ -97,93 +103,62 @@ const DoctorReputationPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-6 px-4 sm:px-6 lg:px-8 overflow-x-hidden">
-      <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900">Mi reputación</h1>
-            <p className="text-gray-600 mt-1">
-              Gestiona tus reseñas y sigue tu progreso
-            </p>
+    <div className="min-h-screen bg-[#F2F6F8] overflow-x-hidden">
+      {/* Franja azul (diseño REV1 de Nacho, pantalla 27): nota grande y barra al siguiente nivel */}
+      <section className="bg-gradient-to-b from-[#0B2D4A] to-[#071C2E] text-white">
+        <div className="max-w-3xl mx-auto px-5 pt-6 pb-6">
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-xs font-bold uppercase tracking-[0.15em] text-[#00BFA6]">Mi reputación</p>
+            <button
+              type="button"
+              onClick={handleRefresh}
+              disabled={submitting}
+              className="p-2 rounded-lg text-white/70 hover:text-white hover:bg-white/10 disabled:opacity-50"
+              aria-label="Actualizar"
+              title="Actualizar"
+            >
+              <RefreshCw className={`w-4 h-4 ${submitting ? 'animate-spin' : ''}`} />
+            </button>
           </div>
-
-          <button
-            onClick={handleRefresh}
-            disabled={submitting}
-            className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50"
-          >
-            <RefreshCw className={`w-4 h-4 ${submitting ? 'animate-spin' : ''}`} />
-            Actualizar
-          </button>
+          <div className="mt-1 flex items-center gap-3">
+            <span className="text-6xl font-extrabold leading-none">{es1(stats?.average)}</span>
+            <span className="text-2xl tracking-wide text-[#FF8A00]" aria-hidden="true">
+              {'★'.repeat(Math.round(stats?.average || 0))}<span className="text-white/20">{'★'.repeat(5 - Math.round(stats?.average || 0))}</span>
+            </span>
+          </div>
+          <p className="mt-2 text-white/80">
+            {(stats?.total || 0) === 1 ? '1 reseña' : `${stats?.total || 0} reseñas`}
+            {stats?.total > 0 && ` · el ${stats?.wouldRecommendPercent || 0} % te recomienda`}
+          </p>
+          {levelBar && (
+            <>
+              <div className="mt-4 flex items-center justify-between text-sm text-white/75">
+                <span>Nivel <strong className="text-white">{levelName}</strong></span>
+                {levelBar.nextName && <span>{levelBar.nextName} a las {levelBar.required} consultas</span>}
+              </div>
+              <div className="mt-1.5 h-2 rounded-full bg-white/15 overflow-hidden">
+                <div className="h-full rounded-full bg-[#00BFA6]" style={{ width: `${levelBar.pct}%` }} />
+              </div>
+            </>
+          )}
         </div>
+      </section>
 
-        {/* Tarjeta de Reputacion Principal */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
-          <div className="flex flex-col lg:flex-row gap-6">
-            {/* Nivel Actual */}
-            <div className="flex-1">
-              <div className="flex items-center gap-4 mb-4">
-                <div className={`w-16 h-16 rounded-full flex items-center justify-center ${badgeClasses.bg}`}>
-                  <Award className={`w-8 h-8 ${badgeClasses.text}`} />
-                </div>
-                <div>
-                  <p className="text-sm text-gray-500">Nivel Actual</p>
-                  <h2 className={`text-2xl font-bold ${badgeClasses.text}`}>
-                    {levelName}
-                  </h2>
-                </div>
-              </div>
-
-              {/* Progreso hacia siguiente nivel */}
-              {progress && progress.nextLevel && (
-                <ReputationProgress progress={progress} />
-              )}
+      <div className="max-w-3xl mx-auto px-5 py-5">
+        <div className="grid grid-cols-2 gap-2 mb-5">
+          {[
+            ['Consultas atendidas', String(attended), false],
+            ['Puntualidad', es1(stats?.dimensions?.punctuality), true],
+            ['Trato al paciente', es1(stats?.dimensions?.treatment), true],
+            ['Últimos 30 días', progress?.insights?.trend?.recentAverage ? es1(progress.insights.trend.recentAverage) : '—', false]
+          ].map(([label, value, star]) => (
+            <div key={label} className="rounded-2xl bg-white shadow-sm p-4">
+              <p className="text-sm text-slate-500">{label}</p>
+              <p className={`text-2xl font-extrabold ${star ? 'text-[#0F766E]' : 'text-[#0B2D4A]'}`}>
+                {value}{star && value !== '0,0' ? ' ★' : ''}
+              </p>
             </div>
-
-            {/* Stats Resumen */}
-            <div className="flex-1 grid grid-cols-2 gap-4">
-              <div className="bg-gray-50 rounded-lg p-4">
-                <div className="flex items-center gap-2 text-gray-500 mb-1">
-                  <Star className="w-4 h-4" />
-                  <span className="text-sm">Calificación promedio</span>
-                </div>
-                <p className="text-2xl font-bold text-gray-900">
-                  {stats?.average?.toFixed(1) || '0.0'}
-                </p>
-              </div>
-
-              <div className="bg-gray-50 rounded-lg p-4">
-                <div className="flex items-center gap-2 text-gray-500 mb-1">
-                  <MessageSquare className="w-4 h-4" />
-                  <span className="text-sm">Total de reseñas</span>
-                </div>
-                <p className="text-2xl font-bold text-gray-900">
-                  {stats?.total || 0}
-                </p>
-              </div>
-
-              <div className="bg-gray-50 rounded-lg p-4">
-                <div className="flex items-center gap-2 text-gray-500 mb-1">
-                  <ThumbsUp className="w-4 h-4" />
-                  <span className="text-sm">Recomendacion</span>
-                </div>
-                <p className="text-2xl font-bold text-green-600">
-                  {stats?.wouldRecommendPercent || 0}%
-                </p>
-              </div>
-
-              <div className="bg-gray-50 rounded-lg p-4">
-                <div className="flex items-center gap-2 text-gray-500 mb-1">
-                  <Users className="w-4 h-4" />
-                  <span className="text-sm">Citas Completadas</span>
-                </div>
-                <p className="text-2xl font-bold text-gray-900">
-                  {reputation?.totalAppointments || 0}
-                </p>
-              </div>
-            </div>
-          </div>
+          ))}
         </div>
 
         {/* Tabs */}
@@ -220,7 +195,7 @@ const DoctorReputationPage = () => {
                 {progress?.insights && (
                   <div>
                     <h3 className="text-lg font-semibold text-gray-900 mb-4">
-                      Recomendaciones para Mejorar
+                      Recomendaciones para mejorar
                     </h3>
                     <div className="grid gap-4 md:grid-cols-2">
                       {progress.insights.recommendations?.map((rec, idx) => (
@@ -318,9 +293,9 @@ const DoctorReputationPage = () => {
                     }))}
                     className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
                   >
-                    <option value="recent">Mas recientes</option>
-                    <option value="rating_high">Mayor rating</option>
-                    <option value="rating_low">Menor rating</option>
+                    <option value="recent">Más recientes</option>
+                    <option value="rating_high">Mejor calificación</option>
+                    <option value="rating_low">Peor calificación</option>
                   </select>
                 </div>
 

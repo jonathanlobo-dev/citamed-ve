@@ -44,7 +44,9 @@ import {
   Eye,
   Loader2,
   Lock,
-  Image as ImageIcon
+  Image as ImageIcon,
+  FileText,
+  DollarSign
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import Navbar from '../../components/common/Navbar/Navbar';
@@ -1232,271 +1234,92 @@ const DoctorProfileEditPage = () => {
     completeness: completeness?.percentage || 0
   };
 
+  // Lo que falta del perfil, con lo que suma cada cosa (mismo peso que el servidor:
+  // los datos obligatorios valen 2 y los opcionales 1, sobre 24)
+  const profileTodo = [
+    !profile?.profilePhoto && { key: 'photo', icon: User, label: 'Foto de perfil', gain: 4, action: 'Subir', onClick: handlePhotoClick },
+    !profile?.bio && { key: 'bio', icon: FileText, label: 'Biografía', gain: 8, action: 'Escribir', onClick: () => setEditingSection('basic') },
+    !profile?.city && { key: 'city', icon: MapPin, label: 'Dirección del consultorio', gain: 8, action: 'Agregar', onClick: () => setEditingSection('location') },
+    !profile?.experienceYears && { key: 'exp', icon: Award, label: 'Años de experiencia', gain: 8, action: 'Agregar', onClick: () => setEditingSection('basic') },
+    !profile?.consultationFee && { key: 'fee', icon: DollarSign, label: 'Precio de la consulta', gain: 8, action: 'Agregar', onClick: () => setEditingSection('basic') }
+  ].filter(Boolean);
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-teal-50/30">
+    <div className="min-h-screen bg-[#F2F6F8]">
       <Navbar />
 
-      {/* Hero Header - Similar al perfil público pero con opciones de edición */}
-      <div className="relative overflow-hidden">
-        <div className="absolute inset-0 bg-[#0D304B]">
-          <svg className="absolute inset-0 w-full h-full opacity-10" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <pattern id="heroPattern" x="0" y="0" width="40" height="40" patternUnits="userSpaceOnUse">
-                <circle cx="20" cy="20" r="1" fill="white" />
-              </pattern>
-            </defs>
-            <rect width="100%" height="100%" fill="url(#heroPattern)" />
-          </svg>
-          <div className="absolute -top-24 -right-24 w-96 h-96 bg-white/10 rounded-full blur-3xl" />
-          <div className="absolute -bottom-24 -left-24 w-96 h-96 bg-[#00B9A5]/15 rounded-full blur-3xl" />
-        </div>
-
-        <div className="relative max-w-6xl mx-auto px-4 py-8 lg:py-12">
-          {/* Breadcrumb y acciones */}
-          <div className="flex items-center justify-between mb-8">
-            <motion.div
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="flex items-center gap-2 text-white/70 text-sm"
-            >
-              <Link to="/medico/dashboard" className="hover:text-white transition-colors flex items-center gap-1">
-                <ArrowLeft className="w-4 h-4" />
-                Mi consultorio
-              </Link>
-              <ChevronRight className="w-4 h-4" />
-              <span className="text-white">Perfil médico</span>
-            </motion.div>
-
+      {/* Franja azul (diseño REV1 de Nacho, pantalla 28): foto, nombre y lo que falta */}
+      <section className="bg-gradient-to-b from-[#0B2D4A] to-[#071C2E] text-white">
+        <div className="max-w-3xl mx-auto px-5 pt-4 pb-7 text-center">
+          <div className="flex items-center justify-between text-sm">
+            <Link to="/medico/dashboard" className="flex items-center gap-1 text-white/70 hover:text-white">
+              <ArrowLeft className="w-4 h-4" /> Mi consultorio
+            </Link>
             <Link
               to={profile?.publicSlug ? `/dr/${profile.publicSlug}` : `/doctor/${profile?.id}`}
               target="_blank"
-              className="inline-flex items-center gap-2 px-4 py-2 bg-white/20 hover:bg-white/30 text-white rounded-xl font-medium transition-colors backdrop-blur-sm"
+              className="flex items-center gap-1.5 text-white/70 hover:text-white"
             >
-              <Eye className="w-4 h-4" />
-              Ver perfil público
+              <Eye className="w-4 h-4" /> Ver perfil público
             </Link>
           </div>
-
-          <div className="flex flex-col lg:flex-row gap-8 items-start">
-            {/* Foto de perfil - Editable */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              className="w-full lg:w-auto flex flex-col items-center"
-            >
-              <div
-                className="relative cursor-pointer group"
-                onClick={handlePhotoClick}
-              >
-                <div className="w-40 h-40 lg:w-48 lg:h-48 rounded-full bg-white p-1.5 shadow-2xl">
-                  <div className="w-full h-full rounded-full overflow-hidden bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center">
-                    {profile?.profilePhoto ? (
-                      <img
-                        src={profile.profilePhoto}
-                        alt={`${doctorTitle(genderOf(profile))} ${profile.firstName}`}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <User className="w-20 h-20 text-gray-400" />
-                    )}
-                  </div>
-                </div>
-
-                {/* Overlay de edición */}
-                <div className="absolute inset-0 bg-black/50 rounded-full opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                  {uploadingPhoto ? (
-                    <Loader2 className="w-10 h-10 text-white animate-spin" />
-                  ) : (
-                    <div className="text-center text-white">
-                      <Camera className="w-10 h-10 mx-auto mb-1" />
-                      <span className="text-sm font-medium">Cambiar foto</span>
-                    </div>
-                  )}
-                </div>
-
-                {/* Badge de verificación */}
-                {(profile?.isVerified || profile?.verificationStatus === 'approved') && (
-                  <div className="absolute -bottom-2 -right-2 w-14 h-14 bg-emerald-500 rounded-full flex items-center justify-center shadow-lg border-4 border-white">
-                    <BadgeCheck className="w-7 h-7 text-white" />
-                  </div>
-                )}
-
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  onChange={handlePhotoChange}
-                  className="hidden"
-                />
-              </div>
-            </motion.div>
-
-            {/* Info principal */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 }}
-              className="flex-1 text-center lg:text-left"
-            >
-              <div className="mb-3">
-                <VerificationBadge isVerified={profile?.isVerified} verificationStatus={profile?.verificationStatus} />
-              </div>
-
-              <h1 className="text-3xl lg:text-4xl font-extrabold text-white mb-3">
-                {doctorTitle(genderOf(profile))} {profile?.firstName} {profile?.lastName}
-              </h1>
-
-              {/* Especialidades */}
-              <div className="flex flex-wrap gap-2 justify-center lg:justify-start mb-4">
-                {specialties?.map((spec, idx) => (
-                  <SpecialtyBadge key={idx} specialty={spec.specialty} isPrimary={spec.isPrimary || idx === 0} />
-                ))}
-                {specialties?.length === 0 && (
-                  <button
-                    onClick={() => setEditingSection('specialties')}
-                    className="inline-flex items-center gap-1 px-4 py-2 bg-white/20 text-white rounded-full text-sm hover:bg-white/30 transition-colors"
-                  >
-                    <Plus className="w-4 h-4" />
-                    Agregar especialidad
-                  </button>
-                )}
-              </div>
-
-              {/* Bio corta */}
-              {profile?.bio ? (
-                <p className="text-white/80 text-lg max-w-xl mb-4 leading-relaxed">
-                  {profile.bio.length > 150 ? `${profile.bio.substring(0, 150)}...` : profile.bio}
-                </p>
-              ) : (
-                <button
-                  onClick={() => setEditingSection('basic')}
-                  className="text-white/60 hover:text-white text-lg mb-4 flex items-center gap-2"
-                >
-                  <Plus className="w-5 h-5" />
-                  Agregar biografía profesional
-                </button>
-              )}
-
-              {/* Ubicación */}
-              <div className="flex flex-wrap gap-4 justify-center lg:justify-start text-white/80">
-                {profile?.city ? (
-                  <div className="flex items-center gap-2">
-                    <MapPin className="w-5 h-5" />
-                    <span>{profile.city}{profile.state && `, ${profile.state}`}</span>
-                  </div>
-                ) : (
-                  <button
-                    onClick={() => setEditingSection('location')}
-                    className="flex items-center gap-2 text-white/60 hover:text-white"
-                  >
-                    <MapPin className="w-5 h-5" />
-                    <span>+ Agregar ubicación</span>
-                  </button>
-                )}
-                {profile?.languages?.length > 0 && (
-                  <div className="flex items-center gap-2">
-                    <Languages className="w-5 h-5" />
-                    <span>{profile.languages.join(', ')}</span>
-                  </div>
-                )}
-              </div>
-            </motion.div>
-
-            {/* Card de completitud */}
-            <motion.div
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.2 }}
-              className="w-full lg:w-auto"
-            >
-              <div className="bg-white rounded-2xl shadow-2xl p-6 min-w-[280px]">
-                <div className="text-center mb-4">
-                  <p className="text-gray-500 text-sm mb-1">Completitud del perfil</p>
-                  <div className="relative w-24 h-24 mx-auto">
-                    <svg className="w-24 h-24 transform -rotate-90">
-                      <circle cx="48" cy="48" r="40" fill="none" stroke="#e5e7eb" strokeWidth="8" />
-                      <circle
-                        cx="48" cy="48" r="40" fill="none"
-                        stroke="url(#gradient)"
-                        strokeWidth="8"
-                        strokeLinecap="round"
-                        strokeDasharray={`${stats.completeness * 2.51} 251`}
-                      />
-                      <defs>
-                        <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="0%">
-                          <stop offset="0%" stopColor="#14b8a6" />
-                          <stop offset="100%" stopColor="#06b6d4" />
-                        </linearGradient>
-                      </defs>
-                    </svg>
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <span className="text-2xl font-bold text-teal-600">{stats.completeness}%</span>
-                    </div>
-                  </div>
-                </div>
-
-                {stats.completeness < 100 && completeness?.missingFields?.length > 0 && (
-                  <div className="space-y-2 mb-4">
-                    <p className="text-xs text-gray-500 font-medium">Campos pendientes:</p>
-                    {completeness.missingFields.slice(0, 3).map((field, idx) => (
-                      <div key={idx} className="flex items-center gap-2 text-sm text-amber-600">
-                        <AlertCircle className="w-4 h-4" />
-                        <span>{field}</span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-
-                <button
-                  onClick={() => setEditingSection('basic')}
-                  className="w-full bg-gradient-to-r from-teal-500 to-cyan-500 text-white py-3 rounded-xl font-bold hover:from-teal-600 hover:to-cyan-600 transition-all shadow-lg flex items-center justify-center gap-2"
-                >
-                  <Edit3 className="w-5 h-5" />
-                  Editar Perfil
-                </button>
-              </div>
-            </motion.div>
-          </div>
-
-          {/* Estadísticas */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3 }}
-            className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8"
+          <button
+            type="button"
+            onClick={handlePhotoClick}
+            className="relative mx-auto mt-4 block w-28 h-28 rounded-full border-2 border-dashed border-[#00BFA6] p-1"
+            aria-label="Cambiar foto de perfil"
           >
-            <StatCard
-              icon={Award}
-              value={stats.experience > 0 ? `${stats.experience}+` : '—'}
-              label="Años de experiencia"
-              color="bg-amber-500"
-              editable
-              onEdit={() => setEditingSection('basic')}
-            />
-            <StatCard
-              icon={Star}
-              value={stats.rating || '—'}
-              label={`${stats.reviews} reseñas`}
-              color="bg-yellow-500"
-            />
-            <StatCard
-              icon={Users}
-              value={profile?.acceptingNewPatients ? 'Sí' : 'No'}
-              label="Acepta pacientes"
-              color="bg-green-500"
-              editable
-              onEdit={() => setEditingSection('basic')}
-            />
-            <StatCard
-              icon={Video}
-              value={profile?.telemedicineEnabled ? 'Sí' : 'No'}
-              label="Telemedicina"
-              color="bg-blue-500"
-              editable
-              onEdit={() => setEditingSection('basic')}
-            />
-          </motion.div>
+            <span className="w-full h-full rounded-full overflow-hidden bg-white/10 flex items-center justify-center">
+              {profile?.profilePhoto ? (
+                <img src={profile.profilePhoto} alt={`${doctorTitle(genderOf(profile))} ${profile.firstName}`} className="w-full h-full object-cover" />
+              ) : uploadingPhoto ? (
+                <Loader2 className="w-8 h-8 animate-spin" />
+              ) : (
+                <User className="w-10 h-10 text-white/70" />
+              )}
+            </span>
+            <span className="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-[#0F766E] border-2 border-[#0B2D4A] flex items-center justify-center">
+              {profile?.profilePhoto ? <Camera className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+            </span>
+          </button>
+          <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={handlePhotoChange} className="hidden" />
+          <h1 className="mt-3 text-2xl font-extrabold">
+            {doctorTitle(genderOf(profile))} {profile?.firstName} {profile?.lastName}
+          </h1>
+          <p className="mt-1 text-white/75">
+            {specialties?.[0]?.specialty?.name || 'Sin especialidad'}
+            {(profile?.isVerified || profile?.verificationStatus === 'approved') && ' · Médico verificado ✓'}
+          </p>
         </div>
+      </section>
+
+      <div className="max-w-3xl mx-auto px-5 pt-5 space-y-2">
+        <div className="rounded-2xl bg-white shadow-sm p-4">
+          <div className="flex items-center justify-between font-extrabold text-[#0B2D4A]">
+            <span>Tu perfil está al {stats.completeness} %</span>
+            <span className="text-[#0F766E]">{stats.completeness} %</span>
+          </div>
+          <div className="mt-2 h-2 rounded-full bg-slate-200 overflow-hidden">
+            <div className="h-full rounded-full bg-[#0F766E]" style={{ width: `${stats.completeness}%` }} />
+          </div>
+          <p className="mt-2 text-sm text-slate-600">
+            {profileTodo.length > 0 ? 'Los perfiles completos reciben más citas. Te falta:' : 'Tu perfil está completo. Los pacientes ven todo lo que necesitan.'}
+          </p>
+        </div>
+        {profileTodo.map(({ key, icon: TodoIcon, label, gain, action, onClick }) => (
+          <div key={key} className="rounded-2xl bg-white shadow-sm p-4 flex items-center gap-3">
+            <span className="w-11 h-11 shrink-0 rounded-xl bg-[#E6F4F1] flex items-center justify-center">
+              <TodoIcon className="w-5 h-5 text-[#0F766E]" />
+            </span>
+            <div className="flex-1 min-w-0">
+              <p className="font-bold text-[#0B2D4A]">{label}</p>
+              <p className="text-sm text-slate-500">+{gain} %</p>
+            </div>
+            <button type="button" onClick={onClick} className="rounded-full bg-[#0F766E] px-4 py-1.5 text-sm font-bold text-white hover:bg-[#0B5F59]">
+              {action}
+            </button>
+          </div>
+        ))}
       </div>
 
       {/* Tabs de navegación */}

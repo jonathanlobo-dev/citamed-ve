@@ -19,13 +19,19 @@ import {
   MapPin,
   ArrowRight,
   Lock,
-  Loader2
+  Loader2,
+  Armchair,
+  Check,
+  ChevronRight
 } from 'lucide-react';
 import Navbar from '../../components/common/Navbar/Navbar';
 import AssistantDoctorBanner from '../../components/assistant/AssistantDoctorBanner';
 import assistantService from '../../services/assistantService';
 import toast from 'react-hot-toast';
 import { doctorTitle } from '../../utils/doctorTitle';
+import appointmentService from '../../services/appointmentService';
+import paymentService from '../../services/paymentService';
+import api from '../../services/api';
 
 export default function AssistantPortalPage() {
   const navigate = useNavigate();
@@ -84,6 +90,34 @@ export default function AssistantPortalPage() {
     (l) => String(l.doctorId) === String(activeDoctorId)
   );
 
+  // Cómo va el día del médico (solo lo que sus permisos dejan ver)
+  const [dayStats, setDayStats] = useState({ total: null, arrived: null, pendingToArrive: 0, pendingPayments: 0 });
+  const canAgendaNow = !!currentActiveLink?.canAgenda;
+  const canPaymentsNow = !!currentActiveLink?.canPayments;
+  useEffect(() => {
+    if (!activeDoctorId) return undefined;
+    let alive = true;
+    if (canAgendaNow) {
+      appointmentService.getDoctorToday()
+        .then((res) => {
+          if (!alive) return;
+          const list = (res?.data || []).filter((a) => !String(a.status).startsWith('cancelled') && a.status !== 'rescheduled');
+          const waiting = list.filter((a) => ['pending', 'confirmed', 'scheduled'].includes(a.status)).length;
+          setDayStats((d) => ({ ...d, total: list.length, pendingToArrive: waiting }));
+        })
+        .catch(() => {});
+      api.get('/waiting-room/queue')
+        .then((res) => { if (alive) setDayStats((d) => ({ ...d, arrived: (res.data?.data?.queue || []).filter((q) => q.status === 'checked_in').length })); })
+        .catch(() => {});
+    }
+    if (canPaymentsNow) {
+      paymentService.listPending()
+        .then((res) => { if (alive && res?.success) setDayStats((d) => ({ ...d, pendingPayments: (res.data || []).length })); })
+        .catch(() => {});
+    }
+    return () => { alive = false; };
+  }, [activeDoctorId, canAgendaNow, canPaymentsNow]);
+
   const handleAcceptInvitation = async (linkId) => {
     setActionLoading(true);
     try {
@@ -117,28 +151,38 @@ export default function AssistantPortalPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 pb-16">
+    <div className="min-h-screen bg-[#F2F6F8] text-slate-900 pb-16">
       <Navbar />
       <AssistantDoctorBanner />
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-6">
-        {/* ENCABEZADO */}
-        <header className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 mb-6 shadow-xs flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-xl bg-teal-50 border border-teal-200 flex items-center justify-center text-teal-700">
-              <UserCheck className="w-6 h-6" />
+      {/* Franja azul (diseño REV1 de Nacho, pantalla 31): para quién trabaja y cómo va el día */}
+      <section className="bg-gradient-to-b from-[#0B2D4A] to-[#071C2E] text-white">
+        <div className="max-w-3xl mx-auto px-5 pt-6 pb-6">
+          <p className="text-xs font-bold uppercase tracking-[0.15em] text-[#00BFA6]">
+            {currentActiveLink ? 'Trabajando para' : 'Panel de asistente'}
+          </p>
+          <h1 className="mt-1 text-3xl font-extrabold leading-tight">
+            {currentActiveLink
+              ? `${doctorTitle(currentActiveLink.doctor?.gender)} ${currentActiveLink.doctor?.firstName || ''} ${currentActiveLink.doctor?.lastName || ''}`.trim()
+              : 'Agenda, sala y cobros de tu médico'}
+          </h1>
+          {currentActiveLink && dayStats.total !== null && (
+            <p className="mt-2 text-white/75">
+              Hoy: {dayStats.total === 1 ? '1 cita' : `${dayStats.total} citas`}
+              {dayStats.arrived !== null && ` · ${dayStats.arrived === 1 ? '1 ya llegó' : `${dayStats.arrived} ya llegaron`}`}
+            </p>
+          )}
+          {currentActiveLink && (
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {currentActiveLink.canAgenda && <span className="rounded-full bg-white/10 px-3 py-1 text-sm font-semibold">✓ Agenda y sala</span>}
+              {currentActiveLink.canPayments && <span className="rounded-full bg-white/10 px-3 py-1 text-sm font-semibold">✓ Cobros</span>}
+              {currentActiveLink.canVoidReceipts && <span className="rounded-full bg-white/10 px-3 py-1 text-sm font-semibold">✓ Anular recibos</span>}
             </div>
-            <div>
-              <h1 className="text-2xl font-black text-slate-900 leading-tight">
-                Panel de Asistente
-              </h1>
-              <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-                Gestiona las agendas, salas de espera y cobros de los médicos con los que colaboras.
-              </p>
-            </div>
-          </div>
-        </header>
+          )}
+        </div>
+      </section>
 
+      <main className="max-w-3xl mx-auto px-5 pt-5">
         {loading ? (
           <div className="py-16 text-center">
             <Loader2 className="w-8 h-8 text-primary animate-spin mx-auto mb-3" />
@@ -252,195 +296,47 @@ export default function AssistantPortalPage() {
               </section>
             )}
 
-            {/* MÉDICO ACTIVO SELECCIONADO */}
+            {/* ACCESOS: uno por tarjeta, con lo pendiente (sin correo ni teléfono del médico) */}
             {currentActiveLink ? (
-              <section className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-xs space-y-6">
-                <div>
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
-                    <div className="flex items-center gap-3">
-                      <div className="w-12 h-12 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary font-bold text-lg">
-                        {currentActiveLink.doctor?.firstName?.charAt(0) || 'D'}
-                      </div>
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <h2 className="text-lg font-black text-slate-900">
-                            {doctorTitle(currentActiveLink.doctor?.gender)} {currentActiveLink.doctor?.firstName}{' '}
-                            {currentActiveLink.doctor?.lastName}
-                          </h2>
-                          <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                            Activo
-                          </span>
-                        </div>
-                        <p className="text-xs text-primary font-semibold mt-0.5">
-                          {currentActiveLink.doctor?.doctorProfile?.specialty?.name ||
-                            'Especialidad médica'}
-                        </p>
-                      </div>
-                    </div>
-
-                  </div>
-
-                  {/* Permisos concedidos con este médico */}
-                  <div className="pt-4 flex flex-wrap items-center gap-2">
-                    <span className="text-xs font-medium text-slate-500 mr-2">
-                      Permisos asignados:
+              <div className="space-y-2">
+                {[
+                  {
+                    key: 'sala', icon: Armchair, title: 'Sala de espera', to: '/medico/sala-espera', allowed: currentActiveLink.canAgenda,
+                    text: dayStats.arrived !== null && dayStats.total !== null
+                      ? `${dayStats.arrived === 1 ? '1 llegó' : `${dayStats.arrived} llegaron`} · ${Math.max(0, dayStats.pendingToArrive)} en camino`
+                      : 'Llama pacientes y marca su llegada'
+                  },
+                  { key: 'agenda', icon: Calendar, title: 'Agenda', to: '/medico/agenda', allowed: currentActiveLink.canAgenda, text: 'Confirma o mueve citas' },
+                  {
+                    key: 'cobros', icon: Check, title: 'Cobros', to: '/medico/cobros', allowed: currentActiveLink.canPayments,
+                    text: dayStats.pendingPayments ? (dayStats.pendingPayments === 1 ? '1 pago por validar' : `${dayStats.pendingPayments} pagos por validar`) : 'Valida pagos y emite recibos',
+                    badge: dayStats.pendingPayments || 0
+                  }
+                ].map(({ key, icon: CardIcon, title, to, allowed, text, badge }) => (
+                  <button
+                    key={key}
+                    type="button"
+                    disabled={!allowed}
+                    onClick={() => allowed && navigate(to)}
+                    className="w-full rounded-2xl bg-white shadow-sm p-4 flex items-center gap-3 text-left disabled:opacity-50 disabled:cursor-not-allowed hover:shadow-md transition"
+                  >
+                    <span className="w-11 h-11 shrink-0 rounded-xl bg-[#E6F4F1] flex items-center justify-center">
+                      <CardIcon className="w-5 h-5 text-[#0F766E]" />
                     </span>
-                    <span
-                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold ${
-                        currentActiveLink.canAgenda
-                          ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                          : 'bg-slate-100 text-slate-400 line-through'
-                      }`}
-                    >
-                      {currentActiveLink.canAgenda ? (
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                      ) : (
-                        <XCircle className="w-3.5 h-3.5 text-slate-400" />
-                      )}
-                      Agenda y Citas
+                    <span className="flex-1 min-w-0">
+                      <span className="block font-extrabold text-[#0B2D4A]">{title}</span>
+                      <span className="block text-sm text-slate-500">{allowed ? text : 'No autorizado'}</span>
                     </span>
-
-                    <span
-                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold ${
-                        currentActiveLink.canPayments
-                          ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                          : 'bg-slate-100 text-slate-400 line-through'
-                      }`}
-                    >
-                      {currentActiveLink.canPayments ? (
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                      ) : (
-                        <XCircle className="w-3.5 h-3.5 text-slate-400" />
-                      )}
-                      Cobros y Recibos
-                    </span>
-
-                    <span
-                      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold ${
-                        currentActiveLink.canVoidReceipts
-                          ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                          : 'bg-slate-100 text-slate-400'
-                      }`}
-                    >
-                      {currentActiveLink.canVoidReceipts ? (
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                      ) : (
-                        <Lock className="w-3.5 h-3.5 text-slate-400" />
-                      )}
-                      {currentActiveLink.canVoidReceipts
-                        ? 'Anular recibos'
-                        : 'Sin permiso de anular'}
-                    </span>
-                  </div>
-                </div>
-
-                {/* ACCESOS RÁPIDOS */}
-                <div>
-                  <h3 className="text-sm font-bold text-slate-900 mb-3 uppercase tracking-wide text-xs">
-                    Módulos de trabajo
-                  </h3>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    {/* Tarjeta Mi Agenda */}
-                    <div
-                      onClick={() =>
-                        currentActiveLink.canAgenda && navigate('/medico/agenda')
-                      }
-                      className={`rounded-xl border p-5 transition flex flex-col justify-between ${
-                        currentActiveLink.canAgenda
-                          ? 'bg-white border-slate-200 hover:border-primary/50 hover:shadow-md cursor-pointer group'
-                          : 'bg-slate-50 border-slate-200 opacity-60 cursor-not-allowed'
-                      }`}
-                    >
-                      <div>
-                        <div className="w-10 h-10 rounded-lg bg-green-50 border border-green-200 flex items-center justify-center text-green-700 mb-3">
-                          <Calendar className="w-5 h-5" />
-                        </div>
-                        <h4 className="font-bold text-slate-900 text-sm group-hover:text-primary transition">
-                          Mi Agenda
-                        </h4>
-                        <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-                          Consulta citas programadas, confirma o reprograma turnos de pacientes.
-                        </p>
-                      </div>
-                      <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                        <span
-                          className={`font-semibold ${
-                            currentActiveLink.canAgenda ? 'text-primary' : 'text-slate-400'
-                          }`}
-                        >
-                          {currentActiveLink.canAgenda ? 'Abrir agenda →' : 'No autorizado'}
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Tarjeta Sala de Espera */}
-                    <div
-                      onClick={() =>
-                        currentActiveLink.canAgenda && navigate('/medico/sala-espera')
-                      }
-                      className={`rounded-xl border p-5 transition flex flex-col justify-between ${
-                        currentActiveLink.canAgenda
-                          ? 'bg-white border-slate-200 hover:border-primary/50 hover:shadow-md cursor-pointer group'
-                          : 'bg-slate-50 border-slate-200 opacity-60 cursor-not-allowed'
-                      }`}
-                    >
-                      <div>
-                        <div className="w-10 h-10 rounded-lg bg-purple-50 border border-purple-200 flex items-center justify-center text-purple-700 mb-3">
-                          <Clock className="w-5 h-5" />
-                        </div>
-                        <h4 className="font-bold text-slate-900 text-sm group-hover:text-primary transition">
-                          Sala de Espera
-                        </h4>
-                        <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-                          Llama pacientes en tiempo real y registra su llegada al consultorio.
-                        </p>
-                      </div>
-                      <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                        <span
-                          className={`font-semibold ${
-                            currentActiveLink.canAgenda ? 'text-primary' : 'text-slate-400'
-                          }`}
-                        >
-                          {currentActiveLink.canAgenda ? 'Abrir sala →' : 'No autorizado'}
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Tarjeta Cobros */}
-                    <div
-                      onClick={() =>
-                        currentActiveLink.canPayments && navigate('/medico/cobros')
-                      }
-                      className={`rounded-xl border p-5 transition flex flex-col justify-between ${
-                        currentActiveLink.canPayments
-                          ? 'bg-white border-slate-200 hover:border-primary/50 hover:shadow-md cursor-pointer group'
-                          : 'bg-slate-50 border-slate-200 opacity-60 cursor-not-allowed'
-                      }`}
-                    >
-                      <div>
-                        <div className="w-10 h-10 rounded-lg bg-yellow-50 border border-yellow-200 flex items-center justify-center text-yellow-700 mb-3">
-                          <DollarSign className="w-5 h-5" />
-                        </div>
-                        <h4 className="font-bold text-slate-900 text-sm group-hover:text-primary transition">
-                          Cobros y Recibos
-                        </h4>
-                        <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-                          Valida pagos móviles o transferencias y emite recibos oficiales.
-                        </p>
-                      </div>
-                      <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                        <span
-                          className={`font-semibold ${
-                            currentActiveLink.canPayments ? 'text-primary' : 'text-slate-400'
-                          }`}
-                        >
-                          {currentActiveLink.canPayments ? 'Abrir cobros →' : 'No autorizado'}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </section>
+                    {allowed && badge > 0 ? (
+                      <span className="min-w-[1.5rem] h-6 px-1.5 rounded-full bg-[#FF8A00] text-white text-xs font-bold flex items-center justify-center">{badge}</span>
+                    ) : allowed ? (
+                      <ChevronRight className="w-5 h-5 text-slate-400" />
+                    ) : (
+                      <Lock className="w-4 h-4 text-slate-400" />
+                    )}
+                  </button>
+                ))}
+              </div>
             ) : (
               /* ESTADO VACÍO: SIN MÉDICO ACTIVO */
               <div className="bg-white border border-slate-200 rounded-2xl p-10 text-center shadow-xs max-w-lg mx-auto">

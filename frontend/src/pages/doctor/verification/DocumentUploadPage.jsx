@@ -18,7 +18,8 @@ import {
   Trash2,
   AlertTriangle,
   ShieldCheck,
-  FileUp
+  FileUp,
+  Check
 } from 'lucide-react';
 import { useKYCVerification } from '../../../hooks/useKYCVerification';
 import CedulaCard from '../../../components/doctor/CedulaCard';
@@ -50,7 +51,7 @@ const statusLabels = {
 };
 
 const STEP_TONES = {
-  done: { icon: CheckCircle, bg: 'bg-green-100', fg: 'text-green-600', text: 'text-green-700' },
+  done: { icon: Check, bg: 'bg-green-100', fg: 'text-[#0F766E]', text: 'text-green-700' },
   current: { icon: Clock, bg: 'bg-yellow-100', fg: 'text-yellow-600', text: 'text-yellow-700' },
   warning: { icon: AlertTriangle, bg: 'bg-orange-100', fg: 'text-orange-600', text: 'text-orange-700' },
   error: { icon: XCircle, bg: 'bg-red-100', fg: 'text-red-600', text: 'text-red-700' },
@@ -139,75 +140,50 @@ export default function DocumentUploadPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <header className="bg-white shadow-sm border-b">
-        <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <Link
-              to="/medico/dashboard"
-              className="p-2 hover:bg-gray-100 rounded-full transition-colors"
-              title="Volver"
-            >
-              <ArrowLeft className="h-5 w-5 text-gray-600" />
-            </Link>
-            <div>
-              <h1 className="text-xl font-bold text-gray-900">Verificación de Cuenta</h1>
-              <p className="text-sm text-gray-500">Confirmamos tu MPPS en el registro del SACS</p>
+    <div className="min-h-screen bg-[#F2F6F8]">
+      {/* Franja azul (diseño REV1 de Nacho, pantalla 29): celebración corta si ya está aprobado */}
+      <section className="bg-gradient-to-b from-[#0B2D4A] to-[#071C2E] text-white">
+        <div className="max-w-3xl mx-auto px-5 pt-4 pb-7">
+          <Link to="/medico/dashboard" className="inline-flex items-center gap-1.5 text-sm text-white/70 hover:text-white">
+            <ArrowLeft className="h-4 w-4" /> Mi consultorio
+          </Link>
+          {isVerified ? (
+            <div className="text-center">
+              <span className="mx-auto mt-3 flex h-16 w-16 items-center justify-center rounded-full bg-[#0F766E]/60">
+                <Check className="h-8 w-8 text-[#5EEAD4]" />
+              </span>
+              <h1 className="mt-3 text-3xl font-extrabold">Ya estás verificado</h1>
+              <p className="mt-2 text-white/75">Apareces en el directorio con el sello «Médico verificado».</p>
             </div>
-          </div>
-
-          {/* Badge de estado */}
-          <div className={`px-4 py-2 rounded-full font-medium ${
-            isVerified ? 'bg-green-100 text-green-800' :
-            isPending ? 'bg-yellow-100 text-yellow-800' :
-            'bg-gray-100 text-gray-800'
-          }`}>
-            {isVerified && <ShieldCheck className="h-5 w-5 inline mr-2" />}
-            {getStatusName(effectiveStatus(status))}
-          </div>
-        </div>
-      </header>
-
-      <main className="max-w-4xl mx-auto px-4 py-8">
-        {/* Progreso de la verificación: el proceso es automático y el médico ve en qué paso va */}
-        <div className="mb-6 bg-white rounded-xl shadow-sm border p-6">
-          <h2 className="text-lg font-semibold text-gray-900 mb-1">Así avanza tu verificación</h2>
-          <p className="text-sm text-gray-500 mb-4">
-            Se hace sola al registrarte: consultamos tu MPPS en el SACS y luego nuestro equipo la revisa.
-          </p>
-          <ol className="space-y-4">
-            {getVerificationSteps(status).map((step, i) => {
-              const tone = STEP_TONES[step.state];
-              const Icon = tone.icon;
-              return (
-                <li key={step.key} className="flex items-start gap-3">
-                  <span className={`mt-0.5 flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full ${tone.bg}`}>
-                    <Icon className={`h-4 w-4 ${tone.fg}`} />
-                  </span>
-                  <div>
-                    <p className="font-medium text-gray-900">{i + 1}. {step.title}</p>
-                    <p className={`text-sm ${tone.text}`}>{step.text}</p>
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
-        </div>
-
-        {/* Alerta de verificación aprobada */}
-        {isVerified && (
-          <div className="mb-6 bg-green-50 border border-green-200 rounded-xl p-6 flex items-start gap-4">
-            <ShieldCheck className="h-8 w-8 text-green-600 flex-shrink-0" />
-            <div>
-              <h3 className="font-semibold text-green-800">¡Cuenta Verificada!</h3>
-              <p className="text-green-700 mt-1">
-                Tu cuenta está verificada. Ya apareces con el sello Médico verificado
-                en el directorio y tus pacientes pueden confiar en tus credenciales.
+          ) : (
+            <>
+              <p className="mt-4 text-xs font-bold uppercase tracking-[0.15em] text-[#00BFA6]">Verificación</p>
+              <h1 className="mt-1 text-3xl font-extrabold">{getStatusName(effectiveStatus(status))}</h1>
+              <p className="mt-2 text-white/75">
+                Se hace sola al registrarte: consultamos tu MPPS en el SACS y luego nuestro equipo la revisa.
               </p>
-            </div>
-          </div>
-        )}
+            </>
+          )}
+        </div>
+      </section>
+
+      <main className="max-w-3xl mx-auto px-5 py-5">
+        {/* Pasos de la verificación, uno por tarjeta */}
+        <ol className="mb-6 space-y-2">
+          {getVerificationSteps(status).map((step) => {
+            const tone = STEP_TONES[step.state];
+            const Icon = tone.icon;
+            return (
+              <li key={step.key} className="flex items-start gap-3 rounded-2xl bg-white shadow-sm px-4 py-3">
+                <Icon className={`mt-0.5 h-5 w-5 flex-shrink-0 ${tone.fg}`} />
+                <div>
+                  <p className="font-bold text-[#0B2D4A]">{step.title}</p>
+                  <p className={`text-sm ${step.state === 'done' ? 'text-slate-500' : tone.text}`}>{step.text}</p>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
 
         {/* Cédula del médico (privada), se compara con la del SACS */}
         {status && <CedulaCard cedula={status.cedula} editable={status.cedulaEditable} onSaved={loadStatus} />}

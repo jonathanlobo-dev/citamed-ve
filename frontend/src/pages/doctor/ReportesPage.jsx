@@ -17,7 +17,10 @@ import {
   Pencil,
   Trash2,
   AlertCircle,
-  Stethoscope
+  Stethoscope,
+  Check,
+  User,
+  RefreshCw
 } from 'lucide-react';
 import Navbar from '../../components/common/Navbar/Navbar';
 import PlanFeatureGate from '../../components/common/PlanFeatureGate';
@@ -85,6 +88,9 @@ function BarList({ rows, emptyText }) {
   );
 }
 
+// Cuántas consultas de un tipo hubo en el período
+const typeCount = (report, type) => report?.consultations?.byType?.find((t) => t.type === type)?.count || 0;
+
 function ReportesContent() {
   const thisMonth = currentMonthCaracas();
   const [mode, setMode] = useState('month');
@@ -144,33 +150,28 @@ function ReportesContent() {
   const periodText = mode === 'month' ? monthLabel(month) : ready ? `${dmy(range.from)} al ${dmy(range.to)}` : '';
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 pb-16">
+    <div className="min-h-screen bg-[#F2F6F8] text-slate-900 pb-16">
       <Navbar />
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-6">
-        <header className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 mb-6 shadow-xs flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
-              <BarChart3 className="w-6 h-6" />
-            </div>
-            <div>
-              <h1 className="text-2xl font-black text-slate-900 leading-tight">Reportes</h1>
-              <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-                Cuánto cobras, cuánto gastas y cuánto te queda. Montos en dólares con su equivalente en Bs.
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={openNew}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-primary text-white font-bold text-sm rounded-xl hover:opacity-90 self-start md:self-auto"
-          >
-            <Plus className="w-4 h-4" />
-            Registrar egreso
-          </button>
-        </header>
+      {/* Franja azul (diseño REV1 de Nacho, pantalla 26): una frase con la utilidad */}
+      <section className="bg-gradient-to-b from-[#0B2D4A] to-[#071C2E] text-white">
+        <div className="max-w-3xl mx-auto px-5 pt-6 pb-6">
+          <p className="text-xs font-bold uppercase tracking-[0.15em] text-[#00BFA6]">Reportes · {periodText}</p>
+          <h1 className="mt-1 text-3xl font-extrabold leading-tight">
+            {!report ? 'Reportes'
+              : profitNegative ? `Gastaste ${formatUsd(Math.abs(report.profit.totalUsd))} más de lo que cobraste`
+                : `Te quedaron ${formatUsd(report.profit.totalUsd)} de utilidad`}
+          </h1>
+          {report && (
+            <p className="mt-2 text-white/75">
+              Ingresos {formatUsd(report.income.totalUsd)} · Egresos {formatUsd(report.expenses.totalUsd)} · {plural(report.consultations.total, 'consulta')}
+            </p>
+          )}
+        </div>
+      </section>
 
+      <main className="max-w-3xl mx-auto px-5 pt-5">
         {/* PERÍODO */}
-        <section className="bg-white border border-slate-200 rounded-2xl p-4 mb-6 shadow-xs flex flex-col sm:flex-row sm:items-center gap-3">
+        <section className="bg-white rounded-2xl p-3 mb-4 shadow-sm flex flex-col sm:flex-row sm:items-center gap-3">
           <div className="inline-flex rounded-xl border border-slate-200 p-1 bg-slate-50 self-start" role="tablist" aria-label="Tipo de período">
             {[['month', 'Por mes'], ['range', 'Rango de fechas']].map(([key, text]) => (
               <button
@@ -230,38 +231,36 @@ function ReportesContent() {
               </p>
             )}
 
-            {report.income.count > 0 && (
-              <p className={`text-lg font-semibold mb-2 ${profitNegative ? 'text-red-700' : 'text-slate-900'}`}>
-                {profitNegative
-                  ? `Este período gastaste ${formatUsd(Math.abs(report.profit.totalUsd))} más de lo que cobraste`
-                  : `Te quedaron ${formatUsd(report.profit.totalUsd)} de utilidad`}
-              </p>
-            )}
+            <div className="grid grid-cols-2 gap-2 mb-3">
+              {[
+                [Check, formatUsd(report.income.totalUsd), 'Ingresos cobrados', plural(report.income.count, 'cobro aprobado', 'cobros aprobados')],
+                [Clock, formatUsd(report.receivable.totalUsd), 'Por cobrar', report.pendingValidation.count ? plural(report.pendingValidation.count, 'pago por validar', 'pagos por validar') : plural(report.receivable.count, 'consulta')],
+                [User, String(typeCount(report, 'first_consultation')), 'Primeras consultas', null],
+                [RefreshCw, String(typeCount(report, 'follow_up')), 'Seguimientos', null]
+              ].map(([Icon, value, label, hint]) => (
+                <div key={label} className="rounded-2xl bg-white shadow-sm p-4">
+                  <span className="w-9 h-9 rounded-xl bg-[#E6F4F1] flex items-center justify-center">
+                    <Icon className="w-4 h-4 text-[#0F766E]" />
+                  </span>
+                  <p className="mt-2 text-3xl font-extrabold text-[#0B2D4A] leading-none">{value}</p>
+                  <p className="mt-1 text-sm text-slate-600">{label}</p>
+                  {hint && <p className="text-xs text-slate-400">{hint}</p>}
+                </div>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={openNew}
+              className="w-full mb-5 rounded-2xl border border-slate-300 bg-white py-3.5 font-bold text-[#0B2D4A] hover:bg-slate-50"
+            >
+              + Registrar un gasto
+            </button>
+
             <p className="text-sm text-slate-500 mb-3">
-              Período: <strong className="text-slate-800">{periodText}</strong>
+              Utilidad {formatUsd(report.profit.totalUsd)}
+              {report.profit.marginPercent !== null && ` (margen de ${String(report.profit.marginPercent).replace('.', ',')}%)`}
               {report.rate && <> · Tasa BCV guardada: <strong className="text-slate-800">{formatVes(report.rate)}</strong></>}
             </p>
-
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
-              <KpiCard icon={TrendingUp} tone="green" title="Ingresos cobrados" usd={report.income.totalUsd} ves={report.income.totalVes} hint={plural(report.income.count, 'cobro aprobado', 'cobros aprobados')} />
-              <KpiCard icon={TrendingDown} tone="red" title="Egresos" usd={report.expenses.totalUsd} ves={report.expenses.totalVes} hint={plural(report.expenses.count, 'egreso')} />
-              <KpiCard
-                icon={Wallet}
-                tone={profitNegative ? 'red' : 'primary'}
-                title="Utilidad"
-                usd={report.profit.totalUsd}
-                ves={report.profit.totalVes}
-                hint={report.profit.marginPercent === null ? 'Sin ingresos en el período' : `Margen de ${String(report.profit.marginPercent).replace('.', ',')}%`}
-              />
-              <KpiCard
-                icon={Clock}
-                tone="amber"
-                title="Por cobrar"
-                usd={report.receivable.totalUsd}
-                ves={report.receivable.totalVes}
-                hint={`${plural(report.receivable.count, 'consulta')}${report.pendingValidation.count ? ` · ${plural(report.pendingValidation.count, 'pago por validar', 'pagos por validar')}` : ''}`}
-              />
-            </div>
 
             <div className="grid md:grid-cols-2 gap-4 mb-6">
               <section className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs">

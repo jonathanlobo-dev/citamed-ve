@@ -26,7 +26,8 @@ import {
   Banknote,
   Smartphone,
   Building,
-  Ban
+  Ban,
+  Check
 } from 'lucide-react';
 import Navbar from '../../components/common/Navbar/Navbar';
 import AssistantDoctorBanner from '../../components/assistant/AssistantDoctorBanner';
@@ -43,6 +44,9 @@ const METHOD_LABELS = {
   efectivo_usd: { label: 'Efectivo USD', icon: DollarSign, color: 'text-emerald-600 bg-emerald-50' },
   efectivo_ves: { label: 'Efectivo Bs.', icon: Banknote, color: 'text-teal-600 bg-teal-50' }
 };
+
+const FMT2 = { minimumFractionDigits: 2, maximumFractionDigits: 2 };
+const MONTH_NAMES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 
 export default function CobrosPage() {
   const { user } = useAuth();
@@ -318,63 +322,54 @@ export default function CobrosPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 pb-16">
+    <div className="min-h-screen bg-[#F2F6F8] text-slate-900 pb-16">
       <Navbar />
       <AssistantDoctorBanner />
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-6">
-        {/* ENCABEZADO */}
-        <header className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 mb-6 shadow-xs flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
-                <DollarSign className="w-6 h-6" />
-              </div>
-              <div>
-                <h1 className="text-2xl font-black text-slate-900 leading-tight">
-                  Cobros y recibos
-                </h1>
-                {monthTotals ? (
-                  <p className="text-sm text-slate-700 mt-0.5">
-                    Este mes: <strong className="text-slate-900">${Number(monthTotals.usd).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong>
-                    {monthTotals.ves > 0 && <> · <strong className="text-slate-900">Bs. {Number(monthTotals.ves).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong></>}
-                  </p>
-                ) : (
-                  <p className="text-xs sm:text-sm text-slate-500 mt-0.5">Valida pagos y emite recibos.</p>
-                )}
-              </div>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3 self-start md:self-auto flex-wrap">
-            {/* Tasa BCV oficial */}
-            {rateInfo && (
-              <div className="flex items-center gap-2.5 px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700">
-                <TrendingUp className="w-4 h-4 text-emerald-600" />
-                <div>
-                  <span className="text-slate-500 font-medium">Tasa oficial BCV:</span>{' '}
-                  <strong className="text-slate-900 font-bold">
-                    Bs. {Number(rateInfo.rate).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                  </strong>
-                  <span className="text-slate-400 text-[11px] ml-1">/ USD</span>
-                </div>
-              </div>
-            )}
-
-            {/* Botón Mis Métodos de Cobro (solo médico) */}
+      {/* Franja azul (diseño REV1 de Nacho, pantalla 25): total del mes en $ y Bs., y pestañas */}
+      <section className="bg-gradient-to-b from-[#0B2D4A] to-[#071C2E] text-white">
+        <div className="max-w-3xl mx-auto px-5 pt-6 pb-6">
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-xs font-bold uppercase tracking-[0.15em] text-[#00BFA6]">Cobros · {MONTH_NAMES[new Date().getMonth()]}</p>
             {user?.role !== 'assistant' && (
               <button
                 type="button"
                 onClick={() => setSettingsDrawerOpen(true)}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 font-semibold text-xs sm:text-sm rounded-xl transition shadow-xs"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-white/80 hover:text-white"
               >
-                <Settings className="w-4 h-4 text-slate-600" />
-                <span>Mis métodos de cobro</span>
+                <Settings className="w-4 h-4" /> Métodos
               </button>
             )}
           </div>
-        </header>
+          <p className="mt-1 flex items-baseline gap-2">
+            <span className="text-5xl font-extrabold">${Number(monthTotals?.usd || 0).toLocaleString('es-VE', { maximumFractionDigits: 2 })}</span>
+            <span className="text-lg text-white/80">cobrados</span>
+          </p>
+          <p className="mt-1 text-white/75">
+            {monthTotals?.ves > 0 && <>Bs. {Number(monthTotals.ves).toLocaleString('es-VE', FMT2)}</>}
+            {monthTotals?.ves > 0 && rateInfo && ' · '}
+            {rateInfo && <>tasa BCV de hoy Bs. {Number(rateInfo.rate).toLocaleString('es-VE', FMT2)}</>}
+          </p>
+          <div className="mt-4 grid grid-cols-3 gap-1 rounded-xl bg-white/10 p-1">
+            {[
+              ['pending', `Por validar${pendingList.length > 0 ? ` · ${pendingList.length}` : ''}`],
+              ['receivable', `Por cobrar${receivableData.totalCount > 0 ? ` · ${receivableData.totalCount}` : ''}`],
+              ['history', 'Historial']
+            ].map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setActiveTab(key)}
+                className={`rounded-lg py-2 text-sm font-bold whitespace-nowrap transition ${activeTab === key ? 'bg-white text-[#0B2D4A]' : 'text-white/85 hover:text-white'}`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
 
+      <main className="max-w-3xl mx-auto px-5 pt-5">
         {/* MENSAJES DE ESTADO */}
         {error && (
           <div className="mb-6 flex items-start gap-3 p-4 bg-red-50 border border-red-200 text-red-800 rounded-xl text-sm">
@@ -399,55 +394,6 @@ export default function CobrosPage() {
           </div>
         )}
 
-        {/* PESTAÑAS */}
-        <div className="flex items-center border-b border-slate-200 mb-6 gap-2 sm:gap-6 overflow-x-auto">
-          <button
-            type="button"
-            onClick={() => setActiveTab('pending')}
-            className={`pb-3 px-2 font-semibold text-sm transition relative whitespace-nowrap flex items-center gap-2 ${
-              activeTab === 'pending'
-                ? 'text-primary border-b-2 border-primary font-bold'
-                : 'text-slate-500 hover:text-slate-800'
-            }`}
-          >
-            <span>Por validar</span>
-            {pendingList.length > 0 && (
-              <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
-                {pendingList.length}
-              </span>
-            )}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('receivable')}
-            className={`pb-3 px-2 font-semibold text-sm transition relative whitespace-nowrap flex items-center gap-2 ${
-              activeTab === 'receivable'
-                ? 'text-primary border-b-2 border-primary font-bold'
-                : 'text-slate-500 hover:text-slate-800'
-            }`}
-          >
-            <span>Por cobrar</span>
-            {receivableData.totalCount > 0 && (
-              <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-slate-200 text-slate-800">
-                {receivableData.totalCount}
-              </span>
-            )}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('history')}
-            className={`pb-3 px-2 font-semibold text-sm transition relative whitespace-nowrap flex items-center gap-2 ${
-              activeTab === 'history'
-                ? 'text-primary border-b-2 border-primary font-bold'
-                : 'text-slate-500 hover:text-slate-800'
-            }`}
-          >
-            <span>Historial</span>
-          </button>
-        </div>
-
         {/* CONTENIDO DE PESTAÑAS */}
         {loading ? (
           <div className="bg-white border border-slate-200 rounded-2xl p-12 text-center text-slate-500">
@@ -460,14 +406,13 @@ export default function CobrosPage() {
             {activeTab === 'pending' && (
               <div className="space-y-4">
                 {pendingList.length === 0 ? (
-                  <div className="bg-white border border-slate-200 rounded-2xl p-12 text-center text-slate-500 space-y-2">
-                    <CheckCircle2 className="w-12 h-12 text-emerald-400 mx-auto mb-2" />
-                    <h3 className="text-base font-bold text-slate-800">
-                      Todo al día: no tienes pagos por validar
-                    </h3>
-                    <p className="text-xs text-slate-500 max-w-md mx-auto">
-                      Cuando un paciente reporte su pago por Pago Móvil, Transferencia o Zelle,
-                      aparecerá aquí para tu confirmación y emisión del recibo.
+                  <div className="bg-white rounded-2xl shadow-sm p-6 text-center">
+                    <span className="mx-auto mb-3 w-12 h-12 rounded-xl bg-[#E6F4F1] flex items-center justify-center">
+                      <Check className="w-6 h-6 text-[#0F766E]" />
+                    </span>
+                    <h3 className="text-xl font-extrabold text-[#0B2D4A]">Todo al día</h3>
+                    <p className="mt-1 text-sm text-slate-600 max-w-md mx-auto">
+                      Cuando un paciente reporte un pago móvil, transferencia o Zelle, lo verás aquí para confirmarlo.
                     </p>
                   </div>
                 ) : (
