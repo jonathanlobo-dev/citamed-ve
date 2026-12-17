@@ -15,6 +15,7 @@ import {
   Users,
   Timer
 } from 'lucide-react';
+import ScreenHero from '../../components/common/ScreenHero';
 import Navbar from '../../components/common/Navbar/Navbar';
 import { useAuth } from '../../context/AuthContext';
 import appointmentService from '../../services/appointmentService';
@@ -26,6 +27,11 @@ import toast from 'react-hot-toast';
 import './AgendarCitaPage.css';
 import { doctorTitle, genderOf } from '../../utils/doctorTitle';
 import { formatTime12 } from '../../utils/appointmentLabels';
+
+const STRIP_WEEKDAYS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+const FULL_WEEKDAYS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+/** «10:30» en la mañana y «1:15 pm» en la tarde, como en la propuesta. */
+const slotLabel = (slot) => (String(slot) < '12:00' ? String(slot).slice(0, 5).replace(/^0/, '') : formatTime12(slot));
 
 const AgendarCitaPage = () => {
   const { doctorId } = useParams();
@@ -47,7 +53,6 @@ const AgendarCitaPage = () => {
   const [selectedSlot, setSelectedSlot] = useState(null);
   const [availableSlots, setAvailableSlots] = useState([]);
   const [loadingSlots, setLoadingSlots] = useState(false);
-  const [currentMonth, setCurrentMonth] = useState(new Date());
   const [reason, setReason] = useState('');
   const [bookingInProgress, setBookingInProgress] = useState(false);
   // Candado síncrono: el estado tarda un ciclo en actualizarse y un doble toque enviaba varias peticiones (DEF-11)
@@ -155,7 +160,6 @@ const AgendarCitaPage = () => {
       const nextDate = findNextAvailableDate();
       if (nextDate) {
         setSelectedDate(nextDate);
-        setCurrentMonth(new Date(nextDate.getFullYear(), nextDate.getMonth(), 1));
       }
     }
   }, [doctor]);
@@ -199,46 +203,17 @@ const AgendarCitaPage = () => {
     fetchSlots();
   }, [selectedDate, doctorId, doctor, isGuest]);
 
-  const generateCalendarDays = () => {
-    const year = currentMonth.getFullYear();
-    const month = currentMonth.getMonth();
-    const firstDay = new Date(year, month, 1);
-    const lastDay = new Date(year, month + 1, 0);
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-
-    const days = [];
-    const startPadding = (firstDay.getDay() + 6) % 7; // semana empieza el lunes
-
-    // Padding for previous month
-    for (let i = 0; i < startPadding; i++) {
-      days.push({ day: null, disabled: true });
+  // Franja de días (REV1): los próximos 21 días que el médico atiende
+  const stripDays = (() => {
+    const out = [];
+    const base = new Date();
+    base.setHours(0, 0, 0, 0);
+    for (let i = 0; i < 21; i += 1) {
+      const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i);
+      if (isDateBookable(d)) out.push(d);
     }
-
-    // Days of current month
-    for (let day = 1; day <= lastDay.getDate(); day++) {
-      const date = new Date(year, month, day);
-      const bookable = isDateBookable(date);
-
-      days.push({
-        day,
-        date,
-        disabled: !bookable,
-        isToday: date.toDateString() === today.toDateString(),
-        isSelected: selectedDate?.toDateString() === date.toDateString()
-      });
-    }
-
-    return days;
-  };
-
-  const handlePrevMonth = () => {
-    setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1));
-  };
-
-  const handleNextMonth = () => {
-    setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1));
-  };
+    return out;
+  })();
 
   const handleDateSelect = (date) => {
     setSelectedDate(date);
@@ -329,12 +304,7 @@ const AgendarCitaPage = () => {
 
   const notAcceptingAppointments = Boolean(doctor) && doctor.isVerified === false;
 
-  const monthNames = [
-    'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
-    'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
-  ];
 
-  const dayNames = ['L', 'Ma', 'Mi', 'J', 'V', 'S', 'D'];
 
   // Tras reservar, revisa cada 15 s si el consultorio ya confirmó (QA Nacho 06/12).
   // Solo con sesión: el invitado no puede consultar la cita y sigue por WhatsApp.
@@ -595,57 +565,39 @@ const AgendarCitaPage = () => {
         />
       )}
 
-      <div className="container mx-auto px-4 py-8">
-        {/* Header with Doctor Info */}
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="bg-white rounded-2xl shadow-lg p-6 mb-8"
-        >
-          <button
-            onClick={() => navigate(-1)}
-            className="flex items-center text-gray-600 hover:text-primary mb-4"
-          >
-            <ChevronLeft className="w-5 h-5" />
-            Volver
-          </button>
-
-          <div className="flex items-center gap-4">
-            <div className="w-16 h-16 sm:w-20 sm:h-20 flex-shrink-0 bg-gradient-to-br from-primary to-primary-dark rounded-full flex items-center justify-center text-white text-2xl font-bold">
-              {doctor?.user?.firstName?.[0]}{doctor?.user?.lastName?.[0]}
-            </div>
-            <div className="min-w-0">
-              <h1 className="text-xl sm:text-2xl font-bold text-gray-800">
-                Solicitar Cita con {doctorTitle(genderOf(doctor))} {doctor?.user?.firstName} {doctor?.user?.lastName}
-              </h1>
-              <p className="text-gray-600">{doctor?.specialty?.name || 'Medicina General'}</p>
-              <div className="flex items-center gap-4 mt-2">
-                {Number(doctor?.averageRating) > 0 && (
-                  <div className="flex items-center text-yellow-500">
-                    <Star className="w-4 h-4 fill-current" />
-                    <span className="ml-1 text-gray-600">{doctor.averageRating}</span>
-                  </div>
-                )}
-                {doctor?.consultationFee && (
-                  <span className="text-green-600 font-medium">
-                    ${doctor.consultationFee}
-                  </span>
-                )}
-              </div>
-              {(doctor?.clinicName || doctor?.clinicAddress) && (
-                <div className="flex items-center gap-2 mt-3 text-sm text-gray-600 bg-gray-50 border border-gray-100 rounded-lg px-3 py-1.5 w-fit">
-                  <Building2 className="w-4 h-4 text-primary shrink-0" />
-                  <span>
-                    <strong className="text-gray-800">{doctor.clinicName || 'Consultorio Médico'}</strong>
-                    {doctor.clinicAddress && ` · ${doctor.clinicAddress}`}
-                    {doctor.city && ` (${doctor.city})`}
-                  </span>
-                </div>
-              )}
-            </div>
+      {/* Franja azul con el médico y los días (diseño REV1 de Nacho, pantalla 06) */}
+      <ScreenHero eyebrow={rescheduleId ? 'Reprograma tu cita' : 'Agenda tu cita'} title={`${doctorTitle(genderOf(doctor))} ${doctor?.user?.firstName || ''} ${doctor?.user?.lastName || ''}`.trim()}>
+        <p className="mt-1 text-white/80">
+          {doctor?.specialty?.name || 'Medicina general'}
+          {Number(doctor?.consultationFee) > 0 && ` · $${Number(doctor.consultationFee).toLocaleString('es-VE', { maximumFractionDigits: 2 })} la consulta`}
+        </p>
+        {(doctor?.clinicName || doctor?.clinicAddress) && (
+          <p className="mt-1 text-sm text-white/60">{doctor.clinicName || 'Consultorio médico'}{doctor.clinicAddress && ` · ${doctor.clinicAddress}`}{doctor.city && `, ${doctor.city}`}</p>
+        )}
+        {!notAcceptingAppointments && (
+          <div className="mt-4 -mx-5 px-5 flex gap-2 overflow-x-auto pb-1" role="listbox" aria-label="Días disponibles">
+            {stripDays.length === 0 && <p className="text-sm text-white/70">No hay días disponibles en las próximas semanas.</p>}
+            {stripDays.map((date) => {
+              const active = selectedDate?.toDateString() === date.toDateString();
+              return (
+                <button
+                  key={date.toISOString()}
+                  type="button"
+                  role="option"
+                  aria-selected={active}
+                  onClick={() => handleDateSelect(date)}
+                  className={`shrink-0 w-[4.25rem] rounded-xl py-2 text-center transition ${active ? 'bg-[#0F766E]' : 'bg-white/10 hover:bg-white/15'}`}
+                >
+                  <span className="block text-[11px] font-semibold uppercase text-white/80">{STRIP_WEEKDAYS[date.getDay()]}</span>
+                  <span className="block text-xl font-extrabold">{date.getDate()}</span>
+                </button>
+              );
+            })}
           </div>
-        </motion.div>
+        )}
+      </ScreenHero>
 
+      <div className="max-w-3xl mx-auto px-5 py-5">
         {/* Banner de Modo Reprogramación */}
         {rescheduleId && (
           <motion.div
@@ -676,83 +628,10 @@ const AgendarCitaPage = () => {
           </div>
         )}
 
-        <div className={`grid grid-cols-1 lg:grid-cols-2 gap-8${notAcceptingAppointments ? ' hidden' : ''}`}>
-          {/* Calendar */}
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            className="bg-white rounded-2xl shadow-lg p-6"
-          >
-            <h2 className="text-xl font-bold text-gray-800 mb-6 flex items-center gap-2">
-              <Calendar className="w-5 h-5 text-primary" />
-              Selecciona una Fecha
-            </h2>
-
-            {/* Month Navigation */}
-            <div className="flex items-center justify-between mb-4">
-              <button aria-label="Mes anterior"
-                onClick={handlePrevMonth}
-                className="min-w-[44px] min-h-[44px] flex items-center justify-center hover:bg-gray-100 rounded-full"
-              >
-                <ChevronLeft className="w-5 h-5" />
-              </button>
-              <h3 className="text-lg font-semibold">
-                {monthNames[currentMonth.getMonth()]} {currentMonth.getFullYear()}
-              </h3>
-              <button aria-label="Mes siguiente"
-                onClick={handleNextMonth}
-                className="min-w-[44px] min-h-[44px] flex items-center justify-center hover:bg-gray-100 rounded-full"
-              >
-                <ChevronRight className="w-5 h-5" />
-              </button>
-            </div>
-
-            {/* Day Names */}
-            <div className="grid grid-cols-7 gap-1 mb-2">
-              {dayNames.map(day => (
-                <div key={day} className="text-center text-sm font-medium text-gray-500 py-2">
-                  {day}
-                </div>
-              ))}
-            </div>
-
-            {/* Calendar Days */}
-            <div className="grid grid-cols-7 gap-1">
-              {generateCalendarDays().map((item, index) => (
-                <button
-                  key={index}
-                  disabled={item.disabled || !item.day}
-                  onClick={() => item.date && handleDateSelect(item.date)}
-                  className={`
-                    aspect-square min-h-[44px] flex items-center justify-center rounded-lg text-sm transition
-                    ${!item.day ? 'invisible' : ''}
-                    ${item.disabled ? 'text-gray-300 cursor-not-allowed' : 'hover:bg-primary/10'}
-                    ${item.isToday ? 'border-2 border-primary' : ''}
-                    ${item.isSelected ? 'bg-primary text-white' : ''}
-                  `}
-                >
-                  {item.day}
-                </button>
-              ))}
-            </div>
-          </motion.div>
-
-          {/* Time Slots */}
-          <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            className="bg-white rounded-2xl shadow-lg p-6"
-          >
-            <h2 className="text-xl font-bold text-gray-800 mb-6 flex items-center gap-2">
-              <Clock className="w-5 h-5 text-primary" />
-              Selecciona una Hora
-            </h2>
-
+        <div className={notAcceptingAppointments ? 'hidden' : ''}>
+          <div>
             {!selectedDate ? (
-              <div className="text-center py-12 text-gray-500">
-                <Calendar className="w-12 h-12 mx-auto mb-4 text-gray-300" />
-                <p>Selecciona una fecha para ver horarios disponibles</p>
-              </div>
+              <p className="text-center py-8 text-slate-500">Elige un día para ver las horas disponibles.</p>
             ) : loadingSlots ? (
               <div className="flex items-center justify-center py-12">
                 <Loader className="w-8 h-8 animate-spin text-primary" />
@@ -770,17 +649,17 @@ const AgendarCitaPage = () => {
                   .map(([label, list]) => (
                   <div key={label} className="mb-5">
                     <p className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">{label}</p>
-                    <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                    <div className="grid grid-cols-4 gap-2">
                       {list.map((slot) => (
                         <button
                           key={slot}
                           type="button"
                           onClick={() => handleSlotSelect(slot)}
-                          className={`py-2.5 px-1 rounded-lg text-center text-sm font-semibold whitespace-nowrap transition ${
-                            selectedSlot === slot ? 'bg-[#0F766E] text-white' : 'bg-gray-100 text-slate-800 hover:bg-teal-50'
+                          className={`py-3 px-1 rounded-xl text-center text-sm font-bold whitespace-nowrap transition ${
+                            selectedSlot === slot ? 'bg-[#0F766E] text-white' : 'bg-white border border-slate-200 text-[#0B2D4A] hover:border-[#0F766E]'
                           }`}
                         >
-                          {formatTime12(slot) || slot}
+                          {slotLabel(slot)}
                         </button>
                       ))}
                     </div>
@@ -788,7 +667,7 @@ const AgendarCitaPage = () => {
                 ))}
 
                 {selectedSlot && (
-                  <div className="border-t pt-6">
+                  <div className="pt-2">
                     <label className="block text-sm font-medium text-gray-700 mb-2">
                       Motivo de la consulta (opcional)
                     </label>
@@ -803,7 +682,7 @@ const AgendarCitaPage = () => {
                     <button
                       onClick={handleBookAppointment}
                       disabled={bookingInProgress}
-                      className="w-full mt-4 bg-[#0F766E] text-white py-4 rounded-xl font-semibold hover:bg-[#0B5F59] transition disabled:opacity-50 flex items-center justify-center gap-2 shadow-lg"
+                      className="w-full mt-4 bg-[#0F766E] text-white py-4 rounded-2xl text-lg font-bold hover:bg-[#0B5F59] transition disabled:opacity-50 flex items-center justify-center gap-2"
                     >
                       {bookingInProgress ? (
                         <>
@@ -812,10 +691,9 @@ const AgendarCitaPage = () => {
                         </>
                       ) : (
                         <>
-                          <Check className="w-5 h-5" />
                           {isGuest
                             ? 'Continuar con mis datos'
-                            : `${rescheduleId ? 'Reprogramar al' : 'Confirmar'} ${selectedDate ? selectedDate.toLocaleDateString('es-VE', { weekday: 'long', day: 'numeric' }) : ''} · ${formatTime12(selectedSlot) || selectedSlot}`}
+                            : `${rescheduleId ? 'Reprogramar al' : 'Confirmar'} ${selectedDate ? `${FULL_WEEKDAYS[selectedDate.getDay()]} ${selectedDate.getDate()}` : ''} · ${formatTime12(selectedSlot) || selectedSlot}`}
                         </>
                       )}
                     </button>
@@ -826,7 +704,7 @@ const AgendarCitaPage = () => {
                 )}
               </>
             )}
-          </motion.div>
+          </div>
         </div>
       </div>
     </div>
