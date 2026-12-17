@@ -59,3 +59,14 @@ describe('pasos con la cédula del médico', () => {
     expect(getSacsStep('cedula_review').state).toBe('current');
   });
 });
+
+describe('médico ya aprobado', () => {
+  test('el SACS sin confirmar no sale como aviso si el equipo ya lo aprobó', () => {
+    const steps = getVerificationSteps({ status: 'approved', isVerified: true, sacs: { status: 'not_found' } });
+    expect(steps.every((s) => s.state === 'done')).toBe(true);
+  });
+  test('sin aprobar, el aviso del SACS se mantiene', () => {
+    const steps = getVerificationSteps({ status: 'pending', sacs: { status: 'not_found' } });
+    expect(steps[1].state).toBe('warning');
+  });
+});

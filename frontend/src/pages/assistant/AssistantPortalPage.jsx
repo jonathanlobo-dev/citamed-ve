@@ -25,12 +25,9 @@ import {
   ChevronRight
 } from 'lucide-react';
 import Navbar from '../../components/common/Navbar/Navbar';
-import AssistantDoctorBanner from '../../components/assistant/AssistantDoctorBanner';
 import assistantService from '../../services/assistantService';
 import toast from 'react-hot-toast';
 import { doctorTitle } from '../../utils/doctorTitle';
-import appointmentService from '../../services/appointmentService';
-import paymentService from '../../services/paymentService';
 import api from '../../services/api';
 
 export default function AssistantPortalPage() {
@@ -98,25 +95,37 @@ export default function AssistantPortalPage() {
     if (!activeDoctorId) return undefined;
     let alive = true;
     if (canAgendaNow) {
-      appointmentService.getDoctorToday()
+      // silentPlanError: si el plan del médico no incluye algo, el panel solo omite la cifra
+      api.get('/appointments/doctor/today', { silentPlanError: true })
         .then((res) => {
           if (!alive) return;
-          const list = (res?.data || []).filter((a) => !String(a.status).startsWith('cancelled') && a.status !== 'rescheduled');
+          const list = (res?.data?.data || []).filter((a) => !String(a.status).startsWith('cancelled') && a.status !== 'rescheduled');
           const waiting = list.filter((a) => ['pending', 'confirmed', 'scheduled'].includes(a.status)).length;
           setDayStats((d) => ({ ...d, total: list.length, pendingToArrive: waiting }));
         })
         .catch(() => {});
-      api.get('/waiting-room/queue')
+      api.get('/waiting-room/queue', { silentPlanError: true })
         .then((res) => { if (alive) setDayStats((d) => ({ ...d, arrived: (res.data?.data?.queue || []).filter((q) => q.status === 'checked_in').length })); })
         .catch(() => {});
     }
     if (canPaymentsNow) {
-      paymentService.listPending()
-        .then((res) => { if (alive && res?.success) setDayStats((d) => ({ ...d, pendingPayments: (res.data || []).length })); })
+      api.get('/payments/pending', { silentPlanError: true })
+        .then((res) => { if (alive && res?.data?.success) setDayStats((d) => ({ ...d, pendingPayments: (res.data.data || []).length })); })
         .catch(() => {});
     }
     return () => { alive = false; };
   }, [activeDoctorId, canAgendaNow, canPaymentsNow]);
+
+  // Cambiar de médico: se guarda y se recarga para que todo use el nuevo médico
+  const switchDoctor = (doctorId) => {
+    const link = activeLinks.find((l) => String(l.doctorId) === String(doctorId));
+    if (!link || String(doctorId) === String(activeDoctorId)) return;
+    localStorage.setItem('citamed_acting_doctor_id', String(doctorId));
+    localStorage.setItem('citamed_acting_doctor_permissions', JSON.stringify({
+      canAgenda: link.canAgenda, canPayments: link.canPayments, canVoidReceipts: link.canVoidReceipts
+    }));
+    window.location.reload();
+  };
 
   const handleAcceptInvitation = async (linkId) => {
     setActionLoading(true);
@@ -153,7 +162,6 @@ export default function AssistantPortalPage() {
   return (
     <div className="min-h-screen bg-[#F2F6F8] text-slate-900 pb-16">
       <Navbar />
-      <AssistantDoctorBanner />
 
       {/* Franja azul (diseño REV1 de Nacho, pantalla 31): para quién trabaja y cómo va el día */}
       <section className="bg-gradient-to-b from-[#0B2D4A] to-[#071C2E] text-white">
@@ -166,6 +174,20 @@ export default function AssistantPortalPage() {
               ? `${doctorTitle(currentActiveLink.doctor?.gender)} ${currentActiveLink.doctor?.firstName || ''} ${currentActiveLink.doctor?.lastName || ''}`.trim()
               : 'Agenda, sala y cobros de tu médico'}
           </h1>
+          {activeLinks.length > 1 && (
+            <select
+              aria-label="Cambiar de médico"
+              value={activeDoctorId}
+              onChange={(e) => switchDoctor(e.target.value)}
+              className="mt-3 w-full rounded-xl bg-white/10 border border-white/20 px-3 py-2 text-sm font-semibold text-white"
+            >
+              {activeLinks.map((l) => (
+                <option key={l.doctorId} value={String(l.doctorId)} className="text-slate-900">
+                  {doctorTitle(l.doctor?.gender)} {l.doctor?.firstName} {l.doctor?.lastName}
+                </option>
+              ))}
+            </select>
+          )}
           {currentActiveLink && dayStats.total !== null && (
             <p className="mt-2 text-white/75">
               Hoy: {dayStats.total === 1 ? '1 cita' : `${dayStats.total} citas`}

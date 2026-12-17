@@ -30,6 +30,7 @@ import {
   ThumbsUp
 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import Navbar from '../../components/common/Navbar/Navbar';
 
 const DoctorReputationPage = () => {
   const { user } = useAuth();
@@ -104,6 +105,7 @@ const DoctorReputationPage = () => {
 
   return (
     <div className="min-h-screen bg-[#F2F6F8] overflow-x-hidden">
+      <Navbar />
       {/* Franja azul (diseño REV1 de Nacho, pantalla 27): nota grande y barra al siguiente nivel */}
       <section className="bg-gradient-to-b from-[#0B2D4A] to-[#071C2E] text-white">
         <div className="max-w-3xl mx-auto px-5 pt-6 pb-6">

@@ -756,7 +756,7 @@ module.exports = (sequelize) => {
       missing.push(`Necesitas ${requirements.minAppointments - currentAppointments} citas más`);
     }
     if (!meetsRating) {
-      missing.push(`Necesitas rating >= ${requirements.minRating} (actual: ${currentRating.toFixed(2)})`);
+      missing.push(`Necesitas una calificación de ${String(requirements.minRating).replace('.', ',')} o más (hoy: ${currentRating.toFixed(1).replace('.', ',')})`);
     }
 
     return {

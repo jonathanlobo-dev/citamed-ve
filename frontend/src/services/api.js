@@ -127,7 +127,8 @@ api.interceptors.response.use(
       toast.error(error.response.data.message, { id: 'doctor-not-verified', duration: 7000 });
     } else if (
       error.response?.status === 403 &&
-      ['PLAN_REQUIRED', 'ASSISTANT_LIMIT_REACHED'].includes(error.response?.data?.code)
+      ['PLAN_REQUIRED', 'ASSISTANT_LIMIT_REACHED'].includes(error.response?.data?.code) &&
+      !error.config?.silentPlanError
     ) {
       // Función o tope del plan: se dice claro en vez de dejar un botón que no responde
       toast.error(error.response.data.message, { id: 'plan-required', duration: 6000 });

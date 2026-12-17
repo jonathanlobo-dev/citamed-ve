@@ -112,7 +112,7 @@ async function updateReview(reviewId, patientId, reviewData) {
     const sevenDaysAgo = new Date();
     sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
     if (review.createdAt < sevenDaysAgo) {
-      throw new Error('Solo puedes editar resenas dentro de los primeros 7 dias');
+      throw new Error('Solo puedes editar reseñas dentro de los primeros 7 días');
     }
 
     // Guardar ratings anteriores para actualizar breakdown
@@ -175,7 +175,7 @@ async function deleteReview(reviewId, patientId) {
     const sevenDaysAgo = new Date();
     sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
     if (review.createdAt < sevenDaysAgo) {
-      throw new Error('Solo puedes eliminar resenas dentro de los primeros 7 dias');
+      throw new Error('Solo puedes eliminar reseñas dentro de los primeros 7 días');
     }
 
     const doctorProfileId = review.doctorProfileId;
@@ -761,7 +761,7 @@ function generateRecommendations(stats, improvements, progress) {
   if (stats.total < 10) {
     recommendations.push({
       type: 'reviews',
-      message: 'Incentiva a tus pacientes a dejar resenas para mejorar tu visibilidad'
+      message: 'Incentiva a tus pacientes a dejar reseñas para mejorar tu visibilidad'
     });
   }
 
@@ -770,7 +770,7 @@ function generateRecommendations(stats, improvements, progress) {
       recommendations.push({
         type: 'improvement',
         dimension: dim.key,
-        message: `Enfocate en mejorar: ${dim.name} (${dim.rating.toFixed(1)})`
+        message: `Enfócate en mejorar: ${dim.name} (${dim.rating.toFixed(1)})`
       });
     }
   });
@@ -785,7 +785,7 @@ function generateRecommendations(stats, improvements, progress) {
   if (stats.wouldRecommendPercent < 90) {
     recommendations.push({
       type: 'recommendation',
-      message: 'Trabaja en aumentar tu tasa de recomendacion (actualmente ' + stats.wouldRecommendPercent + '%)'
+      message: 'Trabaja en aumentar tu tasa de recomendación (actualmente ' + stats.wouldRecommendPercent + '%)'
     });
   }
 

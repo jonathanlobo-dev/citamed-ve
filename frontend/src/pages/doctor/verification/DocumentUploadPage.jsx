@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { useKYCVerification } from '../../../hooks/useKYCVerification';
 import CedulaCard from '../../../components/doctor/CedulaCard';
+import Navbar from '../../../components/common/Navbar/Navbar';
 import { effectiveStatus, getVerificationSteps } from '../../../utils/verificationSteps';
 
 // Íconos por tipo de documento
@@ -141,6 +142,7 @@ export default function DocumentUploadPage() {
 
   return (
     <div className="min-h-screen bg-[#F2F6F8]">
+      <Navbar />
       {/* Franja azul (diseño REV1 de Nacho, pantalla 29): celebración corta si ya está aprobado */}
       <section className="bg-gradient-to-b from-[#0B2D4A] to-[#071C2E] text-white">
         <div className="max-w-3xl mx-auto px-5 pt-4 pb-7">

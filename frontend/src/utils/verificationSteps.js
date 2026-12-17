@@ -33,9 +33,12 @@ export function getReviewStep(status) {
 }
 
 export function getVerificationSteps(status) {
+  const approved = effectiveStatus(status) === 'approved' || status?.isVerified === true;
+  const sacs = getSacsStep(status?.sacs?.status);
   return [
     { key: 'received', title: 'Registro recibido', state: 'done', text: 'Listo' },
-    { key: 'sacs', title: 'Consulta de tu MPPS en el SACS', ...getSacsStep(status?.sacs?.status) },
+    // Si el equipo ya lo aprobó, el SACS deja de ser un aviso: la revisión manual lo cubrió
+    { key: 'sacs', title: 'Consulta de tu MPPS en el SACS', ...(approved && sacs.state !== 'done' ? { state: 'done', text: 'Confirmado en la revisión del equipo' } : sacs) },
     { key: 'review', title: 'Revisión del equipo de CitaMed', ...getReviewStep(status) }
   ];
 }
