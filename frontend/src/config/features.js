@@ -16,7 +16,7 @@ const RELEASED_IN_PRODUCTION = {
   ASSISTANT: true, // Asistente del médico (liberada)
   PUBLIC_PAGE: true, // Página pública del médico con enlace propio (liberada)
   WA_CONFIRM: true, // Confirmar o cancelar cita desde WhatsApp (liberada)
-  AI_PATIENT_INSTRUCTIONS: false, // Indicaciones para el paciente con IA (mejora futura)
+  AI_PATIENT_INSTRUCTIONS: true, // Indicaciones para el paciente con IA; el médico las revisa antes de guardarlas (liberada 19/12)
   EXCEL_IMPORT: true, // Importar pacientes desde Excel (liberada)
   DOCTOR_REPORTS: true, // Reportes del médico: ingresos, egresos y utilidad (liberado 22/11)
   GUEST_BOOKING: true, // Primera cita sin registro (liberado 22/11; el servidor también pide GUEST_BOOKING_ENABLED=true)

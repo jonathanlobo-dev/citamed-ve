@@ -479,6 +479,7 @@ export default function VerificarDocumentoPage() {
               )}
 
               {/* Aviso de Privacidad y Secreto Médico */}
+              {data.type !== 'plan_receipt' && (
               <div className="verificar-doc-privacy">
                 <strong>Protección de Datos Médicos:</strong> Por normativas de privacidad de la
                 República Bolivariana de Venezuela y secreto profesional médico, esta página oficial
@@ -486,6 +487,7 @@ export default function VerificarDocumentoPage() {
                 farmacéutica o justificación legal, salvaguardando la identidad completa y diagnóstico
                 confidencial del paciente.
               </div>
+              )}
             </div>
           </div>
         )}

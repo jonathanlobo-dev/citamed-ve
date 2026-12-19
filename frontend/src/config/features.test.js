@@ -23,7 +23,7 @@ describe('producción (rama master)', () => {
     expect(f.assistant).toBe(true);
     expect(f.publicPage).toBe(true);
     expect(f.waConfirm).toBe(true);
-    expect(f.aiPatientInstructions).toBe(false);
+    expect(f.aiPatientInstructions).toBe(true);
     expect(f.excelImport).toBe(true);
     expect(f.doctorReports).toBe(true);
     expect(f.guestBooking).toBe(true);
@@ -45,7 +45,7 @@ describe('forzar con variables del build', () => {
   test('encender una función en producción', async () => {
     const f = await load('master', { VITE_FEATURE_ASSISTANT: 'true' });
     expect(f.assistant).toBe(true);
-    expect(f.aiPatientInstructions).toBe(false);
+    expect(f.aiPatientInstructions).toBe(true);
   });
   test('apagar una función en pruebas', async () => {
     const f = await load('dev', { VITE_FEATURE_AI: 'false' });
@@ -54,7 +54,7 @@ describe('forzar con variables del build', () => {
   });
   test('un valor raro no cambia nada', async () => {
     const f = await load('master', { VITE_FEATURE_AI_PATIENT_INSTRUCTIONS: 'quizas' });
-    expect(f.aiPatientInstructions).toBe(false);
+    expect(f.aiPatientInstructions).toBe(true);
   });
 });
 
