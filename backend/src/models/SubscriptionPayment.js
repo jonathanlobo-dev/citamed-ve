@@ -22,7 +22,11 @@ module.exports = (sequelize) => {
     reviewedAt: { type: DataTypes.DATE, allowNull: true, field: 'reviewed_at' },
     rejectReason: { type: DataTypes.STRING(300), allowNull: true, field: 'reject_reason' },
     periodStart: { type: DataTypes.DATE, allowNull: true, field: 'period_start' },
-    periodEnd: { type: DataTypes.DATE, allowNull: true, field: 'period_end' }
+    periodEnd: { type: DataTypes.DATE, allowNull: true, field: 'period_end' },
+    // Recibo: se llenan al aprobar
+    receiptNumber: { type: DataTypes.STRING(30), allowNull: true, unique: true, field: 'receipt_number' },
+    verificationCode: { type: DataTypes.STRING(32), allowNull: true, unique: true, field: 'verification_code' },
+    payerName: { type: DataTypes.STRING(200), allowNull: true, field: 'payer_name' }
   }, {
     tableName: 'subscription_payments',
     underscored: true,

@@ -27,10 +27,10 @@ describe('producción (rama master)', () => {
     expect(f.excelImport).toBe(true);
     expect(f.doctorReports).toBe(true);
     expect(f.guestBooking).toBe(true);
-    expect(f.subscriptionPlans).toBe(false);
-    expect(f.planLimits).toBe(false);
+    expect(f.subscriptionPlans).toBe(true);
+    expect(f.planLimits).toBe(true);
     expect(f.landingV2).toBe(true);
-    expect(f.subscriptions).toBe(false);
+    expect(f.subscriptions).toBe(true);
   });
 });
 

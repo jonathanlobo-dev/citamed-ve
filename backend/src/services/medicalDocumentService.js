@@ -559,6 +559,10 @@ async function verifyDocument(code) {
     }
   }
 
+  // Recibos de pago de los planes de CitaMed
+  const planReceipt = await require('./planReceiptService').verifyByCode(upperCode);
+  if (planReceipt) return planReceipt;
+
   return {
     valid: false,
     message: 'Documento no encontrado'

@@ -482,7 +482,9 @@ const emailService = {
    * si no SendGrid. Si no hay ningún proveedor configurado devuelve { success: false } sin lanzar,
    * para que quien llama ofrezca otra vía (por ejemplo el enlace por WhatsApp).
    */
-  async sendTransactional({ to, subject, html }) {
+  // attachments (opcional): [{ filename, content: Buffer }]
+  async sendTransactional({ to, subject, html, attachments = [] }) {
+    const files = attachments.map((a) => ({ filename: a.filename, content: a.content.toString('base64') }));
     try {
       if (process.env.RESEND_API_KEY) {
         const res = await fetch('https://api.resend.com/emails', {
@@ -492,7 +494,8 @@ const emailService = {
             from: process.env.RESEND_FROM || `${CONFIG.fromName} <${CONFIG.fromEmail}>`,
             to: [to],
             subject,
-            html
+            html,
+            ...(files.length ? { attachments: files } : {})
           })
         });
         if (!res.ok) throw new Error(`Resend HTTP ${res.status}: ${(await res.text()).slice(0, 200)}`);
@@ -500,7 +503,7 @@ const emailService = {
         return { success: true, messageId: data.id, provider: 'resend' };
       }
       if (process.env.SENDGRID_API_KEY) {
-        const response = await sgMail.send({ to, from: { email: CONFIG.fromEmail, name: CONFIG.fromName }, subject, html });
+        const response = await sgMail.send({ to, from: { email: CONFIG.fromEmail, name: CONFIG.fromName }, subject, html, ...(files.length ? { attachments: files.map((f) => ({ ...f, disposition: 'attachment' })) } : {}) });
         return { success: true, messageId: response[0]?.headers?.['x-message-id'], provider: 'sendgrid' };
       }
       logger.warn('Correo no configurado (ni RESEND_API_KEY ni SENDGRID_API_KEY): envío omitido', { to, subject });

@@ -158,6 +158,28 @@ router.post('/subscriptions/payments/:id/reject', subscriptionsOn, async (req, r
   } catch (error) { return subError(res, error, 'No se pudo rechazar el pago'); }
 });
 
+router.get('/subscriptions/payments/:id/receipt', subscriptionsOn, async (req, res) => {
+  try {
+    const id = parseInt(req.params.id, 10);
+    if (!id) return res.status(400).json({ success: false, message: 'Pago no válido' });
+    const { filename, pdf } = await require('../services/planReceiptService').getReceiptPdf(id);
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    return res.send(pdf);
+  } catch (error) { return subError(res, error, 'No se pudo generar el recibo'); }
+});
+
+router.post('/subscriptions/payments/:id/receipt/email', subscriptionsOn, async (req, res) => {
+  try {
+    const id = parseInt(req.params.id, 10);
+    if (!id) return res.status(400).json({ success: false, message: 'Pago no válido' });
+    const { sent } = await require('../services/planReceiptService').sendReceiptEmail(id);
+    if (!sent) return res.status(503).json({ success: false, message: 'El correo no salió. Descarga el recibo y envíalo por otra vía.' });
+    await auditSub(req, 'subscription.receipt_resent', id, {});
+    return res.json({ success: true });
+  } catch (error) { return subError(res, error, 'No se pudo reenviar el recibo'); }
+});
+
 router.get('/subscriptions/doctors/:id', subscriptionsOn, async (req, res) => {
   try {
     const id = parseInt(req.params.id, 10);

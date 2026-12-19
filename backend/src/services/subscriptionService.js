@@ -6,6 +6,7 @@
 const db = require('../models');
 const sub = require('../utils/subscriptionState');
 const platformSettings = require('./platformSettingsService');
+const planReceipt = require('./planReceiptService');
 
 const PAYMENT_INFO_KEY = 'subscription_payment_info';
 const PAYMENT_INFO_FIELDS = ['pagoMovil', 'transferencia', 'zelle', 'notes'];
@@ -90,6 +91,7 @@ const serializePayment = (p) => ({
   periodStart: p.periodStart,
   periodEnd: p.periodEnd,
   reviewedAt: p.reviewedAt,
+  receiptNumber: p.receiptNumber || null,
   createdAt: p.createdAt
 });
 
@@ -186,17 +188,20 @@ async function approvePayment(paymentId, adminId, now = new Date()) {
       currentPeriodStart: period.periodStart,
       currentPeriodEnd: period.periodEnd
     }, { transaction });
-    await payment.update({ status: 'approved', reviewedBy: adminId, reviewedAt: now, periodStart: period.periodStart, periodEnd: period.periodEnd }, { transaction });
+    const receipt = await planReceipt.issueFields(payment.userId, now, transaction);
+    await payment.update({ ...receipt, status: 'approved', reviewedBy: adminId, reviewedAt: now, periodStart: period.periodStart, periodEnd: period.periodEnd }, { transaction });
     return { payment, period };
   });
   await notifyQuiet(result.payment.userId, {
     type: 'subscription',
     title: 'Pago aprobado',
-    body: `Tu plan ${planName(result.payment.planId)} está activo hasta el ${dateEs(result.period.periodEnd)}.`,
+    body: `Tu plan ${planName(result.payment.planId)} está activo hasta el ${dateEs(result.period.periodEnd)}. Ya puedes descargar tu recibo.`,
     url: '/medico/plan',
     tag: 'subscription'
   });
-  return serializePayment(result.payment);
+  // El pago ya quedó aprobado: si el correo falla, el admin lo reenvía
+  const { sent } = await planReceipt.sendReceiptEmail(result.payment.id).catch(() => ({ sent: false }));
+  return { ...serializePayment(result.payment), receiptEmailed: sent };
 }
 
 async function rejectPayment(paymentId, adminId, reason, now = new Date()) {

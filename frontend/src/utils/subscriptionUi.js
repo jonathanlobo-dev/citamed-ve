@@ -72,3 +72,15 @@ export function parseAmount(text) {
 }
 
 export const hasPaymentInfo = (info) => !!info && ['pagoMovil', 'transferencia', 'zelle'].some((k) => String(info[k] || '').trim());
+
+/** Guarda en el dispositivo el PDF de un recibo. */
+export function saveReceiptFile(blob, receiptNumber) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `recibo-${receiptNumber}.pdf`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}

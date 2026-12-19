@@ -5,17 +5,17 @@
  * la cuenta tiene acceso completo.
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Check, Clock, AlertCircle, ShieldCheck } from 'lucide-react';
+import { Check, Clock, AlertCircle, ShieldCheck, Download } from 'lucide-react';
 import toast from 'react-hot-toast';
 import Navbar from '../../components/common/Navbar/Navbar';
 import ScreenHero from '../../components/common/ScreenHero';
 import { getPublicPlans } from '../../services/plansService';
 import exchangeRateService from '../../services/exchangeRateService';
 import { formatVes } from '../../utils/financeLabels';
-import { getMySubscription, reportPayment } from '../../services/subscriptionService';
+import { getMySubscription, reportPayment, downloadMyReceipt } from '../../services/subscriptionService';
 import {
   expiredNotice, METHOD_LABELS, CYCLE_LABELS, PAYMENT_STATUS_LABELS, dayWord, formatDateEs, amountFor, hasPaymentInfo,
-  currencyFor, payableAmount, parseAmount
+  currencyFor, payableAmount, parseAmount, saveReceiptFile
 } from '../../utils/subscriptionUi';
 
 const inputCls = 'w-full px-4 py-3 border border-slate-300 rounded-xl bg-white focus:ring-2 focus:ring-[#00B9A5]/30 focus:border-[#00B9A5] outline-none';
@@ -37,6 +37,7 @@ export default function MiPlanPage() {
   const [form, setForm] = useState({ planId: 'pro', billingCycle: 'monthly', method: 'pago_movil', reference: '', paidAt: todayYmd(), amount: null }); // amount null = el sugerido; si el médico escribe, manda lo suyo
   const [rate, setRate] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [receiptBusy, setReceiptBusy] = useState(null);
 
   const load = useCallback(async () => {
     try {
@@ -74,6 +75,17 @@ export default function MiPlanPage() {
       toast.error(err.response?.data?.message || 'No se pudo enviar el pago');
     } finally {
       setSaving(false);
+    }
+  };
+
+  const downloadReceipt = async (p) => {
+    setReceiptBusy(p.id);
+    try {
+      saveReceiptFile(await downloadMyReceipt(p.id), p.receiptNumber);
+    } catch {
+      toast.error('No se pudo descargar el recibo. Intenta de nuevo.');
+    } finally {
+      setReceiptBusy(null);
     }
   };
 
@@ -189,6 +201,7 @@ export default function MiPlanPage() {
                 <div className="rounded-xl bg-[#E6F4F1] p-4 text-slate-800">
                   <p className="text-sm">Debes pagar</p>
                   <p className="text-2xl font-extrabold text-[#0B2D4A]">{currency === 'VES' && suggested !== null ? formatVes(suggested) : money(expected)}</p>
+                  <p className="text-sm text-slate-600">Precio final, no se suma nada más.</p>
                   {currency === 'VES' && (suggested !== null
                     ? <p className="text-sm text-slate-600">{money(expected)} a la tasa BCV de hoy: {formatVes(rate)} por dólar</p>
                     : <p className="text-sm text-slate-600">Págalo en bolívares a la tasa BCV del día.</p>)}
@@ -223,6 +236,11 @@ export default function MiPlanPage() {
                     <span className="block text-sm text-slate-500">{METHOD_LABELS[p.method]} · ref. {p.reference} · {formatDateEs(p.paidAt)}</span>
                     {p.status === 'rejected' && p.rejectReason && <span className="block text-sm text-red-700">Motivo: {p.rejectReason}</span>}
                     {p.status === 'approved' && p.periodEnd && <span className="block text-sm text-slate-500">Cubre hasta el {formatDateEs(p.periodEnd)}</span>}
+                    {p.receiptNumber && (
+                      <button type="button" disabled={receiptBusy === p.id} onClick={() => downloadReceipt(p)} className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-[#0F766E] px-3 py-1.5 text-sm font-bold text-[#0F766E] disabled:opacity-60">
+                        <Download className="w-4 h-4" />{receiptBusy === p.id ? 'Descargando...' : `Recibo ${p.receiptNumber}`}
+                      </button>
+                    )}
                   </span>
                   <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${p.status === 'approved' ? 'bg-emerald-100 text-emerald-800' : p.status === 'rejected' ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-800'}`}>
                     {PAYMENT_STATUS_LABELS[p.status]}

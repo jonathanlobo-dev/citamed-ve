@@ -110,6 +110,8 @@ export default function VerificarDocumentoPage() {
         return { label: 'Constancia Médica', icon: FileBadge, color: 'orange' };
       case 'payment_receipt':
         return { label: 'Recibo de Pago', icon: FileCheck, color: 'emerald' };
+      case 'plan_receipt':
+        return { label: 'Recibo de plan', icon: FileCheck, color: 'emerald' };
       case 'medical_report':
         return { label: 'Informe Médico', icon: FileText, color: 'indigo' };
       default:
@@ -189,7 +191,7 @@ export default function VerificarDocumentoPage() {
         )}
 
         {/* Documento encontrado */}
-        {!loading && !notFound && !error && data && shareKey && data.type !== 'payment_receipt' && (
+        {!loading && !notFound && !error && data && shareKey && !['payment_receipt', 'plan_receipt'].includes(data.type) && (
           <DocumentoCompartido
             code={code}
             shareKey={shareKey}
@@ -251,9 +253,9 @@ export default function VerificarDocumentoPage() {
                     <span className="verificar-doc-val">{formatDate(data.date)}</span>
                   </div>
                   <div className="verificar-doc-item">
-                    <span className="verificar-doc-label">Paciente</span>
+                    <span className="verificar-doc-label">{data.type === 'plan_receipt' ? 'Quien pagó' : 'Paciente'}</span>
                     <span className="verificar-doc-val">
-                      Iniciales: <strong>{data.patientInitials || 'N/A'}</strong>
+                      Iniciales: <strong>{data.patientInitials || data.payerInitials || 'N/A'}</strong>
                     </span>
                   </div>
                   <div className="verificar-doc-item">
@@ -269,7 +271,25 @@ export default function VerificarDocumentoPage() {
                 </div>
               </div>
 
+              {/* Recibo del plan de CitaMed */}
+              {data.type === 'plan_receipt' && data.summary && (
+                <div className="verificar-doc-section">
+                  <div className="flex items-center gap-2 mb-3 border-b pb-2">
+                    <FileCheck className="w-5 h-5 text-emerald-600" />
+                    <h3 className="text-base font-bold text-slate-800">Recibo {data.summary.receiptNumber}</h3>
+                  </div>
+                  <p className="text-sm text-slate-700">
+                    Plan {data.summary.planName} de CitaMed ({data.summary.billingCycle}), del {formatDate(data.summary.periodStart).split(',')[0]} al {formatDate(data.summary.periodEnd).split(',')[0]}.
+                  </p>
+                  <p className="text-sm text-slate-700 mt-1">
+                    Monto recibido: <strong>{data.summary.currency === 'VES' ? 'Bs' : 'USD'} {Number(data.summary.amount).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong>
+                  </p>
+                  <p className="text-xs text-slate-500 mt-2">Confirma que CitaMed recibió el pago. No es un documento fiscal.</p>
+                </div>
+              )}
+
               {/* Información del Profesional Médico */}
+              {data.type !== 'plan_receipt' && (
               <div className="verificar-doc-section">
                 <div className="flex items-center gap-2 mb-3 border-b pb-2">
                   <Stethoscope className="w-5 h-5 text-primary" />
@@ -293,6 +313,7 @@ export default function VerificarDocumentoPage() {
                   </div>
                 </div>
               </div>
+              )}
 
               {/* Resumen según tipo de documento */}
 

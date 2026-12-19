@@ -44,4 +44,16 @@ router.post('/payments', reportLimiter, async (req, res) => {
   } catch (error) { return sendError(res, error, 'No se pudo reportar el pago'); }
 });
 
+// Recibo en PDF de un pago propio ya aprobado
+router.get('/payments/:id/receipt', async (req, res) => {
+  try {
+    const id = parseInt(req.params.id, 10);
+    if (!id) return res.status(400).json({ success: false, message: 'Pago no válido' });
+    const { filename, pdf } = await require('../services/planReceiptService').getReceiptPdf(id, { ownerId: req.user.id });
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    return res.send(pdf);
+  } catch (error) { return sendError(res, error, 'No se pudo generar el recibo'); }
+});
+
 module.exports = router;
