@@ -13,7 +13,6 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { goToHome } from '../config/appUrl';
 import { motion } from 'framer-motion';
 import { User, Award, ArrowLeft, ChevronRight } from 'lucide-react';
-import { FEATURES } from '../config/features';
 import { PatientWizard } from '../components/auth/PatientWizard';
 import { DoctorWizard } from '../components/auth/DoctorWizard';
 
@@ -31,7 +30,7 @@ const ROLES = [
     id: 'doctor',
     name: 'Soy médico',
     icon: Award,
-    tagline: FEATURES.landingV2 ? 'Desde $20 al mes' : 'Para tu consultorio',
+    tagline: 'Regístrate gratis',
     description: 'Agenda, sala de espera, historia clínica y récipes con QR.',
     highlight: true
   }
