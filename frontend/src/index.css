@@ -95,6 +95,11 @@
   body.doctor-shell .app { padding-left: 14rem; }
   body.doctor-shell .doctor-topbar,
   body.doctor-shell [aria-label="Avisos de tu cuenta"] { margin-left: -14rem; }
+  /* Menú recogido a solo iconos */
+  body.doctor-shell.doctor-shell-mini .app { padding-left: 4.5rem; }
+  body.doctor-shell.doctor-shell-mini .doctor-topbar,
+  body.doctor-shell.doctor-shell-mini [aria-label="Avisos de tu cuenta"] { margin-left: -4.5rem; }
+  .doctor-sidebar { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.2) transparent; }
 }
 
 /* Interruptor (diseño REV1 15/12): reemplaza casillas en permisos */

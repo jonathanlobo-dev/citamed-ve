@@ -2,13 +2,15 @@
  * DoctorShell - CitaMed
  * Barra superior y menú lateral del espacio del médico. Es la misma en todas sus pantallas
  * (panel, agenda, perfil, cobros...), para que no parezca que se cambia de sistema.
- * En computadora el menú queda fijo a la izquierda; en el teléfono se abre como panel lateral.
+ * En computadora el menú queda fijo a la izquierda y se puede recoger a solo iconos (se recuerda en el
+ * navegador); en el teléfono se abre como panel lateral.
  */
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import {
   LayoutGrid, CalendarDays, Wallet, User, Search, LogOut, Plus, Armchair, Users,
-  BarChart3, UserCheck, Menu, X, Settings, BadgeCheck
+  BarChart3, UserCheck, Menu, X, Settings, BadgeCheck,
+  PanelLeftClose, PanelLeftOpen
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { FEATURES } from '../../config/features';
@@ -20,6 +22,11 @@ import usePlanLimits from '../../hooks/usePlanLimits';
 
 const NAVY = '#0D304B';
 const TEAL = '#00B9A5';
+
+const COLLAPSED_KEY = 'citamed_menu_recogido';
+const readCollapsed = () => {
+  try { return localStorage.getItem(COLLAPSED_KEY) === 'true'; } catch { return false; }
+};
 
 // Reportes y Mi asistente son del plan Pro: en Básico (con los límites encendidos) no aparecen
 const buildMySpace = (can) => [
@@ -40,39 +47,41 @@ const buildMyAccount = (can) => [
   { to: '/directorio', label: 'Directorio médico', icon: Search }
 ];
 
-function SideLink({ item, onClick }) {
+function SideLink({ item, onClick, collapsed }) {
   const Icon = item.icon;
   return (
     <NavLink
       to={item.to}
       end={item.to === '/medico/dashboard'}
       onClick={onClick}
-      className={({ isActive }) => `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors ${isActive ? 'bg-white/10 text-white font-semibold' : 'text-slate-300 hover:bg-white/5 hover:text-white'}`}
+      title={collapsed ? item.label : undefined}
+      aria-label={collapsed ? item.label : undefined}
+      className={({ isActive }) => `flex items-center ${collapsed ? 'justify-center px-0' : 'gap-3 px-3'} py-2.5 rounded-lg text-sm transition-colors ${isActive ? 'bg-white/10 text-white font-semibold' : 'text-slate-300 hover:bg-white/5 hover:text-white'}`}
     >
       {({ isActive }) => (
         <>
           <Icon className="w-[18px] h-[18px] shrink-0" style={{ color: isActive ? TEAL : undefined }} />
-          {item.label}
+          {!collapsed && item.label}
         </>
       )}
     </NavLink>
   );
 }
 
-function Sidebar({ onNavigate, onLogout }) {
+function Sidebar({ onNavigate, onLogout, collapsed = false }) {
   const { can } = usePlanLimits();
   const MY_SPACE = buildMySpace(can);
   const MY_ACCOUNT = buildMyAccount(can);
   return (
-    <div className="flex flex-col h-full px-3 py-6 overflow-y-auto" style={{ backgroundColor: NAVY }}>
-      <p className="px-3 mb-2 text-[11px] font-semibold tracking-wider text-slate-400">MI ESPACIO</p>
-      <nav className="space-y-1">{MY_SPACE.map((i) => <SideLink key={i.to} item={i} onClick={onNavigate} />)}</nav>
+    <div className="doctor-sidebar flex flex-col h-full px-3 py-6 overflow-y-auto" style={{ backgroundColor: NAVY }}>
+      {!collapsed && <p className="px-3 mb-2 text-[11px] font-semibold tracking-wider text-slate-400">MI ESPACIO</p>}
+      <nav className="space-y-1">{MY_SPACE.map((i) => <SideLink key={i.to} item={i} onClick={onNavigate} collapsed={collapsed} />)}</nav>
       <div className="my-5 mx-3 border-t border-white/10" />
-      <p className="px-3 mb-2 text-[11px] font-semibold tracking-wider text-slate-400">MI CUENTA</p>
-      <nav className="space-y-1">{MY_ACCOUNT.map((i) => <SideLink key={i.to} item={i} onClick={onNavigate} />)}</nav>
+      {!collapsed && <p className="px-3 mb-2 text-[11px] font-semibold tracking-wider text-slate-400">MI CUENTA</p>}
+      <nav className="space-y-1">{MY_ACCOUNT.map((i) => <SideLink key={i.to} item={i} onClick={onNavigate} collapsed={collapsed} />)}</nav>
       <div className="mt-auto pt-6 space-y-1">
-        <button type="button" onClick={onLogout} className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:bg-white/5 hover:text-white">
-          <LogOut className="w-[18px] h-[18px]" /> Salir
+        <button type="button" onClick={onLogout} title={collapsed ? 'Salir' : undefined} aria-label="Salir" className={`w-full flex items-center ${collapsed ? 'justify-center px-0' : 'gap-3 px-3'} py-2.5 rounded-lg text-sm text-slate-300 hover:bg-white/5 hover:text-white`}>
+          <LogOut className="w-[18px] h-[18px]" /> {!collapsed && 'Salir'}
         </button>
       </div>
     </div>
@@ -87,6 +96,7 @@ export default function DoctorShell({ profile }) {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(readCollapsed);
   const [query, setQuery] = useState('');
 
   // La sesión guardada no trae la especialidad ni la foto: si la pantalla no pasó el perfil, se pide
@@ -98,8 +108,13 @@ export default function DoctorShell({ profile }) {
 
   useEffect(() => {
     document.body.classList.add('doctor-shell');
-    return () => document.body.classList.remove('doctor-shell');
+    return () => document.body.classList.remove('doctor-shell', 'doctor-shell-mini');
   }, []);
+
+  useEffect(() => {
+    document.body.classList.toggle('doctor-shell-mini', collapsed);
+    try { localStorage.setItem(COLLAPSED_KEY, String(collapsed)); } catch { /* sin almacenamiento: solo no se recuerda */ }
+  }, [collapsed]);
 
   const p = profile || ownProfile || user?.profile || {};
   const firstName = p.firstName || user?.firstName || '';
@@ -142,6 +157,16 @@ export default function DoctorShell({ profile }) {
           <button type="button" className="lg:hidden p-2 -ml-2 text-white" onClick={() => setMenuOpen(true)} aria-label="Abrir menú">
             <Menu className="w-6 h-6" />
           </button>
+          <button
+            type="button"
+            className="hidden lg:inline-flex p-2 -ml-2 rounded-lg text-white/75 hover:bg-white/10 hover:text-white"
+            onClick={() => setCollapsed((c) => !c)}
+            aria-expanded={!collapsed}
+            aria-label={collapsed ? 'Mostrar menú' : 'Ocultar menú'}
+            title={collapsed ? 'Mostrar menú' : 'Ocultar menú'}
+          >
+            {collapsed ? <PanelLeftOpen className="w-5 h-5" /> : <PanelLeftClose className="w-5 h-5" />}
+          </button>
           <Link to="/medico/dashboard"><BrandLogo variant="negativo" /></Link>
           <span className="hidden md:block h-7 w-px bg-white/20" />
           <span className="hidden md:block text-sm font-medium text-white/75">Espacio médico</span>
@@ -165,8 +190,8 @@ export default function DoctorShell({ profile }) {
       </header>
 
       {/* Menú fijo en computadora */}
-      <aside className="hidden lg:block fixed left-0 bottom-0 w-56 z-20" style={{ top: sidebarTop }}>
-        <Sidebar onLogout={handleLogout} />
+      <aside className={`hidden lg:block fixed left-0 bottom-0 z-20 ${collapsed ? 'w-[4.5rem]' : 'w-56'}`} style={{ top: sidebarTop }}>
+        <Sidebar onLogout={handleLogout} collapsed={collapsed} />
       </aside>
 
       {/* Menú en el teléfono (panel que se desliza) */}
