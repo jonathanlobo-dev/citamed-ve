@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest';
-import { subscriptionNotice, EXPIRED_NOTICE, amountFor, hasPaymentInfo, dayWord, formatDateEs, EXPIRED_PLAN_NOTICE } from './subscriptionUi';
+import { subscriptionNotice, EXPIRED_NOTICE, amountFor, hasPaymentInfo, dayWord, formatDateEs, EXPIRED_PLAN_NOTICE, payableAmount, parseAmount } from './subscriptionUi';
 
 describe('aviso de suscripción', () => {
   test('apagado, cuenta anterior o sin datos: nada', () => {
@@ -47,5 +47,18 @@ describe('fechas y aviso de vencido', () => {
   });
   test('quien ya pagó ve que venció su plan, no su prueba', () => {
     expect(subscriptionNotice({ enabled: true, state: 'expired', currentPeriodEnd: '2026-12-01T00:00:00Z' }).title).toBe(EXPIRED_PLAN_NOTICE);
+  });
+});
+
+describe('monto a la tasa del día', () => {
+  test('en bolívares con la tasa, en dólares con Zelle', () => {
+    expect(payableAmount(20, 'pago_movil', 300.456)).toBe(6009.12);
+    expect(payableAmount(20, 'transferencia', null)).toBeNull();
+    expect(payableAmount(20, 'zelle', 300.456)).toBe(20);
+  });
+  test('entiende puntos y comas', () => {
+    expect(parseAmount('6.009,12')).toBe(6009.12);
+    expect(parseAmount('6009,12')).toBe(6009.12);
+    expect(parseAmount('6009.12')).toBe(6009.12);
   });
 });

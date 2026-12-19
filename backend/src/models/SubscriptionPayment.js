@@ -16,6 +16,7 @@ module.exports = (sequelize) => {
     expectedAmountUsd: { type: DataTypes.DECIMAL(10, 2), allowNull: false, field: 'expected_amount_usd' },
     reportedAmount: { type: DataTypes.DECIMAL(12, 2), allowNull: false, field: 'reported_amount' },
     reportedCurrency: { type: DataTypes.STRING(3), allowNull: false, defaultValue: 'USD', field: 'reported_currency' },
+    exchangeRate: { type: DataTypes.DECIMAL(14, 4), allowNull: true, field: 'exchange_rate' },
     status: { type: DataTypes.STRING(10), allowNull: false, defaultValue: 'pending' },
     reviewedBy: { type: DataTypes.INTEGER, allowNull: true, field: 'reviewed_by' },
     reviewedAt: { type: DataTypes.DATE, allowNull: true, field: 'reviewed_at' },

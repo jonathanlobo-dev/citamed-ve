@@ -11,6 +11,7 @@ import SideDrawer from '../../components/common/SideDrawer/SideDrawer';
 import {
   adminListPayments, adminApprovePayment, adminRejectPayment, adminGetPaymentInfo, adminSavePaymentInfo
 } from '../../services/subscriptionService';
+import { formatVes } from '../../utils/financeLabels';
 import { METHOD_LABELS, CYCLE_LABELS, formatDateEs } from '../../utils/subscriptionUi';
 
 const inputCls = 'w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none';
@@ -96,8 +97,8 @@ export default function SubscriptionsPanel() {
               <li key={p.id} className="bg-white rounded-2xl border border-gray-200 p-4 flex flex-col sm:flex-row sm:items-center gap-3">
                 <div className="flex-1 min-w-0 text-sm">
                   <p className="font-bold text-gray-900">{p.doctorName || p.doctorEmail}</p>
-                  <p className="text-gray-600">{p.planName} · {CYCLE_LABELS[p.billingCycle]} · esperado ${p.expectedAmountUsd}</p>
-                  <p className="text-gray-600">Reportó {p.reportedAmount} {p.reportedCurrency} por {METHOD_LABELS[p.method]}, ref. {p.reference}, el {formatDateEs(p.paidAt)}</p>
+                  <p className="text-gray-600">{p.planName} · {CYCLE_LABELS[p.billingCycle]} · esperado ${p.expectedAmountUsd}{p.exchangeRate ? ` = ${formatVes(p.expectedAmountUsd * p.exchangeRate)} (tasa BCV ${formatVes(p.exchangeRate)})` : ''}</p>
+                  <p className="text-gray-600">Reportó {p.reportedCurrency === 'VES' ? formatVes(p.reportedAmount) : `$${p.reportedAmount}`} por {METHOD_LABELS[p.method]}, ref. {p.reference}, el {formatDateEs(p.paidAt)}</p>
                 </div>
                 <div className="flex gap-2">
                   <button type="button" disabled={busyId === p.id} onClick={() => approve(p)} className="inline-flex items-center gap-1 rounded-lg bg-[#0F766E] px-3 py-2 text-sm font-bold text-white disabled:opacity-60"><Check className="w-4 h-4" />Aprobar</button>

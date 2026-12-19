@@ -165,9 +165,9 @@ function validatePaymentReport(body = {}, now = new Date()) {
   if (!dateOk) errors.push('Escribe la fecha del pago.');
   else if (Date.parse(`${paidAt}T00:00:00Z`) > now.getTime() + DAY_MS) errors.push('La fecha del pago no puede ser futura.');
   else if (Date.parse(`${paidAt}T00:00:00Z`) < now.getTime() - 120 * DAY_MS) errors.push('La fecha del pago es demasiado antigua.');
-  const currency = body.currency === 'VES' ? 'VES' : 'USD';
+  const currency = method === 'zelle' ? 'USD' : 'VES'; // pago móvil y transferencia siempre son en bolívares
   const amount = Number(body.amount);
-  if (!Number.isFinite(amount) || amount <= 0 || amount > 1000000) errors.push('Escribe el monto que pagaste.');
+  if (!Number.isFinite(amount) || amount <= 0 || amount > 1000000000) errors.push('Escribe el monto que pagaste.');
   return {
     errors,
     values: errors.length ? null : { planId, billingCycle: cycle, method, reference, paidAt, reportedCurrency: currency, reportedAmount: round2(amount) }

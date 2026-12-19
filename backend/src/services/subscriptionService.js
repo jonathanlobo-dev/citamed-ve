@@ -84,6 +84,7 @@ const serializePayment = (p) => ({
   expectedAmountUsd: Number(p.expectedAmountUsd),
   reportedAmount: Number(p.reportedAmount),
   reportedCurrency: p.reportedCurrency,
+  exchangeRate: p.exchangeRate ? Number(p.exchangeRate) : null,
   status: p.status,
   rejectReason: p.rejectReason || null,
   periodStart: p.periodStart,
@@ -133,10 +134,16 @@ async function reportPayment(userId, body, now = new Date()) {
   if (expected === null) throw fail(400, 'PLAN_NOT_AVAILABLE', 'Ese plan no está disponible.');
   if (await hasPending(userId)) throw fail(409, 'PAYMENT_PENDING', 'Ya tienes un pago en revisión. Espera a que lo revisemos.');
 
+  // Tasa BCV del momento, para que el admin compare los bolívares reportados (sin tasa, el reporte sigue)
+  let exchangeRate = null;
+  if (values.reportedCurrency === 'VES') {
+    try { exchangeRate = (await require('./exchangeRateService').getCurrent('USD/VES'))?.rate || null; } catch { /* sin tasa */ }
+  }
+
   try {
     const payment = await db.sequelize.transaction(async (transaction) => {
       const locked = await db.DoctorSubscription.findOne({ where: { userId }, lock: transaction.LOCK.UPDATE, transaction });
-      const created = await db.SubscriptionPayment.create({ userId, ...values, expectedAmountUsd: expected }, { transaction });
+      const created = await db.SubscriptionPayment.create({ userId, ...values, expectedAmountUsd: expected, exchangeRate }, { transaction });
       // Una sola gracia por vencimiento: solo se concede si todavía no se dio para este
       const grace = sub.graceOnReport(locked, now);
       if (grace) await locked.update(grace, { transaction });

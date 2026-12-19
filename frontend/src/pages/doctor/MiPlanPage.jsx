@@ -10,9 +10,12 @@ import toast from 'react-hot-toast';
 import Navbar from '../../components/common/Navbar/Navbar';
 import ScreenHero from '../../components/common/ScreenHero';
 import { getPublicPlans } from '../../services/plansService';
+import exchangeRateService from '../../services/exchangeRateService';
+import { formatVes } from '../../utils/financeLabels';
 import { getMySubscription, reportPayment } from '../../services/subscriptionService';
 import {
-  expiredNotice, METHOD_LABELS, CYCLE_LABELS, PAYMENT_STATUS_LABELS, dayWord, formatDateEs, amountFor, hasPaymentInfo
+  expiredNotice, METHOD_LABELS, CYCLE_LABELS, PAYMENT_STATUS_LABELS, dayWord, formatDateEs, amountFor, hasPaymentInfo,
+  currencyFor, payableAmount, parseAmount
 } from '../../utils/subscriptionUi';
 
 const inputCls = 'w-full px-4 py-3 border border-slate-300 rounded-xl bg-white focus:ring-2 focus:ring-[#00B9A5]/30 focus:border-[#00B9A5] outline-none';
@@ -31,7 +34,8 @@ export default function MiPlanPage() {
   const [sub, setSub] = useState(null);
   const [plans, setPlans] = useState([]);
   const [error, setError] = useState(false);
-  const [form, setForm] = useState({ planId: 'pro', billingCycle: 'monthly', method: 'pago_movil', reference: '', paidAt: todayYmd(), amount: '', currency: 'USD' });
+  const [form, setForm] = useState({ planId: 'pro', billingCycle: 'monthly', method: 'pago_movil', reference: '', paidAt: todayYmd(), amount: null }); // amount null = el sugerido; si el médico escribe, manda lo suyo
+  const [rate, setRate] = useState(null);
   const [saving, setSaving] = useState(false);
 
   const load = useCallback(async () => {
@@ -45,18 +49,26 @@ export default function MiPlanPage() {
     }
   }, []);
   useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    exchangeRateService.getCurrentRates().then((r) => setRate(Number(r?.data?.usd?.rate) || null)).catch(() => {});
+  }, []);
 
   const selectedPlan = useMemo(() => plans.find((p) => p.id === form.planId), [plans, form.planId]);
   const expected = amountFor(selectedPlan, form.billingCycle);
+  const currency = currencyFor(form.method);
+  const suggested = payableAmount(expected, form.method, rate);
+  const amountText = form.amount ?? (suggested === null ? '' : suggested.toFixed(2).replace('.', ','));
+  // Al cambiar el plan, el período o el método se vuelve a calcular el monto
+  const setAndRecalc = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value, amount: null }));
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
   const submit = async (e) => {
     e.preventDefault();
     setSaving(true);
     try {
-      await reportPayment({ ...form, amount: Number(String(form.amount).replace(',', '.')) });
+      await reportPayment({ ...form, amount: parseAmount(amountText) });
       toast.success('Pago enviado. Lo revisaremos pronto.');
-      setForm((f) => ({ ...f, reference: '', amount: '' }));
+      setForm((f) => ({ ...f, reference: '', amount: null }));
       await load();
     } catch (err) {
       toast.error(err.response?.data?.message || 'No se pudo enviar el pago');
@@ -128,7 +140,7 @@ export default function MiPlanPage() {
                   ))}
                 </ul>
                 {showForm && (
-                  <button type="button" onClick={() => setForm((f) => ({ ...f, planId: p.id }))} className="mt-4 w-full rounded-xl bg-[#0F766E] py-2.5 font-bold text-white">
+                  <button type="button" onClick={() => setForm((f) => ({ ...f, planId: p.id, amount: null }))} className="mt-4 w-full rounded-xl bg-[#0F766E] py-2.5 font-bold text-white">
                     {form.planId === p.id ? 'Elegido' : `Elegir ${p.name}`}
                   </button>
                 )}
@@ -157,23 +169,31 @@ export default function MiPlanPage() {
             <form onSubmit={submit} className="space-y-3">
               <div className="grid grid-cols-2 gap-3">
                 <label className="block text-sm font-semibold text-slate-700">Plan
-                  <select className={`${inputCls} mt-1`} value={form.planId} onChange={set('planId')}>
+                  <select className={`${inputCls} mt-1`} value={form.planId} onChange={setAndRecalc('planId')}>
                     {(plans.length ? plans : [{ id: 'basico', name: 'Básico' }, { id: 'pro', name: 'Pro' }]).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
                   </select>
                 </label>
                 <label className="block text-sm font-semibold text-slate-700">Período
-                  <select className={`${inputCls} mt-1`} value={form.billingCycle} onChange={set('billingCycle')}>
+                  <select className={`${inputCls} mt-1`} value={form.billingCycle} onChange={setAndRecalc('billingCycle')}>
                     <option value="monthly">Mensual</option>
                     <option value="annual">Anual</option>
                   </select>
                 </label>
               </div>
-              {expected !== null && <p className="text-sm text-slate-600">Monto de este plan: <strong>{money(expected)}</strong></p>}
               <label className="block text-sm font-semibold text-slate-700">Método de pago
-                <select className={`${inputCls} mt-1`} value={form.method} onChange={set('method')}>
+                <select className={`${inputCls} mt-1`} value={form.method} onChange={setAndRecalc('method')}>
                   {Object.entries(METHOD_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
                 </select>
               </label>
+              {expected !== null && (
+                <div className="rounded-xl bg-[#E6F4F1] p-4 text-slate-800">
+                  <p className="text-sm">Debes pagar</p>
+                  <p className="text-2xl font-extrabold text-[#0B2D4A]">{currency === 'VES' && suggested !== null ? formatVes(suggested) : money(expected)}</p>
+                  {currency === 'VES' && (suggested !== null
+                    ? <p className="text-sm text-slate-600">{money(expected)} a la tasa BCV de hoy: {formatVes(rate)} por dólar</p>
+                    : <p className="text-sm text-slate-600">Págalo en bolívares a la tasa BCV del día.</p>)}
+                </div>
+              )}
               <label className="block text-sm font-semibold text-slate-700">Referencia
                 <input className={`${inputCls} mt-1`} value={form.reference} onChange={set('reference')} maxLength={80} required />
               </label>
@@ -181,16 +201,10 @@ export default function MiPlanPage() {
                 <label className="block text-sm font-semibold text-slate-700">Fecha del pago
                   <input type="date" className={`${inputCls} mt-1`} value={form.paidAt} max={todayYmd()} onChange={set('paidAt')} required />
                 </label>
-                <label className="block text-sm font-semibold text-slate-700">Monto pagado
-                  <input inputMode="decimal" className={`${inputCls} mt-1`} value={form.amount} onChange={set('amount')} required />
+                <label className="block text-sm font-semibold text-slate-700">{currency === 'VES' ? 'Monto pagado (Bs.)' : 'Monto pagado ($)'}
+                  <input inputMode="decimal" className={`${inputCls} mt-1`} value={amountText} onChange={set('amount')} required />
                 </label>
               </div>
-              <label className="block text-sm font-semibold text-slate-700">Moneda del monto
-                <select className={`${inputCls} mt-1`} value={form.currency} onChange={set('currency')}>
-                  <option value="USD">Dólares (USD)</option>
-                  <option value="VES">Bolívares (Bs.)</option>
-                </select>
-              </label>
               <button type="submit" disabled={saving} className="w-full rounded-xl bg-[#0F766E] py-3 font-bold text-white disabled:opacity-60">
                 {saving ? 'Enviando...' : 'Ya pagué, avisar a CitaMed'}
               </button>

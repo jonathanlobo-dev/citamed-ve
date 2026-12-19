@@ -55,4 +55,20 @@ export function amountFor(plan, cycle) {
   return monthly;
 }
 
+/** Pago móvil y transferencia se pagan en bolívares; Zelle, en dólares. */
+export const currencyFor = (method) => (method === 'zelle' ? 'USD' : 'VES');
+
+/** Monto a pagar en la moneda del método, con la tasa BCV del día. null si falta el precio o la tasa. */
+export function payableAmount(usd, method, rate) {
+  if (usd === null || usd === undefined) return null;
+  if (currencyFor(method) === 'USD') return Number(usd);
+  return Number(rate) > 0 ? Math.round(Number(usd) * Number(rate) * 100) / 100 : null;
+}
+
+/** Entiende "12.345,67", "12345,67" y "12345.67". */
+export function parseAmount(text) {
+  const t = String(text ?? '').trim();
+  return Number(t.includes(',') ? t.replace(/\./g, '').replace(',', '.') : t);
+}
+
 export const hasPaymentInfo = (info) => !!info && ['pagoMovil', 'transferencia', 'zelle'].some((k) => String(info[k] || '').trim());

@@ -52,6 +52,7 @@ async function migrate() {
         expected_amount_usd NUMERIC(10,2) NOT NULL CHECK (expected_amount_usd >= 0),
         reported_amount NUMERIC(12,2) NOT NULL CHECK (reported_amount > 0),
         reported_currency VARCHAR(3) NOT NULL DEFAULT 'USD' CHECK (reported_currency IN ('USD', 'VES')),
+        exchange_rate NUMERIC(14,4),
         status VARCHAR(10) NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected')),
         reviewed_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
         reviewed_at TIMESTAMPTZ,
@@ -61,6 +62,7 @@ async function migrate() {
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       );`);
+    await q('ALTER TABLE subscription_payments ADD COLUMN IF NOT EXISTS exchange_rate NUMERIC(14,4);');
     await q('ALTER TABLE subscription_payments ENABLE ROW LEVEL SECURITY;');
     await q(`CREATE UNIQUE INDEX IF NOT EXISTS uniq_subscription_payments_one_pending
              ON subscription_payments (user_id) WHERE status = 'pending';`);
