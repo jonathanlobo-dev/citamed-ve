@@ -571,6 +571,7 @@ async function approveVerification(requestId, adminId, notes = null) {
 
   // Actualizar perfil del doctor
   const doctorProfile = await DoctorProfile.findByPk(request.doctorProfileId);
+  const wasApprovedBefore = doctorProfile.isVerified === true || !!doctorProfile.verifiedAt;
   await doctorProfile.update({
     verificationStatus: 'approved',
     isVerified: true,
@@ -580,6 +581,9 @@ async function approveVerification(requestId, adminId, notes = null) {
     verificationNotes: notes,
     rejectionReason: null
   });
+
+  // La prueba de 15 días empieza al aprobar (no hace nada con SUBSCRIPTIONS_ENABLED apagado; nunca lanza)
+  await require('./subscriptionService').startTrialIfNeeded(doctorProfile.userId, { wasApprovedBefore });
 
   // Registrar en auditoría
   await auditService.log({

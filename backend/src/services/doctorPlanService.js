@@ -10,7 +10,9 @@ const {
 async function getPlanContext(userId) {
   const { DoctorProfile, Plan } = require('../models');
   const profile = await DoctorProfile.findOne({ where: { userId }, attributes: ['id', 'planId', 'planOverrides'] });
-  const planId = profile?.planId || DEFAULT_PLAN_ID;
+  // Con suscripciones encendidas: prueba = Pro, pago activo = plan pagado, vencido = Básico. Sin fila: el del perfil.
+  const planOverride = await require('./subscriptionService').planOverrideFor(userId);
+  const planId = planOverride || profile?.planId || DEFAULT_PLAN_ID;
   let plan = await Plan.findByPk(planId);
   if (!plan && planId !== DEFAULT_PLAN_ID) plan = await Plan.findByPk(DEFAULT_PLAN_ID);
   const overrides = pickValidLimits(profile?.planOverrides);

@@ -33,6 +33,7 @@ const { setupSessionCleanup } = require('./jobs/sessionCleanup');
 const { setupExchangeRateSync } = require('./jobs/exchangeRateSync');
 const { setupAppointmentReminders } = require('./jobs/appointmentReminders');
 const { setupPendingExpiry } = require('./jobs/expirePendingAppointments');
+const { setupSubscriptionReminders } = require('./jobs/subscriptionReminders');
 
 // Setup process error handlers
 setupProcessErrorHandlers();
@@ -115,6 +116,7 @@ const appointmentRoutes = require("./routes/appointments");
 const waitingRoomRoutes = require("./routes/waitingRoom");
 const pushRoutes = require("./routes/push");
 const notificationRoutes = require("./routes/notifications");
+const subscriptionRoutes = require("./routes/subscription");
 const clinicRoutes = require("./routes/clinics");
 const prescriptionRoutes = require("./routes/prescriptions");
 const medicalDocumentRoutes = require("./routes/medicalDocuments");
@@ -163,6 +165,7 @@ app.use("/api/appointments", appointmentRoutes);
 app.use("/api/waiting-room", waitingRoomRoutes);
 app.use("/api/push", pushRoutes);
 app.use("/api/notifications", notificationRoutes);
+app.use("/api/subscription", subscriptionRoutes);
 app.use("/api/clinics", clinicRoutes);
 app.use("/api/prescriptions", prescriptionRoutes);
 app.use("/api/medical-documents", medicalDocumentRoutes);
@@ -458,6 +461,7 @@ async function startServer() {
       setupExchangeRateSync();
       setupAppointmentReminders();
       setupPendingExpiry();
+      setupSubscriptionReminders();
       logger.info('Scheduled jobs initialized');
 
       // Console output for development visibility

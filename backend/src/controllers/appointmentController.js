@@ -21,7 +21,7 @@ class AppointmentController {
    */
   async getAvailableSlots(req, res) {
     try {
-      const { doctorProfileId, date } = req.query;
+      const { doctorProfileId, date, rescheduleId } = req.query;
 
       if (!doctorProfileId || !date) {
         return res.status(400).json({
@@ -30,7 +30,7 @@ class AppointmentController {
         });
       }
 
-      const result = await appointmentService.getAvailableSlots(doctorProfileId, date);
+      const result = await appointmentService.getAvailableSlots(doctorProfileId, date, { rescheduleId });
 
       res.json({
         success: true,
@@ -120,6 +120,7 @@ class AppointmentController {
       }
 
       const appointment = await appointmentService.createAppointment({
+        audience: isAssistant || req.user.role === 'doctor' ? 'staff' : 'patient',
         patientId,
         doctorId: targetDoctorId,
         doctorProfileId: targetDoctorProfileId,
@@ -147,6 +148,9 @@ class AppointmentController {
       });
     } catch (error) {
       console.error('[AppointmentController] create error:', error);
+      if (error.code === 'SUBSCRIPTION_EXPIRED') {
+        return res.status(403).json({ success: false, code: 'SUBSCRIPTION_EXPIRED', message: error.message });
+      }
       res.status(400).json({
         success: false,
         message: isDatabaseError(error) ? GENERIC_BOOKING_ERROR : (error.message || GENERIC_BOOKING_ERROR)
@@ -173,6 +177,7 @@ class AppointmentController {
       const status = error.statusCode || 400;
       res.status(status).json({
         success: false,
+        ...(error.code === 'SUBSCRIPTION_EXPIRED' ? { code: error.code } : {}),
         message: error.message
       });
     }

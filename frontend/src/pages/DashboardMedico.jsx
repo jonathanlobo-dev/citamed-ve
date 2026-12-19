@@ -15,6 +15,7 @@ import EmailVerifyCard from '../components/common/EmailVerifyCard';
 import useDoctorProfile from '../hooks/useDoctorProfile';
 import { FEATURES } from '../config/features';
 import DoctorShell from '../components/doctor/DoctorShell';
+import SubscriptionCard from '../components/doctor/SubscriptionCard';
 import { buildSetupTasks } from '../components/doctor/setupTasks';
 import { doctorTitle, genderOf } from '../utils/doctorTitle';
 import appointmentService from '../services/appointmentService';
@@ -141,6 +142,7 @@ function DashboardMedico() {
 
       <main className="min-w-0 max-w-3xl mx-auto px-5 py-5 space-y-3">
         {user?.emailVerified === false && <EmailVerifyCard returnTo="/medico/dashboard" />}
+        <SubscriptionCard />
         {/* Tres datos rápidos */}
         <div className="grid grid-cols-3 gap-3">
           <Stat value={arrived ?? '–'} label={arrived === 1 ? 'llegó' : 'llegaron'} to="/medico/sala-espera" />

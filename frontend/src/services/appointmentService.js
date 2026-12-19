@@ -16,10 +16,10 @@ const appointmentService = {
    * @param {string} date - Fecha en formato YYYY-MM-DD
    * @returns {Promise<{success: boolean, data: {available: boolean, slots: Array, reason?: string}}>}
    */
-  getAvailableSlots: (doctorProfileId, date) =>
+  getAvailableSlots: (doctorProfileId, date, rescheduleId) =>
     api
       .get('/appointments/available-slots', {
-        params: { doctorProfileId, date },
+        params: { doctorProfileId, date, ...(rescheduleId ? { rescheduleId } : {}) },
       })
       .then((res) => res.data),
 

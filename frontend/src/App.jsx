@@ -41,6 +41,7 @@ const PatientProfileEditPage = lazy(() => import('./pages/patient/PatientProfile
 const DocumentUploadPage = lazy(() => import('./pages/doctor/verification/DocumentUploadPage'));
 const VerificationQueuePage = lazy(() => import('./pages/admin/verification/VerificationQueuePage'));
 const DoctorReputationPage = lazy(() => import('./pages/doctor/DoctorReputationPage'));
+const MiPlanPage = lazy(() => import('./pages/doctor/MiPlanPage'));
 const DoctorAgendaPage = lazy(() => import('./pages/doctor/DoctorAgendaPage'));
 const ComingSoonPage = lazy(() => import('./pages/ComingSoonPage'));
 const SearchPage = lazy(() => import('./pages/SearchPage'));
@@ -186,6 +187,17 @@ function AppRoutes() {
           </ProtectedRoute>
         }
       />
+
+      {FEATURES.subscriptions && (
+        <Route
+          path="/medico/plan"
+          element={
+            <ProtectedRoute allowedRoles={['doctor']}>
+              <MiPlanPage />
+            </ProtectedRoute>
+          }
+        />
+      )}
 
       {/* Doctor Module Routes (Coming Soon) */}
       <Route

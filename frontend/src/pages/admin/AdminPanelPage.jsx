@@ -41,6 +41,7 @@ import adminService from '../../services/adminService';
 import ChangeRequestsPanel from './ChangeRequestsPanel';
 import PlansPanel from './PlansPanel';
 import DoctorPlanSection from './DoctorPlanSection';
+import SubscriptionsPanel from './SubscriptionsPanel';
 import VerificationReviewPanel from './verification/VerificationReviewPanel';
 import { getVerificationQueue } from '../../services/kycVerificationService';
 import { FEATURES } from '../../config/features';
@@ -715,7 +716,12 @@ export default function AdminPanelPage() {
         </nav>
 
         {activeTab === 'requests' && <ChangeRequestsPanel />}
-        {activeTab === 'plans' && FEATURES.subscriptionPlans && <PlansPanel />}
+        {activeTab === 'plans' && FEATURES.subscriptionPlans && (
+          <>
+            <PlansPanel />
+            {FEATURES.subscriptions && <SubscriptionsPanel />}
+          </>
+        )}
 
         {/* ========================================================= */}
         {/* PESTAÑA 1: RESUMEN (OVERVIEW) */}

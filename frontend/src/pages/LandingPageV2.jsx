@@ -15,6 +15,7 @@ import HeroMedicos from '../components/landing/HeroMedicos';
 import { appHref } from '../config/appUrl';
 import { useAuth } from '../context/AuthContext';
 import { getPublicPlans } from '../services/plansService';
+import { FEATURES as APP_FEATURES } from '../config/features';
 
 const SUPPORT_EMAIL = 'soporte@citamedve.app';
 
@@ -86,7 +87,7 @@ function PlanCard({ plan, annual, href }) {
   return (
     <div className={`relative bg-white rounded-3xl p-7 text-left flex flex-col ${plan.isPopular ? 'border-2 border-[#00B9A5] shadow-xl shadow-[#00B9A5]/15' : 'border border-slate-200'}`}>
       {plan.isPopular && (
-        <span className="absolute -top-3.5 right-6 bg-[#FF8A00] text-white text-xs font-bold px-3 py-1.5 rounded-full">Más elegido</span>
+        <span className="absolute -top-3.5 right-6 bg-[#FF8A00] text-white text-xs font-bold px-3 py-1.5 rounded-full">Recomendado</span>
       )}
       <h3 className="text-2xl font-bold text-[#0D304B]">{plan.name}</h3>
       {plan.description && <p className="text-sm text-slate-500 mt-1">{plan.description}</p>}
@@ -245,7 +246,7 @@ function LandingPageV2() {
           <div className="max-w-5xl mx-auto px-4 py-16 md:py-20 text-center">
             <SectionTitle
               title="Planes simples, sin sorpresas"
-              text={hasPlans ? 'Precios en dólares.' : undefined}
+              text={hasPlans ? (APP_FEATURES.subscriptions ? 'Precios en dólares. Empiezas con 15 días gratis, sin pagar nada.' : 'Precios en dólares.') : undefined}
             />
 
             {plans === null && (

@@ -96,6 +96,8 @@ async function createGuestAppointment(body, ctx = {}) {
   }
 
   const doctorProfile = await loadDoctor(input.doctorProfileId);
+  // Antes de crear la cuenta del invitado: un médico con la suscripción vencida no recibe citas nuevas
+  await require('./subscriptionService').assertCanReceiveAppointments(doctorProfile.userId, 'patient');
 
   // Si ya existe alguien con ese correo o esa cédula no se duplica: se le pide iniciar sesión
   if (await User.findOne({ where: { email: input.email }, attributes: ['id'] })) throw accountExists('email');

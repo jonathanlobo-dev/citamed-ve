@@ -188,6 +188,11 @@ try {
   db.Plan = PlanModel(sequelize);
   console.log('  ✅ Plan cargado');
 
+  // Suscripción del médico y sus pagos (solo se consultan con SUBSCRIPTIONS_ENABLED=true)
+  db.DoctorSubscription = require('./DoctorSubscription')(sequelize);
+  db.SubscriptionPayment = require('./SubscriptionPayment')(sequelize);
+  console.log('  ✅ DoctorSubscription y SubscriptionPayment cargados');
+
   // M03 / Semana 7 - Registro de Uso de IA
   const AiUsageModel = require('./AiUsage');
   db.AiUsage = AiUsageModel(sequelize);

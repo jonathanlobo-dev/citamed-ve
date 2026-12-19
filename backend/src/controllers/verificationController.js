@@ -185,6 +185,7 @@ const verificationController = {
         specialtyId: verifiedSpecialtyId || doctorProfile.specialtyId
       };
 
+      const wasApprovedBefore = doctorProfile.isVerified === true || !!doctorProfile.verifiedAt;
       await doctorProfile.update(verificationData, { transaction });
 
       // Crear registro de auditoría (para cumplimiento legal)
@@ -204,6 +205,9 @@ const verificationController = {
       console.log('AUDIT LOG:', JSON.stringify(auditLog, null, 2));
 
       await transaction.commit();
+
+      // La prueba de 15 días empieza al aprobar (no hace nada con SUBSCRIPTIONS_ENABLED apagado; nunca lanza)
+      await require('../services/subscriptionService').startTrialIfNeeded(doctorProfile.userId, { wasApprovedBefore });
 
       res.json({
         success: true,

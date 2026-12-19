@@ -7,6 +7,11 @@ import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import adminService from '../../services/adminService';
 import { LIMIT_FIELDS } from '../../utils/planLimitFields';
+import { FEATURES } from '../../config/features';
+import { adminGetDoctorSubscription } from '../../services/subscriptionService';
+import { formatDateEs } from '../../utils/subscriptionUi';
+
+const STATE_TEXT = { legacy: 'Cuenta anterior (acceso completo)', trial: 'En prueba gratis', active: 'Plan activo', in_review: 'Pago en revisión', expired: 'Vencida (no recibe citas nuevas)' };
 
 const inputCls = 'w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary/30 focus:border-primary outline-none';
 
@@ -16,6 +21,12 @@ export default function DoctorPlanSection({ doctorId }) {
   const [overrides, setOverrides] = useState({}); // por llave: '' (del plan), número como texto, 'true' o 'false'
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [subStatus, setSubStatus] = useState(null);
+
+  useEffect(() => {
+    if (!FEATURES.subscriptions) return;
+    adminGetDoctorSubscription(doctorId).then(setSubStatus).catch(() => setSubStatus(null));
+  }, [doctorId]);
 
   useEffect(() => {
     let alive = true;
@@ -62,6 +73,12 @@ export default function DoctorPlanSection({ doctorId }) {
   return (
     <div className="mb-6" data-testid="doctor-plan-section">
       <h4 className="text-xs font-bold text-gray-500 uppercase tracking-wide mb-3">Plan del médico</h4>
+      {subStatus && subStatus.enabled !== false && (
+        <p className="text-xs text-gray-700 bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 mb-3" data-testid="doctor-subscription-status">
+          Suscripción: <strong>{STATE_TEXT[subStatus.state] || subStatus.state}</strong>
+          {subStatus.endsAt && subStatus.state !== 'legacy' ? ` · hasta el ${formatDateEs(subStatus.endsAt)}` : ''}
+        </p>
+      )}
       <label htmlFor="doctor-plan-select" className="block text-sm font-semibold text-gray-700 mb-1">Plan</label>
       <select id="doctor-plan-select" className={inputCls} value={planId} onChange={(e) => setPlanId(e.target.value)}>
         {plans.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}

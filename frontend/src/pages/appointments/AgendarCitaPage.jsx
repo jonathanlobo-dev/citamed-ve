@@ -175,7 +175,7 @@ const AgendarCitaPage = () => {
         const targetDoctorId = doctor?.id || doctorId;
         const response = isGuest
           ? { data: await guestBookingService.getSlots(targetDoctorId, dateStr).then((r) => r.data) }
-          : await appointmentService.getAvailableSlots(targetDoctorId, dateStr);
+          : await appointmentService.getAvailableSlots(targetDoctorId, dateStr, rescheduleId);
         
         // Extraer solo las horas únicas de los slots
         const slots = response.data?.slots || [];
@@ -285,7 +285,7 @@ const AgendarCitaPage = () => {
         const dateStr = formatLocalDate(selectedDate);
         (isGuest
           ? guestBookingService.getSlots(doctor?.id || doctorId, dateStr)
-          : appointmentService.getAvailableSlots(doctor?.id || doctorId, dateStr))
+          : appointmentService.getAvailableSlots(doctor?.id || doctorId, dateStr, rescheduleId))
           .then((res) => {
             const slots = res.data?.slots || [];
             const uniqueSlots = [...new Set(slots.map(s => s.start))].sort();

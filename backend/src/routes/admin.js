@@ -116,6 +116,70 @@ router.put('/plans/:id', async (req, res) => {
   }
 });
 
+// Suscripciones: pagos por revisar, estado del médico y datos de pago de CitaMed (apagado con SUBSCRIPTIONS_ENABLED)
+const subscriptionService = require('../services/subscriptionService');
+const subscriptionsOn = (req, res, next) => (
+  require('../utils/subscriptionState').isSubscriptionsEnabled() ? next() : res.json({ success: true, data: { enabled: false } })
+);
+const subError = (res, error, fallback) => {
+  const status = error.statusCode || 500;
+  if (status >= 500) console.error('[admin/subscriptions]', error);
+  return res.status(status).json({ success: false, code: error.code, message: status >= 500 ? fallback : error.message });
+};
+const auditSub = async (req, action, resourceId, after) => {
+  try {
+    await auditService.log({ userId: req.user.id, action, resource: 'subscription', resourceId, changesAfter: after });
+  } catch (e) { /* la auditoría no debe impedir la acción */ }
+};
+
+router.get('/subscriptions/payments', subscriptionsOn, async (req, res) => {
+  try {
+    return res.json({ success: true, data: await subscriptionService.listPayments({ status: req.query.status || 'pending' }) });
+  } catch (error) { return subError(res, error, 'No se pudieron cargar los pagos'); }
+});
+
+router.post('/subscriptions/payments/:id/approve', subscriptionsOn, async (req, res) => {
+  try {
+    const id = parseInt(req.params.id, 10);
+    if (!id) return res.status(400).json({ success: false, message: 'Pago no válido' });
+    const data = await subscriptionService.approvePayment(id, req.user.id);
+    await auditSub(req, 'subscription.payment_approved', id, data);
+    return res.json({ success: true, data });
+  } catch (error) { return subError(res, error, 'No se pudo aprobar el pago'); }
+});
+
+router.post('/subscriptions/payments/:id/reject', subscriptionsOn, async (req, res) => {
+  try {
+    const id = parseInt(req.params.id, 10);
+    if (!id) return res.status(400).json({ success: false, message: 'Pago no válido' });
+    const data = await subscriptionService.rejectPayment(id, req.user.id, (req.body || {}).reason);
+    await auditSub(req, 'subscription.payment_rejected', id, data);
+    return res.json({ success: true, data });
+  } catch (error) { return subError(res, error, 'No se pudo rechazar el pago'); }
+});
+
+router.get('/subscriptions/doctors/:id', subscriptionsOn, async (req, res) => {
+  try {
+    const id = parseInt(req.params.id, 10);
+    if (!id) return res.status(400).json({ success: false, message: 'Médico no válido' });
+    return res.json({ success: true, data: await subscriptionService.getDoctorSubscriptionForAdmin(id) });
+  } catch (error) { return subError(res, error, 'No se pudo leer la suscripción'); }
+});
+
+router.get('/subscriptions/payment-info', async (req, res) => {
+  try {
+    return res.json({ success: true, data: await subscriptionService.getPaymentInfo() });
+  } catch (error) { return subError(res, error, 'No se pudieron cargar los datos de pago'); }
+});
+
+router.put('/subscriptions/payment-info', async (req, res) => {
+  try {
+    const data = await subscriptionService.setPaymentInfo(req.body || {}, req.user.id);
+    await auditSub(req, 'subscription.payment_info_updated', 'payment_info', { fieldsFilled: Object.keys(data).filter((k) => data[k]) });
+    return res.json({ success: true, data });
+  } catch (error) { return subError(res, error, 'No se pudieron guardar los datos de pago'); }
+});
+
 // Plan de un médico y sus excepciones de límites (todo queda en auditoría)
 router.get('/doctors/:id/plan', async (req, res) => {
   try {

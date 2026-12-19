@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import {
   LayoutGrid, CalendarDays, Wallet, User, Search, LogOut, Plus, Armchair, Users,
-  BarChart3, UserCheck, Menu, X, Settings
+  BarChart3, UserCheck, Menu, X, Settings, BadgeCheck
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { FEATURES } from '../../config/features';
@@ -35,6 +35,7 @@ const buildMySpace = (can) => [
 const buildMyAccount = (can) => [
   { to: '/medico/perfil/editar', label: 'Perfil médico', icon: User },
   ...(FEATURES.assistant && can('assistant') ? [{ to: '/medico/asistentes', label: 'Mi asistente', icon: UserCheck }] : []),
+  ...(FEATURES.subscriptions ? [{ to: '/medico/plan', label: 'Mi plan', icon: BadgeCheck }] : []),
   { to: '/cuenta', label: 'Mi cuenta', icon: Settings },
   { to: '/directorio', label: 'Directorio médico', icon: Search }
 ];

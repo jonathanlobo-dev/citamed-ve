@@ -37,7 +37,7 @@ class AppointmentService {
   /**
    * Obtener slots disponibles para un doctor en una fecha
    */
-  async getAvailableSlots(doctorProfileId, date) {
+  async getAvailableSlots(doctorProfileId, date, { rescheduleId = null } = {}) {
     // Parsear YYYY-MM-DD en hora LOCAL (new Date('YYYY-MM-DD') lo interpreta como UTC
     // y getDay() se evalua en hora local => desfase de un dia para Venezuela UTC-4)
     if (!isRealDate(date)) {
@@ -48,6 +48,21 @@ class AppointmentService {
     const [year, month, day] = date.split('-').map(Number);
     const dateObj = new Date(year, month - 1, day);
     const dayOfWeek = dateObj.getDay();
+
+    // Suscripción vencida: sin horarios (mismo motivo neutro que la reserva). Mover una cita que ya
+    // existe con este médico sí se permite: por eso se comprueba que la cita sea suya.
+    const isReschedule = async () => Number(rescheduleId) > 0
+      && (await Appointment.count({ where: { id: Number(rescheduleId), doctorProfileId } })) > 0;
+    if (require('../utils/subscriptionState').isSubscriptionsEnabled() && !(await isReschedule())) {
+      const subscriptionService = require('./subscriptionService');
+      const prof = await DoctorProfile.findByPk(doctorProfileId, { attributes: ['userId'] });
+      if (prof) {
+        try { await subscriptionService.assertCanReceiveAppointments(prof.userId, 'patient'); } catch (e) {
+          if (e.code === 'SUBSCRIPTION_EXPIRED') return { available: false, code: 'SUBSCRIPTION_EXPIRED', reason: e.message, slots: [] };
+          throw e;
+        }
+      }
+    }
 
     // 1. Verificar overrides
     const override = await AvailabilityOverride.getForDate(doctorProfileId, date);
@@ -164,6 +179,9 @@ class AppointmentService {
       locationAddress,
       consultationFee = 0
     } = data;
+
+    // Médico con la suscripción vencida: no recibe citas nuevas (apagado por SUBSCRIPTIONS_ENABLED)
+    await require('./subscriptionService').assertCanReceiveAppointments(doctorId, data.audience || 'patient');
 
     // Resolver clinicId y locationId si no vienen en la petición
     let clinicId = rawClinicId || null;
@@ -310,6 +328,8 @@ class AppointmentService {
    */
   async createWalkInAppointment(doctorUserId, data = {}) {
     const { patientId, newPatient, reasonForVisit } = data;
+
+    await require('./subscriptionService').assertCanReceiveAppointments(doctorUserId, 'staff');
 
     const transaction = await db.sequelize.transaction();
 
@@ -777,7 +797,8 @@ class AppointmentService {
     // Verificar disponibilidad del nuevo horario
     const availability = await this.getAvailableSlots(
       originalAppointment.doctorProfileId,
-      newDate
+      newDate,
+      { rescheduleId: originalAppointment.id }
     );
 
     if (!availability.available) {
