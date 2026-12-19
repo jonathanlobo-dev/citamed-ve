@@ -29,7 +29,7 @@ describe('producción (rama master)', () => {
     expect(f.guestBooking).toBe(true);
     expect(f.subscriptionPlans).toBe(false);
     expect(f.planLimits).toBe(false);
-    expect(f.landingV2).toBe(false);
+    expect(f.landingV2).toBe(true);
   });
 });
 

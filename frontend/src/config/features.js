@@ -22,7 +22,7 @@ const RELEASED_IN_PRODUCTION = {
   GUEST_BOOKING: true, // Primera cita sin registro (liberado 22/11; el servidor también pide GUEST_BOOKING_ENABLED=true)
   SUBSCRIPTION_PLANS: false, // Planes de suscripción del médico y su edición en el superadmin (solo datos, en dev)
   PLAN_LIMITS: false, // Ocultar y bloquear funciones del plan Pro a médicos del plan Básico (en dev)
-  LANDING_V2: false // Portada nueva con planes y precios (propuesta B, en dev)
+  LANDING_V2: true // Portada nueva con planes y precios (liberada el 19/12; precios confirmados por Jonathan)
 };
 
 const branch = typeof __BUILD_BRANCH__ !== 'undefined' ? __BUILD_BRANCH__ : 'local';
