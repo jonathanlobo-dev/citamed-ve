@@ -334,7 +334,6 @@
   .header-center { flex: 0 0 100%; order: 3; }
   .connection-status { padding: 6px 10px; font-size: 0.75rem; white-space: nowrap; }
 }
-.doctor-waiting-room { overflow-x: clip; }
 
 /* Celular: las acciones pueden bajar de línea en vez de desbordar (QA 13/12) */
 @media (max-width: 640px) {

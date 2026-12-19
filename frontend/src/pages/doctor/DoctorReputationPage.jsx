@@ -106,7 +106,7 @@ const DoctorReputationPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#F2F6F8] overflow-x-hidden">
+    <div className="min-h-screen bg-[#F2F6F8]">
       <Navbar />
       {/* Franja azul (diseño REV1 de Nacho, pantalla 27): nota grande y barra al siguiente nivel */}
       <section className="bg-gradient-to-b from-[#0B2D4A] to-[#071C2E] text-white">

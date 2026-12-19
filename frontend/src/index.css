@@ -90,6 +90,8 @@
     background: #008c78;
   }
 }
+/* Las franjas de borde a borde se recortan aquí y no en cada página: allí cortarían la barra superior y el logo */
+body.doctor-shell .app { overflow-x: clip; }
 /* Espacio del médico: en computadora el contenido va a la derecha del menú lateral fijo (DoctorShell) */
 @media (min-width: 1024px) {
   body.doctor-shell .app { padding-left: 14rem; }
