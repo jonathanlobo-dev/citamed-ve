@@ -7,6 +7,7 @@ import { timeAgo } from '../../utils/timeAgo';
 import { getNotifications, markNotificationRead, markAllNotificationsRead, deleteNotification } from '../../services/notificationService';
 import PushOptIn from './PushOptIn';
 import { syncPush } from '../../services/pushService';
+import { isWatchingRoom } from '../../utils/turnAlert';
 
 /**
  * Campanita de avisos para paciente y médico (idea tomada de NeosVet, 08/12).
@@ -40,7 +41,9 @@ export default function NotificationsBell({ tone = 'light' }) {
       setItems((prev) => [n, ...prev.filter((x) => x.id !== n.id)].slice(0, 40));
       setUnread((u) => u + 1);
       if (n.type === 'turn') {
-        setTurnAlert(n);
+        // Si ya está viendo la sala de esa cita, la propia sala le dice que es su turno con el botón
+        // "Voy entrando": el aviso grande lo taparía
+        if (!isWatchingRoom(n.url, window.location.pathname)) setTurnAlert(n);
         try { navigator.vibrate?.([400, 150, 400, 150, 400]); } catch { /* iPhone no vibra desde la web */ }
       }
     };
