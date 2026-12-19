@@ -22,13 +22,13 @@ export default function SubscriptionCard() {
   const notice = FEATURES.subscriptions ? subscriptionNotice(sub) : null;
   if (!notice) return null;
   return (
-    <section className={`rounded-2xl border p-4 flex items-center gap-4 ${NOTICE_TONES[notice.tone]}`}>
+    <section className={`rounded-2xl border p-4 flex flex-wrap sm:flex-nowrap items-center gap-x-4 gap-y-3 ${NOTICE_TONES[notice.tone]}`}>
       <span className="w-12 h-12 rounded-xl bg-white text-[#0F766E] flex items-center justify-center shrink-0"><Hourglass className="w-6 h-6" /></span>
-      <span className="flex-1 min-w-0">
+      <span className="flex-1 min-w-[180px]">
         <span className="block font-bold text-[#0B2D4A]">{notice.title}</span>
         {notice.text && <span className="block text-sm text-slate-600">{notice.text}</span>}
       </span>
-      <Link to="/medico/plan" className="shrink-0 rounded-full bg-[#0F766E] px-4 py-1.5 text-sm font-bold text-white">{notice.action}</Link>
+      <Link to="/medico/plan" className="w-full sm:w-auto text-center shrink-0 rounded-full bg-[#0F766E] px-4 py-2 text-sm font-bold text-white">{notice.action}</Link>
     </section>
   );
 }

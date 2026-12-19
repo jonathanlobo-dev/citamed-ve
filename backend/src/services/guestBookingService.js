@@ -39,6 +39,7 @@ async function getSlots(doctorProfileId, date) {
   return {
     available: Boolean(result.available),
     reason: result.reason || null,
+    ...(result.code ? { code: result.code } : {}),
     slots: (result.slots || []).filter((s) => s.available !== false).map((s) => ({ start: s.start, duration: s.duration }))
   };
 }

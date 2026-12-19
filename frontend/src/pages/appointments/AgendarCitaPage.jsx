@@ -52,6 +52,7 @@ const AgendarCitaPage = () => {
   const [selectedDate, setSelectedDate] = useState(null);
   const [selectedSlot, setSelectedSlot] = useState(null);
   const [availableSlots, setAvailableSlots] = useState([]);
+  const [notReceiving, setNotReceiving] = useState(''); // el médico no recibe citas nuevas en ninguna fecha
   const [loadingSlots, setLoadingSlots] = useState(false);
   const [reason, setReason] = useState('');
   const [bookingInProgress, setBookingInProgress] = useState(false);
@@ -177,6 +178,7 @@ const AgendarCitaPage = () => {
           ? { data: await guestBookingService.getSlots(targetDoctorId, dateStr).then((r) => r.data) }
           : await appointmentService.getAvailableSlots(targetDoctorId, dateStr, rescheduleId);
         
+        setNotReceiving(response.data?.code === 'SUBSCRIPTION_EXPIRED' ? response.data.reason : '');
         // Extraer solo las horas únicas de los slots
         const slots = response.data?.slots || [];
         let uniqueSlots = [...new Set(slots.map(s => s.start))].sort();
@@ -639,8 +641,8 @@ const AgendarCitaPage = () => {
             ) : availableSlots.length === 0 ? (
               <div className="text-center py-12 text-gray-500">
                 <AlertCircle className="w-12 h-12 mx-auto mb-4 text-gray-300" />
-                <p>No hay horarios disponibles para esta fecha</p>
-                <p className="text-sm mt-2">Intenta con otra fecha</p>
+                <p>{notReceiving || 'No hay horarios disponibles para esta fecha'}</p>
+                <p className="text-sm mt-2">{notReceiving ? 'Puedes buscar otro médico en el directorio.' : 'Intenta con otra fecha'}</p>
               </div>
             ) : (
               <>
