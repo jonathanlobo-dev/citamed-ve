@@ -4,7 +4,7 @@
  * Las peticiones a otros orígenes (el API) y las que no son GET pasan directo a la red.
  * Al cambiar de versión, cambia CACHE y se borran las cachés viejas. */
 
-const CACHE = 'citamed-shell-v6';
+const CACHE = 'citamed-shell-v7';
 const SHELL = ['/', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -42,7 +42,8 @@ self.addEventListener('fetch', (event) => {
       caches.match(req).then((cached) => {
         if (cached) return cached;
         return fetch(req).then((res) => {
-          if (res.ok) {
+          // Durante una publicación puede llegar la página de inicio en lugar del archivo: no se guarda
+          if (res.ok && !(res.headers.get('content-type') || '').includes('text/html')) {
             const copy = res.clone();
             caches.open(CACHE).then((cache) => cache.put(req, copy));
           }

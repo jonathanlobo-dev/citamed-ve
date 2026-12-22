@@ -5,6 +5,9 @@ import './index.css'
 import App from './App.jsx'
 import { FEATURES, isProductionBuild } from './config/features'
 import { isAppHost } from './config/appUrl'
+import { installChunkRecovery } from './utils/chunkRecovery'
+
+installChunkRecovery();
 
 // App instalable (interruptor FEATURES.pwa): manifiesto y service worker solo en el sitio publicado.
 // Con dominios separados solo se instala el sistema (app.), nunca la página de presentación.
