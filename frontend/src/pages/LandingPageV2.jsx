@@ -153,8 +153,9 @@ function LandingPageV2() {
   const enterHref = panelHref || loginHref;
   const enterLabel = panelHref ? 'Ir a mi panel' : 'Entrar';
 
+  // data-rev: al cambiarlo, el archivo toma un nombre nuevo (sirve si Cloudflare guardó una copia dañada)
   return (
-    <div className="min-h-screen bg-white text-[#0D304B] overflow-x-hidden">
+    <div data-rev="2" className="min-h-screen bg-white text-[#0D304B] overflow-x-hidden">
       {/* Barra superior */}
       <header className="sticky top-0 z-40 bg-[#0B2D4A] text-white border-b border-white/10">
         <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
