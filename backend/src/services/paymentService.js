@@ -7,6 +7,8 @@ const crypto = require('crypto');
 const { Op } = require('sequelize');
 const db = require('../models');
 const exchangeRateService = require('./exchangeRateService');
+const notificationService = require('./notificationService');
+const { vesEquivalent } = require('../utils/vesEquivalent');
 const auditService = require('./auditService');
 const { validatePaymentSettings } = require('../utils/paymentSettingsValidator');
 const { todayCaracas } = require('../utils/dateCaracas');
@@ -549,7 +551,7 @@ async function recordPayment(
  * Aprueba un pago reportado (Médico)
  */
 async function approve(id, user) {
-  return await sequelize.transaction(async (t) => {
+  const reviewed = await sequelize.transaction(async (t) => {
     const payment = await Payment.findByPk(id, {
       lock: t.LOCK.UPDATE,
       transaction: t
@@ -617,6 +619,13 @@ async function approve(id, user) {
 
     return payment;
   });
+
+  notificationService.notifyLater(reviewed.patientId, {
+    type: 'payment_approved', title: 'Tu pago fue confirmado',
+    body: `Recibo ${reviewed.receiptNumber}. Lo encuentras en Mis citas.`, url: '/paciente/mis-citas', tag: `pago-${reviewed.id}`
+  });
+
+  return reviewed;
 }
 
 /**
@@ -631,7 +640,7 @@ async function reject(id, reason, user) {
 
   const cleanReason = reason.trim();
 
-  return await sequelize.transaction(async (t) => {
+  const reviewed = await sequelize.transaction(async (t) => {
     const payment = await Payment.findByPk(id, {
       lock: t.LOCK.UPDATE,
       transaction: t
@@ -677,6 +686,14 @@ async function reject(id, reason, user) {
 
     return payment;
   });
+
+  // La pantalla del consultorio dice que el paciente fue notificado: aquí se le avisa de verdad
+  notificationService.notifyLater(reviewed.patientId, {
+    type: 'payment_rejected', title: 'Tu pago no fue confirmado',
+    body: `Motivo: ${cleanReason.replace(/[.\s]+$/, '')}. Revisa los datos y repórtalo otra vez en Mis citas.`, url: '/paciente/mis-citas', tag: `pago-${reviewed.id}`
+  });
+
+  return reviewed;
 }
 
 /**
@@ -898,11 +915,11 @@ async function listHistory(user, { from, to, status, page = 1, limit = 20 } = {}
   const approvedWhere = { ...where, status: 'approved' };
   const approvedPayments = await Payment.findAll({
     where: approvedWhere,
-    attributes: ['amountUsd', 'amountVes']
+    attributes: ['amountUsd', 'amountVes', 'exchangeRate']
   });
 
   const totalApprovedUsd = approvedPayments.reduce((acc, p) => acc + Number(p.amountUsd || 0), 0);
-  const totalApprovedVes = approvedPayments.reduce((acc, p) => acc + Number(p.amountVes || 0), 0);
+  const totalApprovedVes = approvedPayments.reduce((acc, p) => acc + vesEquivalent(p), 0);
 
   return {
     items: rows,

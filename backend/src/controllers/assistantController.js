@@ -201,7 +201,7 @@ class AssistantController {
       });
 
       // Correo de invitación (con enlace de activación si la cuenta es nueva)
-      const doctorUser = await User.findByPk(doctorId, { attributes: ['id', 'firstName', 'lastName'] });
+      const doctorUser = await User.findByPk(doctorId, { attributes: ['id', 'firstName', 'lastName', 'gender'] });
       const invite = await assistantInviteService.issueInvite(link, assistantUser, doctorUser);
 
       res.status(201).json({
@@ -525,7 +525,7 @@ class AssistantController {
       if (link.status !== 'pending') {
         return res.status(400).json({ success: false, message: 'Solo se reenvían invitaciones pendientes' });
       }
-      const doctorUser = await User.findByPk(link.doctorId, { attributes: ['id', 'firstName', 'lastName'] });
+      const doctorUser = await User.findByPk(link.doctorId, { attributes: ['id', 'firstName', 'lastName', 'gender'] });
       const invite = await assistantInviteService.issueInvite(link, link.assistant, doctorUser);
       return res.json({
         success: true,

@@ -1,7 +1,7 @@
 import { describe, test, expect } from 'vitest';
 import ExcelJS from 'exceljs';
 import {
-  parseCsv, toCsv, cellToText, matrixToObjects, detectFormat, readSpreadsheet, buildXlsx, TEMPLATE_HEADERS, TEMPLATE_SAMPLES
+  parseCsv, toCsv, cellToText, matrixToObjects, detectFormat, readSpreadsheet, buildXlsx, pickPatientColumns, TEMPLATE_HEADERS, TEMPLATE_SAMPLES
 } from './spreadsheet';
 
 const enc = (s) => new TextEncoder().encode(s);
@@ -120,5 +120,23 @@ describe('readSpreadsheet', () => {
     const wb = new ExcelJS.Workbook();
     wb.addWorksheet('H').addRow(['nombre', 'cedula']);
     expect(await readSpreadsheet(await wb.xlsx.writeBuffer(), 'h.xlsx')).toEqual([]);
+  });
+});
+
+describe('pickPatientColumns', () => {
+  test('reconoce encabezados con acentos, espacios y mayúsculas', () => {
+    expect(pickPatientColumns({
+      Nombres: 'Lucía', APELLIDOS: 'Pérez', 'Cédula': 'V-29900111', 'Teléfono': '04141112233',
+      'Correo electrónico': 'lucia@ejemplo.com', 'Fecha de nacimiento': '15/03/1990', Sexo: 'F', Alergias: 'Ibuprofeno'
+    })).toEqual({
+      nombre: 'Lucía', apellido: 'Pérez', cedula: 'V-29900111', telefono: '04141112233',
+      correo: 'lucia@ejemplo.com', fecha_nacimiento: '15/03/1990', sexo: 'F', alergias: 'Ibuprofeno'
+    });
+  });
+
+  test('la plantilla oficial sigue funcionando y lo que falta queda vacío', () => {
+    const row = Object.fromEntries(TEMPLATE_HEADERS.map((h, i) => [h, TEMPLATE_SAMPLES[0][i]]));
+    expect(pickPatientColumns(row)).toEqual(row);
+    expect(pickPatientColumns({ Otra: 'x' }).cedula).toBe('');
   });
 });

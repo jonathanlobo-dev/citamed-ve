@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { nextAction, tooEarlyToCall, canMarkNoShow, toMinutes as at } from './roomRules';
+import { arrivedBeforeCall, nextAction, tooEarlyToCall, canMarkNoShow, toMinutes as at } from './roomRules';
 
 const p = (id, status, appointmentTime, extra = {}) => ({ id, status, appointmentTime, ...extra });
 
@@ -18,5 +18,13 @@ describe('reglas de la sala en pantalla (DEC-22)', () => {
   it('No asistió solo 10 min después de la hora', () => {
     expect(canMarkNoShow(p(1, 'waiting', '14:00:00'), at('14:09'))).toBe(false);
     expect(canMarkNoShow(p(1, 'waiting', '14:00:00'), at('14:10'))).toBe(true);
+  });
+});
+
+describe('paciente llamado: ya estaba o viene en camino', () => {
+  it('compara la hora de llegada con la del llamado', () => {
+    expect(arrivedBeforeCall({ checkInTime: '2026-12-22T16:10:00Z', calledAt: '2026-12-22T16:12:00Z' })).toBe(true);
+    expect(arrivedBeforeCall({ checkInTime: '2026-12-22T16:13:00Z', calledAt: '2026-12-22T16:12:00Z' })).toBe(false);
+    expect(arrivedBeforeCall({ checkInTime: null, calledAt: '2026-12-22T16:12:00Z' })).toBe(false);
   });
 });

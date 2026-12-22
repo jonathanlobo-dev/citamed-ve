@@ -55,3 +55,9 @@ export function savedRoom() {
   const [day, flag] = String(localStorage.getItem(KEY) || '').split('|');
   return day === caracasToday() ? { outsideHours: flag === 'fuera' } : null;
 }
+
+/** ¿Ya estaba en el consultorio cuando lo llamaron? Si avisó después del llamado, viene en camino. */
+export function arrivedBeforeCall(patient) {
+  if (!patient?.checkInTime || !patient?.calledAt) return false;
+  return new Date(patient.checkInTime) <= new Date(patient.calledAt);
+}

@@ -758,6 +758,11 @@ async function importPatientsFromExcel(doctorId, rawRows, user) {
       } else if (/^\d{4}-\d{2}-\d{2}$/.test(dobRaw)) {
         parsedDob = dobRaw;
       }
+      // Una fecha que no existe (32/13/2020) no debe tumbar la fila: se importa sin fecha
+      const check = parsedDob ? new Date(`${parsedDob}T00:00:00Z`) : null;
+      if (check && (Number.isNaN(check.getTime()) || check.toISOString().slice(0, 10) !== parsedDob || check > new Date())) {
+        parsedDob = null;
+      }
     }
 
     // 6. Sexo opcional

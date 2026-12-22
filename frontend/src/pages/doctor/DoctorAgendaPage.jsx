@@ -1134,7 +1134,7 @@ function DoctorAgendaPage() {
                                       )}
                                     </>
                                   )}
-                                  {isConfirmed && <button
+                                  {isConfirmed && aptDateStr <= todayCaracasStr && <button
                                     type="button"
                                     onClick={() => handleMarkNoShow(apt.id)}
                                     className="px-3 py-2 border border-amber-300 text-amber-700 hover:bg-amber-50 text-sm font-medium rounded-lg transition flex items-center gap-1"

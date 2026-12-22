@@ -110,6 +110,37 @@ export function matrixToObjects(matrix) {
   return out;
 }
 
+/** Encabezado sin acentos, espacios ni signos: "Cédula" y "Fecha de nacimiento" valen igual que en la plantilla */
+export function normalizeHeader(text) {
+  return String(text ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+
+/** Lleva cada fila a los nombres de columna de la plantilla, aunque el archivo use otros parecidos */
+const HEADER_ALIASES = {
+  nombre: ['nombre', 'nombres', 'firstname'],
+  apellido: ['apellido', 'apellidos', 'lastname'],
+  cedula: ['cedula', 'ci', 'cedulaidentidad', 'ceduladeidentidad', 'nrocedula', 'identificacion', 'identificationnumber'],
+  telefono: ['telefono', 'telefonos', 'celular', 'tlf', 'telf', 'movil', 'phone'],
+  correo: ['correo', 'correoelectronico', 'email', 'mail'],
+  fecha_nacimiento: ['fechanacimiento', 'fechadenacimiento', 'nacimiento', 'fnacimiento', 'dateofbirth'],
+  sexo: ['sexo', 'genero', 'gender'],
+  alergias: ['alergias', 'alergia', 'allergies']
+};
+
+export function pickPatientColumns(row) {
+  const values = {};
+  for (const [key, value] of Object.entries(row || {})) {
+    const text = String(value ?? '').trim();
+    const header = normalizeHeader(key);
+    if (text && values[header] === undefined) values[header] = text;
+  }
+  const out = {};
+  for (const [field, aliases] of Object.entries(HEADER_ALIASES)) {
+    out[field] = aliases.map((a) => values[a]).find((v) => v !== undefined) || '';
+  }
+  return out;
+}
+
 /** Lee un archivo y devuelve las filas como objetos { encabezado: valor } */
 export async function readSpreadsheet(buffer, fileName = '') {
   const bytes = buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer);

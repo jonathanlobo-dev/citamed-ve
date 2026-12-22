@@ -9,7 +9,7 @@ import { useState, useEffect } from 'react';
 import './DoctorQueueDashboard.css';
 import { Megaphone } from 'lucide-react';
 import { formatTime12 } from '../../utils/appointmentLabels';
-import { canMarkNoShow, nextAction, tooEarlyToCall } from '../../utils/roomRules';
+import { arrivedBeforeCall, canMarkNoShow, nextAction, tooEarlyToCall } from '../../utils/roomRules';
 
 const DoctorQueueDashboard = ({
   queue = [],
@@ -271,7 +271,7 @@ const DoctorQueueDashboard = ({
                 <div className="patient-details">
                   <span className="patient-name">{calledPatient.patient.name}</span>
                   <span className="status-called">Paciente llamado al consultorio</span>
-                  {calledPatient.isCheckedIn && <span className="text-sm font-semibold text-emerald-700">El paciente avisó: ya va</span>}
+                  {calledPatient.isCheckedIn && <span className="text-sm font-semibold text-emerald-700">{arrivedBeforeCall(calledPatient) ? 'Ya está en el consultorio' : 'Va camino al consultorio'}</span>}
                   <span className="appointment-time">Cita: {formatTime12(calledPatient.appointmentTime)}</span>
                   {/* DEC-22: 10 min después de lo último entre el llamado y la hora de su cita */}
                   {!calledPatient.isCheckedIn && canMarkNoShow(calledPatient) && (

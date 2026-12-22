@@ -75,12 +75,13 @@ export default function CobrosPage() {
   const [historyData, setHistoryData] = useState({ total: 0, totals: {}, data: [], page: 1, totalPages: 1 });
   // Total cobrado en el mes (encabezado, diseño REV1)
   const [monthTotals, setMonthTotals] = useState(null);
-  useEffect(() => {
+  const loadMonthTotals = useCallback(() => {
     const todayYmd = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Caracas' }).format(new Date());
     paymentService.listHistory({ from: `${todayYmd.slice(0, 8)}01`, to: todayYmd, page: 1 })
       .then((res) => { if (res?.success) setMonthTotals({ usd: res.data?.totals?.approvedUsd || 0, ves: res.data?.totals?.approvedVes || 0 }); })
       .catch(() => {});
   }, []);
+  useEffect(() => { loadMonthTotals(); }, [loadMonthTotals]);
 
   // Tasa BCV
   const [rateInfo, setRateInfo] = useState(null);
@@ -238,6 +239,7 @@ export default function CobrosPage() {
       if (res.success) {
         setActionSuccess(`Pago aprobado. Se emitió el recibo ${res.data?.receiptNumber || ''}.`);
         loadTabData();
+        loadMonthTotals();
         setTimeout(() => setActionSuccess(null), 4000);
       }
     } catch (err) {
@@ -264,6 +266,7 @@ export default function CobrosPage() {
         setRejectingId(null);
         setRejectReason('');
         loadTabData();
+        loadMonthTotals();
         setTimeout(() => setActionSuccess(null), 4000);
       }
     } catch (err) {
@@ -290,6 +293,7 @@ export default function CobrosPage() {
         setVoidingId(null);
         setVoidReason('');
         loadTabData();
+        loadMonthTotals();
         setTimeout(() => setActionSuccess(null), 4000);
       }
     } catch (err) {
@@ -971,6 +975,7 @@ export default function CobrosPage() {
         onClose={() => setSettingsDrawerOpen(false)}
         onSaved={() => {
           loadTabData();
+          loadMonthTotals();
         }}
       />
 
@@ -984,6 +989,7 @@ export default function CobrosPage() {
         appointment={selectedAppointmentForRecord}
         onRecorded={() => {
           loadTabData();
+          loadMonthTotals();
         }}
       />
     </div>

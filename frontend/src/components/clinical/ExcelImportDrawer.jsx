@@ -21,7 +21,7 @@ import {
   Users,
   Check
 } from 'lucide-react';
-import { readSpreadsheet, downloadTemplate, MAX_ROWS } from '../../utils/spreadsheet';
+import { readSpreadsheet, downloadTemplate, pickPatientColumns, MAX_ROWS } from '../../utils/spreadsheet';
 import SideDrawer from '../common/SideDrawer/SideDrawer';
 import clinicalRecordService from '../../services/clinicalRecordService';
 import toast from 'react-hot-toast';
@@ -71,33 +71,10 @@ export default function ExcelImportDrawer({
   const validateRowClient = (row, index) => {
     const errors = [];
 
-    // Claves flexibles
-    const getVal = (...keys) => {
-      for (const k of keys) {
-        if (row[k] !== undefined && row[k] !== null && String(row[k]).trim() !== '') {
-          return String(row[k]).trim();
-        }
-      }
-      const rowKeys = Object.keys(row);
-      for (const k of keys) {
-        const lowerK = k.toLowerCase().replace(/[\s_-]/g, '');
-        for (const rk of rowKeys) {
-          if (rk.toLowerCase().replace(/[\s_-]/g, '') === lowerK && row[rk] !== undefined && row[rk] !== null && String(row[rk]).trim() !== '') {
-            return String(row[rk]).trim();
-          }
-        }
-      }
-      return '';
-    };
-
-    const nombre = getVal('nombre', 'firstName', 'nombres');
-    const apellido = getVal('apellido', 'lastName', 'apellidos');
-    const cedula = getVal('cedula', 'ci', 'identificationNumber', 'identificacion');
-    const telefono = getVal('telefono', 'phone', 'celular', 'tlf');
-    const correo = getVal('correo', 'email');
-    const fechaNacimiento = getVal('fecha_nacimiento', 'dateOfBirth', 'nacimiento');
-    const sexo = getVal('sexo', 'gender');
-    const alergias = getVal('alergias', 'allergies');
+    // Reconoce los encabezados con o sin acentos ("Cédula", "Fecha de nacimiento")
+    const {
+      nombre, apellido, cedula, telefono, correo, fecha_nacimiento: fechaNacimiento, sexo, alergias
+    } = pickPatientColumns(row);
 
     if (!nombre) errors.push('Nombre requerido');
     if (!apellido) errors.push('Apellido requerido');
