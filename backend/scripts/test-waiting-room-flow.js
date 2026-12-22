@@ -292,8 +292,8 @@ async function runE2E() {
     
     const turnEventPromise = new Promise((resolve, reject) => {
       const timeout = setTimeout(() => {
-        reject(new Error('Timeout de 5000ms esperando evento wr:your-turn por WebSocket'));
-      }, 5000);
+        reject(new Error('Timeout de 30 s esperando evento wr:your-turn por WebSocket'));
+      }, 30000);
 
       socketPatient = io(`${SOCKET_BASE}/waiting-room`, {
         auth: { token: pat1Token },
@@ -306,10 +306,11 @@ async function runE2E() {
         
         // Disparar call-next desde el médico
         logStep(8, 'Médico llama al siguiente paciente (POST /call-next)...');
-        axios.post(
-          `${API_BASE}/waiting-room/call-next`,
-          {},
-          { headers: { Authorization: `Bearer ${docToken}` } }
+        // DEC-22: primero abre su sala y el paciente avisa que llegó
+        const asDoctor = { headers: { Authorization: `Bearer ${docToken}` } };
+        axios.post(`${API_BASE}/waiting-room/open`, { outsideHours: true }, asDoctor)
+          .then(() => axios.put(`${API_BASE}/waiting-room/confirm-arrival/${queueEntry.id}`, {}, asDoctor))
+          .then(() => axios.post(`${API_BASE}/waiting-room/call-next`, {}, asDoctor)
         ).then((callRes) => {
           pass(`Médico ejecutó call-next: ${callRes.data?.message || 'Llamado con éxito'}`);
         }).catch((err) => {

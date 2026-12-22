@@ -17,7 +17,6 @@ import { confirmar } from '../../components/common/confirmar';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import {
-  LocationTracker,
   BreathingExercise,
   VirtualChairs,
   SeatPlan,
@@ -28,11 +27,12 @@ import { useAuth } from '../../context/AuthContext';
 import './PatientWaitingRoomPage.css';
 import { doctorTitle } from '../../utils/doctorTitle';
 import PushOptIn from '../../components/common/PushOptIn';
-import { ChevronLeft } from 'lucide-react';
+import { ChevronLeft, MapPin, Wind } from 'lucide-react';
 import BrandLogo from '../../components/common/BrandLogo';
 import NotificationsBell from '../../components/common/NotificationsBell';
 import { displayAddress } from '../../utils/clinicAddress';
 import { formatTime12 } from '../../utils/appointmentLabels';
+import { buildMapsUrl } from '../../utils/maps';
 
 const API_URL = import.meta.env.VITE_SOCKET_URL || (import.meta.env.VITE_API_URL || '').replace(/\/api\/?$/, '') || 'http://localhost:5000';
 
@@ -76,6 +76,7 @@ const PatientWaitingRoomPage = () => {
   // DEF-26: si falla la carga de mi turno, no se muestra "no estás en la sala" ni el botón de llegada
   const [loadError, setLoadError] = useState(false);
   const [rejoining, setRejoining] = useState(false);
+  const [opensAt, setOpensAt] = useState(null); // «8:00 am» si el médico todavía no está en su horario
   // DEF-25: aviso visible cuando se pierde la conexión (solo después de haber conectado una vez)
   const everConnectedRef = useRef(false);
   const [doctorStatus, setDoctorStatus] = useState({
@@ -110,10 +111,7 @@ const PatientWaitingRoomPage = () => {
           const data = await response.json();
           setAppointment(data.data);
 
-          // Ubicación de clínica (en producción vendría de la BD)
           setClinicLocation({
-            lat: 10.4806 + (Math.random() * 0.02 - 0.01),
-            lng: -66.9036 + (Math.random() * 0.02 - 0.01),
             address: displayAddress(data.data.clinic?.address, data.data.clinicLocation?.addressLine1, data.data.locationAddress)
           });
 
@@ -312,6 +310,7 @@ const PatientWaitingRoomPage = () => {
         if (r.ok) {
           const d = await r.json();
           if (d.data?.doctorStatus) setDoctorPresence(d.data.doctorStatus);
+          setOpensAt(d.data?.opensAt || null);
         }
       } catch { /* sin red: siguiente ciclo */ }
     };
@@ -427,31 +426,6 @@ const PatientWaitingRoomPage = () => {
     }
   };
 
-  // Marcar como "en camino" cuando el paciente sale
-  const handleShouldLeave = useCallback(async () => {
-    if (canNotify()) {
-      showNotification('CitaMed - Sala de Espera', {
-        body: '¡Sal ahora! Llegarás justo a tiempo para tu cita.',
-        icon: '/favicon.ico'
-      });
-    }
-
-    // Marcar como "en camino" en el backend
-    if (myPosition?.queueEntryId) {
-      try {
-        await fetch(
-          `${API_URL}/api/waiting-room/en-route/${myPosition.queueEntryId}`,
-          {
-            method: 'PUT',
-            headers: { Authorization: `Bearer ${token}` }
-          }
-        );
-      } catch (err) {
-        console.error('Error marking en_route:', err);
-      }
-    }
-  }, [myPosition, token]);
-
   // Confirmar llegada física al consultorio (FASE 3)
   const handleConfirmArrival = useCallback(async () => {
     const queueEntryId = myQueueEntry?.queueEntryId || myPosition?.queueEntryId;
@@ -490,17 +464,25 @@ const PatientWaitingRoomPage = () => {
     }
   }, [myPosition, myQueueEntry, token]);
 
-  // Handler legacy para compatibilidad
-  const handleArrived = useCallback(() => {
-    handleConfirmArrival();
-  }, [handleConfirmArrival]);
-
-  // Pedir permiso de notificaciones
-  useEffect(() => {
-    if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
-      try { Promise.resolve(Notification.requestPermission()).catch(() => {}); } catch { /* Safari viejo */ }
+  // Oferta del médico para venir antes de la hora (DEC-22)
+  const [answering, setAnswering] = useState(false);
+  const answerEarly = async (accept) => {
+    setAnswering(true);
+    try {
+      const response = await fetch(`${API_URL}/api/waiting-room/early-offer/${myQueueEntry.queueEntryId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ accept })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) alert(data.message || 'No se pudo enviar tu respuesta. Intenta de nuevo.');
+      setMyQueueEntry((prev) => ({ ...prev, ...(data.data || { earlyOffer: null }) }));
+    } catch {
+      alert('No se pudo enviar tu respuesta. Revisa tu conexión.');
+    } finally {
+      setAnswering(false);
     }
-  }, []);
+  };
 
   // Construir data para VirtualChairs
   const buildChairsData = () => {
@@ -607,6 +589,7 @@ const PatientWaitingRoomPage = () => {
   const isTurnActive = (isMyTurn || currentStatus === 'called') && !consultationStarted;
   // DEF-23 / DEC-09: estado de la sala del médico
   const presence = socketPresence || (isDoctorOnline ? 'attending' : 'closed');
+  const mapsUrl = /por confirmar/i.test(clinicLocation?.address || '') ? null : buildMapsUrl({ clinicName: appointment.clinic?.name, address: clinicLocation?.address });
   const showConnectionLost = !isPreview && (browserOffline || (everConnectedRef.current && !connected));
 
   return (
@@ -687,7 +670,7 @@ const PatientWaitingRoomPage = () => {
 
               {isPending && (
                 <div className="pending-confirmation-banner" style={{ margin: '16px 0' }}>
-                  <span>⏳ Esperando confirmación del médico</span>
+                  <span>Esperando confirmación del médico</span>
                 </div>
               )}
 
@@ -740,6 +723,16 @@ const PatientWaitingRoomPage = () => {
                 <p className="text-sm mt-1">{isPending ? 'Tu médico aún no confirma la cita. ' : ''}{isToday ? '' : 'La sala se activa el día de tu cita. '}Así se verá tu silla; te avisaremos cuando cambie.</p>
               </div>
             )}
+            {myQueueEntry?.earlyOffer === 'pending' && !isPreview && !isTurnActive && !consultationStarted && (
+              <div role="status" className="mb-4 rounded-2xl border-2 border-[#0F766E] bg-white p-5">
+                <p className="text-xl font-extrabold text-[#0B2D4A]">{doctorName} puede atenderte antes. ¿Vienes?</p>
+                <p className="mt-1 text-sm text-slate-600">Tu cita es a las {formatTime12(appointment.appointmentTime)}. Si no puedes, conservas tu hora.</p>
+                <div className="mt-4 grid grid-cols-2 gap-3">
+                  <button type="button" disabled={answering} onClick={() => answerEarly(true)} className="min-h-[48px] rounded-xl bg-[#0F766E] font-bold text-white disabled:opacity-60">Sí, voy</button>
+                  <button type="button" disabled={answering} onClick={() => answerEarly(false)} className="min-h-[48px] rounded-xl border-2 border-slate-300 font-bold text-[#0B2D4A] disabled:opacity-60">No puedo</button>
+                </div>
+              </div>
+            )}
             {/* Tu turno + plano de sillas (diseño de Nacho, 03/12): tu silla avanza hacia el consultorio */}
             {appointment?.status === 'completed' ? (
               <div className="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-center">
@@ -761,6 +754,7 @@ const PatientWaitingRoomPage = () => {
               patientName={user?.firstName}
               estimatedTime={isPreview ? null : getEstimatedEntryTime()}
               presence={presence}
+              opensAt={opensAt}
               doctorName={doctorName}
               preview={isPreview}
             />
@@ -771,16 +765,8 @@ const PatientWaitingRoomPage = () => {
             {/* Con la consulta finalizada no se muestran cola, demora ni ubicación (QA Nacho 08/12) */}
             {appointment?.status !== 'completed' && (
             <>
-            {/* Fila inferior: Ubicación + Info de cita */}
+            {/* Datos de la cita */}
             <div className="bottom-row">
-              <LocationTracker
-                clinicLocation={clinicLocation}
-                estimatedWaitMinutes={estimatedMinutes}
-                position={position}
-                onShouldLeave={handleShouldLeave}
-                onArrived={handleArrived}
-              />
-
               <div className="appointment-panel">
                 <h3>Tu Cita</h3>
                 <div className="panel-content">
@@ -818,22 +804,22 @@ const PatientWaitingRoomPage = () => {
                   {/* Estado actual en la cola */}
                   <div className={`queue-status-indicator status-${currentStatus}`}>
                     {currentStatus === 'scheduled' && (
-                      <>📋 Agendado - Ya estás en la cola</>
+                      <>Agendado - Ya estás en la cola</>
                     )}
                     {currentStatus === 'en_route' && (
-                      <>🚗 En camino al consultorio</>
+                      <>En camino al consultorio</>
                     )}
                     {currentStatus === 'waiting' && (
-                      <>✅ Asistencia confirmada, avísanos al llegar</>
+                      <>Asistencia confirmada, avísanos al llegar</>
                     )}
                     {currentStatus === 'checked_in' && (
-                      <>✅ Presente en el consultorio</>
+                      <>Presente en el consultorio</>
                     )}
                     {currentStatus === 'called' && (
-                      <>📢 ¡Es tu turno!</>
+                      <>¡Es tu turno!</>
                     )}
                     {currentStatus === 'in_consultation' && (
-                      <>👨‍⚕️ En consulta</>
+                      <>En consulta</>
                     )}
                   </div>
 
@@ -850,8 +836,14 @@ const PatientWaitingRoomPage = () => {
                 <div className="panel-actions">
                   {isPending && (
                     <div className="pending-confirmation-banner">
-                      <span>⏳ Esperando confirmación del médico</span>
+                      <span>Esperando confirmación del médico</span>
                     </div>
+                  )}
+                  {mapsUrl && (
+                    <a href={mapsUrl} target="_blank" rel="noopener noreferrer"
+                      className="mb-2 flex items-center justify-center gap-2 rounded-xl border-2 border-slate-300 bg-white py-3 font-bold text-[#0B2D4A]">
+                      <MapPin className="w-5 h-5" /> Cómo llegar
+                    </a>
                   )}
                   {/* Botón de confirmar llegada cuando aplica */}
                   {needsArrivalConfirmation && (
@@ -880,7 +872,7 @@ const PatientWaitingRoomPage = () => {
                 <BreathingExercise onToggle={() => setShowBreathing(false)} />
               ) : (
                 <button className="breathing-toggle" onClick={() => setShowBreathing(true)}>
-                  <span className="breathing-icon">🧘</span>
+                  <Wind className="w-5 h-5 text-[#0F766E]" aria-hidden="true" />
                   <span>¿Nervioso? Prueba el ejercicio de respiración</span>
                 </button>
               )}

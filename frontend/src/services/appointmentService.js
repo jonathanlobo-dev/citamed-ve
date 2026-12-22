@@ -100,8 +100,8 @@ const appointmentService = {
    * Iniciar consulta médica (cita de hoy en Caracas a in_progress).
    * @param {number|string} id
    */
-  start: (id) =>
-    api.put(`/appointments/${id}/start`).then((res) => res.data),
+  start: (id, { arrived = false } = {}) =>
+    api.put(`/appointments/${id}/start`, { arrived }).then((res) => res.data),
 
   /**
    * Guardar borrador de nota clínica (SOAP, signos vitales, examen físico).

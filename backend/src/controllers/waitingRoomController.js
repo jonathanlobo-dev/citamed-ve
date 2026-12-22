@@ -17,6 +17,7 @@ const sendError = (res, error, defaultMessage = 'Error en sala de espera', defau
   return res.status(status).json({
     success: false,
     ...(error.code ? { code: error.code } : {}),
+    ...(error.opensAt ? { opensAt: error.opensAt } : {}),
     message: error.message || defaultMessage
   });
 };
@@ -158,7 +159,9 @@ class WaitingRoomController {
           avgConsultationTime: queueData.stats.avgConsultationTime || null
         },
         // DEF-23: estado de la sala del médico ('attending' | 'paused' | 'closed')
-        doctorStatus: doctorPresence.presenceOf(doctorId)
+        doctorStatus: doctorPresence.presenceOf(doctorId),
+        // DEC-22: a qué hora abre hoy ("8:00 am") si todavía no es su horario
+        opensAt: queueData.room.opensAt
       };
 
       res.json({
@@ -237,6 +240,7 @@ class WaitingRoomController {
           checkInTime: position.checkInTime || null,
           estimatedWaitMinutes: position.estimatedWaitMinutes,
           appointmentsAhead: position.peopleAhead,
+          earlyOffer: position.earlyOffer || null,
           joinedQueueAt: position.joinedAt
         }
       });
@@ -291,6 +295,49 @@ class WaitingRoomController {
     }
   }
 
+  /** POST /api/waiting-room/open: el médico abre su sala (DEC-22) */
+  async openRoom(req, res) {
+    try {
+      const data = await waitingRoomService.openRoom(req.user, { outsideHours: req.body?.outsideHours === true });
+      res.json({ success: true, message: 'Sala abierta', data });
+    } catch (error) {
+      sendError(res, error, 'openRoom error', 400);
+    }
+  }
+
+  /** POST /api/waiting-room/offer-early/:queueEntryId */
+  async offerEarly(req, res) {
+    try {
+      await waitingRoomService.offerEarly(req.params.queueEntryId, req.user);
+      res.json({ success: true, message: 'Le preguntamos al paciente si puede venir antes' });
+    } catch (error) {
+      sendError(res, error, 'offerEarly error', 400);
+    }
+  }
+
+  /** PUT /api/waiting-room/early-offer/:queueEntryId  { accept: true | false } */
+  async answerEarlyOffer(req, res) {
+    try {
+      if (typeof req.body?.accept !== 'boolean') {
+        return res.status(400).json({ success: false, message: 'Indica si puedes venir antes o no.' });
+      }
+      const entry = await waitingRoomService.answerEarlyOffer(req.params.queueEntryId, req.user, req.body.accept);
+      res.json({ success: true, message: 'Respuesta enviada', data: { status: entry.status, earlyOffer: entry.metadata.earlyOffer.status } });
+    } catch (error) {
+      sendError(res, error, 'answerEarlyOffer error', 400);
+    }
+  }
+
+  /** POST /api/waiting-room/undo-call/:queueEntryId */
+  async undoCall(req, res) {
+    try {
+      await waitingRoomService.undoCall(req.params.queueEntryId, req.user);
+      res.json({ success: true, message: 'El paciente volvió a la espera' });
+    } catch (error) {
+      sendError(res, error, 'undoCall error', 400);
+    }
+  }
+
   /**
    * POST /api/waiting-room/start-consultation/:queueEntryId
    * Iniciar consulta
@@ -302,8 +349,8 @@ class WaitingRoomController {
       const current = await WaitingQueue.findByPk(queueEntryId, { attributes: ['doctorId', 'appointmentId'] });
       const entry = current
         ? await appointmentService._withSingleConsultation(current.doctorId, current.appointmentId,
-          () => waitingRoomService.startConsultation(queueEntryId, req.user))
-        : await waitingRoomService.startConsultation(queueEntryId, req.user);
+          () => waitingRoomService.startConsultation(queueEntryId, req.user, { arrived: req.body?.arrived === true }))
+        : await waitingRoomService.startConsultation(queueEntryId, req.user, { arrived: req.body?.arrived === true });
 
       res.json({
         success: true,

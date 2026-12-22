@@ -307,7 +307,7 @@ class AppointmentService {
       notificationService.nameOf(patientId).then((name) => notificationService.notify(doctorId, {
         type: 'appointment_requested', title: 'Nueva cita por confirmar',
         body: `${name} pidió cita para el ${notificationService.whenText(appointmentDate, appointmentTime)}`,
-        url: '/medico/agenda', tag: `cita-${appointment.id}`
+        url: `/medico/agenda?fecha=${String(appointmentDate).slice(0, 10)}`, tag: `cita-${appointment.id}`
       })).catch(() => {});
 
       return appointment;
@@ -699,7 +699,11 @@ class AppointmentService {
   async _syncDoctorTotals(doctorUserId) {
     try {
       const profile = await DoctorProfile.findOne({ where: { userId: doctorUserId }, attributes: ['id'] });
-      if (profile) await require('./reputationService').syncDoctorTotals(profile.id);
+      if (profile) {
+        const reputation = require('./reputationService');
+        await reputation.syncDoctorTotals(profile.id);
+        await reputation.updateReputationLevel(profile.id); // el nivel solo cambiaba al recibir una reseña
+      }
     } catch (e) { /* no bloquea la consulta */ }
   }
 
@@ -762,7 +766,7 @@ class AppointmentService {
     if (cancelledBy === 'patient') {
       notificationService.nameOf(appointment.patientId).then((name) => notificationService.notify(appointment.doctorId, {
         type: 'appointment_cancelled', title: 'Cita cancelada por el paciente',
-        body: `${name} canceló su cita del ${when}`, url: '/medico/agenda', tag: `cita-${appointment.id}`
+        body: `${name} canceló su cita del ${when}`, url: `/medico/agenda?fecha=${String(appointment.appointmentDate).slice(0, 10)}&canceladas=1`, tag: `cita-${appointment.id}`
       })).catch(() => {});
     } else {
       notificationService.notifyLater(appointment.patientId, {
@@ -870,7 +874,7 @@ class AppointmentService {
     notificationService.nameOf(newAppointment.patientId).then((name) => notificationService.notify(newAppointment.doctorId, {
       type: 'appointment_rescheduled', title: 'Cita reprogramada por confirmar',
       body: `${name} pasó su cita al ${notificationService.whenText(newDate, newTime)} Confírmala en tu agenda.`,
-      url: '/medico/agenda', tag: `cita-${newAppointment.id}`
+      url: `/medico/agenda?fecha=${String(newDate).slice(0, 10)}`, tag: `cita-${newAppointment.id}`
     })).catch(() => {});
 
     return newAppointment;
@@ -1233,7 +1237,7 @@ class AppointmentService {
     }
   }
 
-  async startConsultation(appointmentId, user) {
+  async startConsultation(appointmentId, user, { arrived = false } = {}) {
     const appointment = await Appointment.findByPk(appointmentId);
 
     if (!appointment) {
@@ -1263,18 +1267,18 @@ class AppointmentService {
       throw err;
     }
 
-    return this._withSingleConsultation(appointment.doctorId, appointment.id, () => this._doStartConsultation(appointment, user));
+    return this._withSingleConsultation(appointment.doctorId, appointment.id, () => this._doStartConsultation(appointment, user, arrived));
   }
 
-  async _doStartConsultation(appointment, user) {
+  async _doStartConsultation(appointment, user, arrived = false) {
     // Si tiene turno en la cola de sala de espera, reutilizar waitingRoomService
     const queueEntry = await WaitingQueue.findOne({
       where: { appointmentId: appointment.id }
     });
 
-    if (queueEntry && ['scheduled', 'waiting', 'checked_in'].includes(queueEntry.status)) {
+    if (queueEntry && ['scheduled', 'waiting', 'en_route', 'checked_in', 'called'].includes(queueEntry.status)) {
       const waitingRoomService = require('./waitingRoomService');
-      await waitingRoomService.startConsultation(queueEntry.id, user);
+      await waitingRoomService.startConsultation(queueEntry.id, user, { arrived });
       await appointment.reload();
       return appointment;
     }
@@ -1452,6 +1456,23 @@ class AppointmentService {
       const err = new Error('Solo se puede marcar inasistencia en citas confirmadas');
       err.statusCode = 400;
       throw err;
+    }
+
+    // DEC-22: 10 min después de lo último entre la hora de la cita y el llamado
+    const rules = require('../utils/roomRules');
+    const { nowMinutesCaracas } = require('../utils/dateCaracas');
+    const noShowDate = String(appointment.appointmentDate || '').slice(0, 10);
+    const todayYmd = todayCaracas();
+    if (noShowDate > todayYmd) {
+      throw rules.ruleError('NO_SHOW_TOO_EARLY', 'Esta cita es de un día que todavía no llega.');
+    }
+    if (noShowDate === todayYmd) {
+      const called = await WaitingQueue.findOne({ where: { appointmentId }, attributes: ['id', 'status', 'calledTime'] });
+      const calledAt = called?.status === 'called' && called.calledTime ? nowMinutesCaracas(called.calledTime) : null;
+      const from = rules.noShowFrom(appointment.appointmentTime, calledAt);
+      if (from !== null && nowMinutesCaracas() < from) {
+        throw rules.ruleError('NO_SHOW_TOO_EARLY', `Podrás marcar «No asistió» desde las ${rules.label(from)}.`);
+      }
     }
 
     appointment.status = 'no_show';

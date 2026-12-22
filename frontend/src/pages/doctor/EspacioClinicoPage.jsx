@@ -54,6 +54,7 @@ import {
   DollarSign
 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { confirmar } from '../../components/common/confirmar';
 import { useAuth } from '../../context/AuthContext';
 import appointmentService from '../../services/appointmentService';
 import prescriptionAPI from '../../services/prescriptionService';
@@ -576,7 +577,17 @@ export default function EspacioClinicoPage() {
               console.warn('[EspacioClinico] Auto-start no aplicable o ya iniciada:', startErr);
               // Otra consulta abierta: se avisa en vez de fallar en silencio
               const data = startErr?.response?.data;
-              if (data?.code === 'CONSULTATION_IN_PROGRESS' || startErr?.response?.status === 409) {
+              if (data?.code === 'PATIENT_NOT_ARRIVED') {
+                // DEC-22: solo se inicia con el paciente en el consultorio
+                const here = await confirmar({ titulo: '¿El paciente ya llegó?', mensaje: 'Todavía no aparece como llegado. La consulta se inicia cuando está contigo.', aceptar: 'Ya llegó, iniciar', cancelar: 'Todavía no' });
+                if (!here) { navigate('/medico/sala-espera'); return; }
+                try {
+                  await appointmentService.start(apt.id, { arrived: true });
+                  apt.status = 'in_progress';
+                } catch (e) {
+                  toast.error(e?.response?.data?.message || 'No se pudo iniciar la consulta.');
+                }
+              } else if (data?.code === 'CONSULTATION_IN_PROGRESS' || startErr?.response?.status === 409) {
                 toast.error(data?.message || 'Ya tienes otra consulta en curso. Finalízala antes de iniciar esta.', { id: 'consultation-in-progress', duration: 7000 });
               }
             }

@@ -554,7 +554,16 @@ module.exports = (sequelize) => {
         }],
         transaction
       });
-      const next = waitingOrder(candidates)[0] || null;
+      // DEC-22: se salta a quien no ha llegado y le falta más de 15 min para su cita
+      const rules = require('../utils/roomRules');
+      const { nowMinutesCaracas } = require('../utils/dateCaracas');
+      const ordered = waitingOrder(candidates);
+      const nowMin = nowMinutesCaracas();
+      const next = ordered.find((e) => !rules.callBlock(e, e.appointment, nowMin)) || null;
+      if (!next && ordered.length) {
+        const early = rules.callBlock(ordered[0], ordered[0].appointment, nowMin);
+        throw rules.ruleError(early.code, early.message);
+      }
 
       if (!next) {
         if (shouldCommit) await transaction.rollback();

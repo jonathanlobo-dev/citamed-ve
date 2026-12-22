@@ -9,6 +9,7 @@ import { useState, useEffect } from 'react';
 import './DoctorQueueDashboard.css';
 import { Megaphone } from 'lucide-react';
 import { formatTime12 } from '../../utils/appointmentLabels';
+import { canMarkNoShow, nextAction, tooEarlyToCall } from '../../utils/roomRules';
 
 const DoctorQueueDashboard = ({
   queue = [],
@@ -21,6 +22,9 @@ const DoctorQueueDashboard = ({
   onPhysicalCheckIn,
   userRole = 'doctor',
   isOnline = false,
+  room = null,
+  onOfferEarly,
+  onUndoCall,
   onGoOnline,
   onGoOffline,
   actionLoading = false,
@@ -38,8 +42,16 @@ const DoctorQueueDashboard = ({
   }, [queue]);
 
   const activeQueue = queue.filter(p => ['scheduled', 'waiting', 'en_route', 'checked_in', 'called', 'in_consultation'].includes(p.status));
-  // El botón grande llama por nombre al primero de la lista (el mismo orden que ve el médico)
-  const nextUp = activeQueue.find(p => ['scheduled', 'waiting', 'en_route', 'checked_in'].includes(p.status)) || null;
+  // Lo que se puede hacer depende de la hora: se revisa cada medio minuto
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => setTick((n) => n + 1), 30000);
+    return () => clearInterval(id);
+  }, []);
+  // El botón grande llama por nombre al que le toca. Si a nadie le toca todavía, ofrece adelantar (DEC-22)
+  const next = nextAction(activeQueue);
+  const canCallNow = room ? room.canCall !== false && (userRole === 'assistant' || isOnline) : isOnline;
+  const offer = next.patient?.earlyOffer;
   const calledPatient = queue.find(p => p.status === 'called');
 
   // Contadores por estado
@@ -76,6 +88,24 @@ const DoctorQueueDashboard = ({
     return nh * 60 + nm - (h * 60 + m) > 15;
   };
 
+  let mainButton;
+  if (currentPatient) mainButton = { label: 'Hay un paciente en consulta' };
+  else if (calledPatient) mainButton = { label: 'Esperando al paciente llamado' };
+  else if (next.type === 'none') mainButton = { label: 'Nadie en espera' };
+  else if (!canCallNow) mainButton = { label: userRole === 'assistant' ? 'El médico no ha abierto la sala' : 'Abre tu sala para llamar' };
+  else if (next.type === 'call') {
+    mainButton = {
+      label: `Llamar a ${next.patient.patient?.name || 'el siguiente'}`,
+      onClick: () => (onCallPatient ? onCallPatient(next.patient.id) : onCallNext())
+    };
+  } else {
+    const at = formatTime12(next.patient.appointmentTime);
+    if (offer === 'pending') mainButton = { label: 'Esperando si puede venir antes' };
+    else if (offer === 'declined') mainButton = { label: `Su cita es a las ${at}` };
+    else mainButton = { label: `Su cita es a las ${at} · Ofrecer adelantar`, onClick: () => onOfferEarly?.(next.patient.id) };
+  }
+  const offerText = { pending: 'Le preguntamos si puede venir antes', accepted: 'Aceptó venir antes', declined: 'No puede venir antes' };
+
   const formatTime = (dateString) => {
     if (!dateString) return '';
     const date = new Date(dateString);
@@ -97,7 +127,7 @@ const DoctorQueueDashboard = ({
               className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold ${isOnline ? 'bg-emerald-400/15 text-emerald-300' : 'bg-amber-100 text-amber-900'}`}
             >
               <span className={`w-2 h-2 rounded-full ${isOnline ? 'bg-emerald-400' : 'bg-amber-500'}`} />
-              {isOnline ? 'Atendiendo' : 'En pausa · tocar para atender'}
+              {isOnline ? 'Atendiendo' : room?.canOpen === false ? 'Abrir fuera de horario' : 'En pausa · tocar para atender'}
             </button>
           ) : (
             <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold ${isOnline ? 'bg-emerald-400/15 text-emerald-300' : 'bg-amber-100 text-amber-900'}`}>
@@ -109,14 +139,15 @@ const DoctorQueueDashboard = ({
         <h2 className="mt-2 text-2xl sm:text-3xl font-extrabold">
           {patientsPresent} {patientsPresent === 1 ? 'llegó' : 'llegaron'} · {patientsOnTheWay} en camino
         </h2>
+        {!isOnline && room?.message && <p className="mt-1 text-white/80">{room.message}</p>}
         <button
           type="button"
-          onClick={() => (nextUp && onCallPatient ? onCallPatient(nextUp.id) : onCallNext())}
-          disabled={actionLoading || !!currentPatient || !!calledPatient || !nextUp}
+          onClick={mainButton.onClick}
+          disabled={actionLoading || !mainButton.onClick}
           className="mt-4 w-full flex items-center justify-center gap-2 rounded-2xl bg-[#0F766E] hover:bg-[#0B5F59] disabled:bg-white/10 disabled:text-white/50 py-4 text-lg font-bold transition-colors"
         >
           <Megaphone className="w-5 h-5" />
-          {nextUp ? `Llamar a ${nextUp.patient?.name || 'el siguiente'}` : currentPatient ? 'Hay un paciente en consulta' : calledPatient ? 'Esperando al paciente llamado' : 'Nadie en espera'}
+          {mainButton.label}
         </button>
         {(stats.completedToday > 0) && <p className="mt-3 text-sm text-white/70">{stats.completedToday} {stats.completedToday === 1 ? 'atendido' : 'atendidos'} hoy</p>}
         </div>
@@ -242,29 +273,53 @@ const DoctorQueueDashboard = ({
                   <span className="status-called">Paciente llamado al consultorio</span>
                   {calledPatient.isCheckedIn && <span className="text-sm font-semibold text-emerald-700">El paciente avisó: ya va</span>}
                   <span className="appointment-time">Cita: {formatTime12(calledPatient.appointmentTime)}</span>
-                  {/* Regla de la sala (13/12): tras 10 min llamado sin entrar, se sugiere qué hacer */}
-                  {calledPatient.calledAt && Date.now() - new Date(calledPatient.calledAt).getTime() > 10 * 60 * 1000 && (
-                    <span className="text-sm font-semibold text-amber-700">Lleva más de 10 min llamado. Si no llega, puedes marcarlo como No asistió.</span>
+                  {/* DEC-22: 10 min después de lo último entre el llamado y la hora de su cita */}
+                  {!calledPatient.isCheckedIn && canMarkNoShow(calledPatient) && (
+                    <span className="text-sm font-semibold text-amber-700">¿No asistió? Ya pasaron 10 min y no ha llegado.</span>
                   )}
                 </div>
               </div>
               <div className="called-actions">
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  onClick={() => onStartConsultation(calledPatient.id, calledPatient.appointmentId || calledPatient.appointment?.id)}
-                  disabled={actionLoading || !!currentPatient}
-                >
-                  Iniciar consulta
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-danger"
-                  onClick={() => onMarkNoShow(calledPatient.id)}
-                  disabled={actionLoading}
-                >
-                  No asistió
-                </button>
+                {!calledPatient.isCheckedIn && !calledPatient.isRemote && onPhysicalCheckIn && (
+                  <button
+                    type="button"
+                    className="btn btn-outline-success"
+                    onClick={() => onPhysicalCheckIn(calledPatient.id)}
+                    disabled={actionLoading}
+                  >
+                    Ya llegó
+                  </button>
+                )}
+                {userRole !== 'assistant' && (
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    onClick={() => onStartConsultation(calledPatient.id, calledPatient.appointmentId || calledPatient.appointment?.id)}
+                    disabled={actionLoading || !!currentPatient || !(calledPatient.isCheckedIn || calledPatient.isRemote)}
+                  >
+                    Iniciar consulta
+                  </button>
+                )}
+                {!calledPatient.isCheckedIn && onUndoCall && (
+                  <button
+                    type="button"
+                    className="btn btn-outline-secondary"
+                    onClick={() => onUndoCall(calledPatient.id)}
+                    disabled={actionLoading}
+                  >
+                    Quitar llamado
+                  </button>
+                )}
+                {canMarkNoShow(calledPatient) && (
+                  <button
+                    type="button"
+                    className="btn btn-danger"
+                    onClick={() => onMarkNoShow(calledPatient.id)}
+                    disabled={actionLoading}
+                  >
+                    No asistió
+                  </button>
+                )}
               </div>
             </div>
           ) : null}
@@ -303,6 +358,9 @@ const DoctorQueueDashboard = ({
                         <span className="block text-sm text-slate-500">
                           Cita {formatTime12(patient.appointmentTime)} · espera {patient.estimatedWaitMinutes || 0} min
                         </span>
+                        {offerText[patient.earlyOffer] && tooEarlyToCall({ ...patient, earlyOffer: null }) && (
+                          <span className="block text-xs font-semibold text-[#0F766E]">{offerText[patient.earlyOffer]}</span>
+                        )}
                         {isOverdue(patient) && <span className="block text-xs font-semibold text-amber-700">Hora pasada, no ha llegado</span>}
                       </span>
                       {getPatientStatusBadge(patient.status)}
@@ -322,45 +380,35 @@ const DoctorQueueDashboard = ({
                               disabled={actionLoading}
                               title="Marcar llegada física del paciente"
                             >
-                              Llegó
+                              Ya llegó
                             </button>
                           )}
-                          <button
-                            type="button"
-                            className="btn btn-sm btn-outline-danger"
-                            onClick={() => onMarkNoShow(patient.id)}
-                            disabled={actionLoading}
-                            title="Marcar no asistió"
-                          >
-                            No asistió
-                          </button>
-                        </>
-                      )}
-
-                      {/* Estado: Llamado */}
-                      {isCalled && (
-                        <>
-                          {userRole !== 'assistant' && (
+                          {onOfferEarly && canCallNow && tooEarlyToCall(patient) && !['pending', 'declined'].includes(patient.earlyOffer) && (
                             <button
                               type="button"
                               className="btn btn-sm btn-primary"
-                              onClick={() => onStartConsultation(patient.id, patient.appointmentId || patient.appointment?.id)}
-                              disabled={actionLoading || !!currentPatient}
-                              title={currentPatient ? 'Finaliza la consulta actual antes de iniciar otra' : undefined}
+                              onClick={() => onOfferEarly(patient.id)}
+                              disabled={actionLoading}
                             >
-                              Iniciar consulta
+                              Ofrecer adelantar
                             </button>
                           )}
-                          <button
-                            type="button"
-                            className="btn btn-sm btn-outline-danger"
-                            onClick={() => onMarkNoShow(patient.id)}
-                            disabled={actionLoading}
-                          >
-                            No asistió
-                          </button>
+                          {canMarkNoShow(patient) ? (
+                            <button
+                              type="button"
+                              className="btn btn-sm btn-outline-danger"
+                              onClick={() => onMarkNoShow(patient.id)}
+                              disabled={actionLoading}
+                              title="Marcar no asistió"
+                            >
+                              No asistió
+                            </button>
+                          ) : null}
                         </>
                       )}
+
+                      {/* Estado: Llamado. Sus botones están arriba, en «Consulta actual» */}
+                      {isCalled && <span className="text-sm text-slate-500">Está en «Consulta actual», arriba.</span>}
 
                       {/* Estado: En consulta */}
                       {isCurrent && userRole !== 'assistant' && (

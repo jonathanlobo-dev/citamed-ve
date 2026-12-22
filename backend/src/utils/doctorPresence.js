@@ -21,18 +21,34 @@ function setOnline(doctorId) {
   state.set(key(doctorId), { online: true, day: todayCaracas(), since: new Date() });
 }
 
-function setOffline(doctorId) {
+/** byDoctor: el médico tocó "En pausa". Si no, solo se cayó su conexión o cambió de pantalla. */
+function setOffline(doctorId, { byDoctor = false } = {}) {
   const prev = state.get(key(doctorId));
-  state.set(key(doctorId), { online: false, day: prev?.day || todayCaracas(), since: new Date() });
+  state.set(key(doctorId), { online: false, byDoctor, day: prev?.day || todayCaracas(), since: new Date() });
+}
+
+/** La sala se abre cada día: una pestaña que quedó abierta desde ayer no cuenta como abierta hoy. */
+function openedToday(doctorId) {
+  return state.get(key(doctorId))?.day === todayCaracas();
 }
 
 function isOnline(doctorId) {
-  return !!state.get(key(doctorId))?.online;
+  return openedToday(doctorId) && !!state.get(key(doctorId)).online;
+}
+
+/**
+ * ¿Se puede llamar? (DEC-22: solo con la sala abierta). Una desconexión no la cierra: la asistente
+ * sigue llamando mientras el médico está en la consulta o se le apagó el teléfono.
+ */
+function canCall(doctorId) {
+  const s = state.get(key(doctorId));
+  if (!s) return Date.now() - BOOTED_AT < WARMUP_MS;
+  return openedToday(doctorId) && (s.online || !s.byDoctor);
 }
 
 function presenceOf(doctorId) {
   const s = state.get(key(doctorId));
-  if (s?.online) return 'attending';
+  if (isOnline(doctorId)) return 'attending';
   if (s && s.day === todayCaracas()) return 'paused';
   if (!s && Date.now() - BOOTED_AT < WARMUP_MS) return null;
   return 'closed';
@@ -40,4 +56,4 @@ function presenceOf(doctorId) {
 
 function _reset() { state.clear(); }
 
-module.exports = { setOnline, setOffline, isOnline, presenceOf, _reset };
+module.exports = { setOnline, setOffline, isOnline, openedToday, canCall, presenceOf, _reset };

@@ -420,7 +420,7 @@ class AppointmentController {
   async start(req, res) {
     try {
       const { id } = req.params;
-      const appointment = await appointmentService.startConsultation(id, req.user);
+      const appointment = await appointmentService.startConsultation(id, req.user, { arrived: req.body?.arrived === true });
       res.json({
         success: true,
         message: 'Consulta iniciada exitosamente',

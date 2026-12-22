@@ -27,6 +27,9 @@ const waitingRoomHandler = (socket, nsp) => {
 
   console.log(`[WaitingRoom] User ${userId} (${userRole}) connected`);
 
+  // El médico recibe su lista en vivo aunque todavía no haya abierto la sala
+  if (userRole === 'doctor') socket.join(`doctor:${userId}`);
+
   // ==========================================
   // DOCTOR EVENTS
   // ==========================================
@@ -34,7 +37,7 @@ const waitingRoomHandler = (socket, nsp) => {
   /**
    * Doctor se marca como online/disponible
    */
-  socket.on(WAITING_ROOM_EVENTS.WR_DOCTOR_ONLINE, async () => {
+  socket.on(WAITING_ROOM_EVENTS.WR_DOCTOR_ONLINE, async (data) => {
     if (userRole !== 'doctor') {
       // La asistente ve la sala del médico pero no marca su disponibilidad: se ignora sin error
       if (userRole !== 'assistant') {
@@ -43,15 +46,23 @@ const waitingRoomHandler = (socket, nsp) => {
       return;
     }
 
-    const roomName = `doctor:${userId}`;
     const publicRoom = `queue-public:${userId}`;
-    socket.join(roomName);
+
+    // DEC-22: la hora se valida aquí también, no solo en el botón
+    try {
+      await waitingRoomService.openRoom(
+        { id: userId, role: userRole },
+        { outsideHours: data?.outsideHours === true, resume: data?.resume === true }
+      );
+    } catch (error) {
+      socket.emit('wr:room-blocked', { code: error.code || null, message: error.message, opensAt: error.opensAt || null });
+      return;
+    }
 
     onlineDoctors.set(userId, {
       socketId: socket.id,
       onlineSince: new Date()
     });
-    doctorPresence.setOnline(userId);
 
     console.log(`[WaitingRoom] Doctor ${userId} is now ONLINE`);
 
@@ -83,7 +94,7 @@ const waitingRoomHandler = (socket, nsp) => {
 
     const publicRoom = `queue-public:${userId}`;
     onlineDoctors.delete(userId);
-    doctorPresence.setOffline(userId);
+    doctorPresence.setOffline(userId, { byDoctor: true });
 
     console.log(`[WaitingRoom] Doctor ${userId} is now OFFLINE`);
 

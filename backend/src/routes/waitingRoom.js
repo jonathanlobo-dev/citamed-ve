@@ -257,4 +257,34 @@ router.delete(
   waitingRoomController.cancelTurn.bind(waitingRoomController)
 );
 
+// Reglas de hora de la sala (DEC-22)
+router.post(
+  '/open',
+  authenticateToken,
+  requireRoles(['doctor']),
+  waitingRoomController.openRoom.bind(waitingRoomController)
+);
+
+router.post(
+  '/offer-early/:queueEntryId',
+  authenticateToken,
+  allowAssistant('agenda'),
+  requireRoles(['doctor', 'admin']),
+  waitingRoomController.offerEarly.bind(waitingRoomController)
+);
+
+router.put(
+  '/early-offer/:queueEntryId',
+  authenticateToken,
+  waitingRoomController.answerEarlyOffer.bind(waitingRoomController)
+);
+
+router.post(
+  '/undo-call/:queueEntryId',
+  authenticateToken,
+  allowAssistant('agenda'),
+  requireRoles(['doctor', 'admin']),
+  waitingRoomController.undoCall.bind(waitingRoomController)
+);
+
 module.exports = router;

@@ -8,6 +8,7 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { io } from 'socket.io-client';
+import { savedRoom } from '../utils/roomRules';
 
 const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || (import.meta.env.VITE_API_URL || '').replace(/\/api\/?$/, '') || 'http://localhost:5000';
 
@@ -39,6 +40,7 @@ const useWaitingRoom = (token, userRole, initialOptions = {}) => {
   // Estado de la cola
   const [queue, setQueue] = useState([]);
   const [stats, setStats] = useState({});
+  const [room, setRoom] = useState(null); // estado de la sala del médico según el servidor (DEC-22)
   const [myPosition, setMyPosition] = useState(null);
   const [isMyTurn, setIsMyTurn] = useState(false);
   const [isDoctorOnline, setIsDoctorOnline] = useState(false);
@@ -77,9 +79,8 @@ const useWaitingRoom = (token, userRole, initialOptions = {}) => {
       // Re-sincronización al conectar o reconectar (D8)
       if (userRole === 'doctor') {
         // Solo si el médico dejó activado "Atendiendo pacientes" (antes se marcaba siempre)
-        if (localStorage.getItem('citamed_doctor_online') === 'true') {
-          socketInstance.emit(EVENTS.WR_DOCTOR_ONLINE);
-        }
+        const saved = savedRoom();
+        if (saved) socketInstance.emit(EVENTS.WR_DOCTOR_ONLINE, { ...saved, resume: true });
       } else if (userRole === 'patient') {
         if (appointmentIdRef.current) {
           socketInstance.emit('get_position', { appointmentId: appointmentIdRef.current });
@@ -113,6 +114,7 @@ const useWaitingRoom = (token, userRole, initialOptions = {}) => {
     socketInstance.on(EVENTS.WR_QUEUE_UPDATE, (data) => {
       if (data.queue) setQueue(data.queue);
       if (data.stats) setStats(data.stats);
+      if (data.room) setRoom(data.room);
     });
 
     socketInstance.on(EVENTS.WR_POSITION_UPDATE, (data) => {
@@ -178,6 +180,7 @@ const useWaitingRoom = (token, userRole, initialOptions = {}) => {
             const data = await res.json();
             if (data.data?.queue) setQueue(data.data.queue);
             if (data.data?.stats) setStats(data.data.stats);
+            if (data.data?.room) setRoom(data.data.room);
           }
         } else if (userRole === 'patient' && appointmentIdRef.current) {
           const res = await fetch(`${SOCKET_URL}/api/waiting-room/my-position/${appointmentIdRef.current}`, {
@@ -196,12 +199,8 @@ const useWaitingRoom = (token, userRole, initialOptions = {}) => {
     return () => clearInterval(pollInterval);
   }, [connected, token, userRole]);
 
-  // Solicitar permiso de notificaciones
-  useEffect(() => {
-    if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
-      Notification.requestPermission();
-    }
-  }, []);
+  // El permiso de avisos se pide solo al tocar «Activar avisos» (PushOptIn): pedirlo al abrir la
+  // pantalla hacía que el navegador lo negara sin que la persona lo decidiera.
 
   // Funciones para pacientes
   const checkIn = useCallback((appointmentId, doctorId) => {
@@ -237,7 +236,7 @@ const useWaitingRoom = (token, userRole, initialOptions = {}) => {
     // La disponibilidad (en línea / fuera de línea) es solo del médico
     if (userRole === 'assistant') return;
     if (socketRef.current) {
-      socketRef.current.emit(EVENTS.WR_DOCTOR_ONLINE);
+      socketRef.current.emit(EVENTS.WR_DOCTOR_ONLINE, { ...(savedRoom() || {}), resume: true });
     }
   }, [userRole]);
 
@@ -266,6 +265,7 @@ const useWaitingRoom = (token, userRole, initialOptions = {}) => {
     error,
     queue,
     stats,
+    room,
     myPosition,
     isMyTurn,
     isDoctorOnline,

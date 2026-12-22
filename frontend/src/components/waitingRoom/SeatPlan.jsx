@@ -58,7 +58,7 @@ function Legend() {
 
 export default function SeatPlan({
   position, total, called: calledProp, inConsultation, arrived, patientName, estimatedTime,
-  onArrive, presence = 'attending', doctorName = '', preview = false, appointmentLink = '/paciente/mis-citas',
+  onArrive, presence = 'attending', opensAt = null, doctorName = '', preview = false, appointmentLink = '/paciente/mis-citas',
 }) {
   const [sending, setSending] = useState(false);
   const [goingIn, setGoingIn] = useState(false);
@@ -164,7 +164,7 @@ export default function SeatPlan({
         <div className="flex items-start gap-3 rounded-2xl border-2 border-amber-200 bg-amber-50 px-4 py-3 text-amber-900">
           <Clock className="w-5 h-5 mt-0.5 shrink-0 text-amber-700" />
           <p className="text-sm sm:text-base">
-            <strong>{presence === 'paused' ? 'El médico hizo una pausa.' : 'El médico aún no abre su sala.'}</strong> Nadie pierde su lugar.
+            <strong>{presence === 'paused' ? 'El médico hizo una pausa.' : opensAt ? `${doctorName || 'El médico'} abre su sala a las ${opensAt}.` : 'El médico aún no abre su sala.'}</strong> Nadie pierde su lugar.
           </p>
         </div>
       )}

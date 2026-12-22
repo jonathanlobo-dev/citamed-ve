@@ -267,12 +267,12 @@ async function runTest() {
     try {
       const startRes1 = await axios.put(
         `${API_BASE}/appointments/${appointmentId}/start`,
-        {},
+        { arrived: true },
         { headers: { Authorization: `Bearer ${docAToken}` } }
       );
       const startRes2 = await axios.put(
         `${API_BASE}/appointments/${appointmentId}/start`,
-        {},
+        { arrived: true },
         { headers: { Authorization: `Bearer ${docAToken}` } }
       );
 

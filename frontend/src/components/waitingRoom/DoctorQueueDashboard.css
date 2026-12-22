@@ -143,6 +143,7 @@
 }
 
 .patient-avatar {
+  flex-shrink: 0;
   width: 48px;
   height: 48px;
   border-radius: 50%;
@@ -760,3 +761,15 @@
 
 /* Con un solo bloque (sin paciente en consulta) la lista ocupa todo el ancho */
 .dashboard-content > :only-child { grid-column: 1 / -1; }
+
+.btn-outline-success,
+.btn-outline-secondary {
+  background: white;
+  border: 1px solid #0F766E;
+  color: #0F766E;
+}
+
+.btn-outline-secondary {
+  border-color: #cbd5e1;
+  color: #475569;
+}

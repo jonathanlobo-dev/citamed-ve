@@ -17,6 +17,7 @@ import appointmentService from '../../services/appointmentService';
 import prescriptionAPI from '../../services/prescriptionService';
 import api from '../../services/api';
 import toast from 'react-hot-toast';
+import { saveRoomOpen, saveRoomPaused, savedRoom } from '../../utils/roomRules';
 import './DoctorWaitingRoomPage.css';
 
 const DoctorWaitingRoomPage = () => {
@@ -31,15 +32,14 @@ const DoctorWaitingRoomPage = () => {
     error,
     queue,
     stats,
+    room: liveRoom,
     goOnline,
     goOffline
   } = useWaitingRoom(token, 'doctor');
 
-  // Persistir estado online en localStorage
-  const [isOnline, setIsOnline] = useState(() => {
-    const saved = localStorage.getItem('citamed_doctor_online');
-    return saved === 'true';
-  });
+  // Estado de la sala según el servidor: abierta, en pausa o fuera de horario (DEC-22)
+  const [room, setRoom] = useState(null);
+  const isOnline = room?.status ? room.status === 'attending' : Boolean(savedRoom());
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
   const [localQueue, setLocalQueue] = useState([]);
@@ -80,6 +80,7 @@ const DoctorWaitingRoomPage = () => {
         const data = response.data;
         setLocalQueue(data.data?.queue || []);
         setLocalStats(data.data?.stats || {});
+        setRoom(data.data?.room || null);
       } catch (err) {
         console.error('Error fetching queue:', err);
       } finally {
@@ -105,24 +106,67 @@ const DoctorWaitingRoomPage = () => {
     }
   }, [queue, stats]);
 
-  const handleGoOnline = () => {
-    goOnline();
-    setIsOnline(true);
-    localStorage.setItem('citamed_doctor_online', 'true');
+  useEffect(() => { if (liveRoom) setRoom(liveRoom); }, [liveRoom]);
+
+  // Respaldo cada minuto: la hora cambia lo que se puede hacer, y la asistente no recibe la lista en vivo
+  useEffect(() => {
+    if (!token) return undefined;
+    const id = setInterval(() => { if (document.visibilityState === 'visible') refreshQueue(); }, 60000);
+    return () => clearInterval(id);
+  }, [token]);
+
+  const handleGoOnline = async () => {
+    const open = async (outsideHours) => {
+      const res = await api.post('/waiting-room/open', { outsideHours });
+      saveRoomOpen(outsideHours);
+      setRoom(res.data?.data || null);
+      goOnline();
+    };
+    setActionLoading(true);
+    try {
+      await open(false);
+    } catch (err) {
+      const data = err.response?.data;
+      if (data?.code !== 'OUTSIDE_HOURS') {
+        toast.error(data?.message || 'No se pudo abrir la sala');
+      } else if (await confirmar({
+        titulo: 'Fuera de tu horario',
+        mensaje: `${data.message} Si la abres ahora, queda registrado y avisamos a tus pacientes de hoy.`,
+        aceptar: 'Abrir fuera de horario',
+        cancelar: 'Volver'
+      })) {
+        try { await open(true); } catch (e) { toast.error(e.response?.data?.message || 'No se pudo abrir la sala'); }
+      }
+    } finally {
+      setActionLoading(false);
+    }
   };
 
   const handleGoOffline = () => {
+    saveRoomPaused();
     goOffline();
-    setIsOnline(false);
-    localStorage.setItem('citamed_doctor_online', 'false');
+    setRoom((prev) => ({ ...(prev || {}), status: 'paused', canCall: false, canOpen: true, message: null }));
   };
 
-  // Al conectarse el WebSocket, re-emitir estado online si estaba activo
-  useEffect(() => {
-    if (connected && isOnline) {
-      goOnline();
+  // Acciones simples sobre un turno: avisa el resultado y vuelve a cargar la lista
+  const runAction = async (request, okMessage, failMessage) => {
+    setActionLoading(true);
+    try {
+      await request();
+      if (okMessage) toast.success(okMessage);
+    } catch (err) {
+      toast.error(err.response?.data?.message || failMessage);
+    } finally {
+      await refreshQueue();
+      setActionLoading(false);
     }
-  }, [connected]);
+  };
+  const handleOfferEarly = (id) => runAction(
+    () => api.post(`/waiting-room/offer-early/${id}`), 'Le preguntamos si puede venir antes', 'No se pudo ofrecer adelantar'
+  );
+  const handleUndoCall = (id) => runAction(
+    () => api.post(`/waiting-room/undo-call/${id}`), 'El paciente volvió a la espera', 'No se pudo quitar el llamado'
+  );
 
   const handleCallNext = async () => {
     setActionLoading(true);
@@ -229,6 +273,7 @@ const DoctorWaitingRoomPage = () => {
       await refreshQueue();
     } catch (err) {
       console.error('Error marking no-show:', err);
+      toast.error(err.response?.data?.message || 'No se pudo marcar como No asistió');
     } finally {
       setActionLoading(false);
     }
@@ -240,6 +285,7 @@ const DoctorWaitingRoomPage = () => {
       const data = response.data;
       setLocalQueue(data.data?.queue || []);
       setLocalStats(data.data?.stats || {});
+      if (data.data?.room) setRoom(data.data.room);
     } catch (err) {
       console.error('Error refreshing queue:', err);
     }
@@ -306,6 +352,9 @@ const DoctorWaitingRoomPage = () => {
           queue={localQueue}
           stats={localStats}
           isOnline={isOnline}
+          room={room}
+          onOfferEarly={handleOfferEarly}
+          onUndoCall={handleUndoCall}
           actionLoading={actionLoading}
           userRole={user?.role}
           onGoOnline={handleGoOnline}

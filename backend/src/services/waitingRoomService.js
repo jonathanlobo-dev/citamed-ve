@@ -18,6 +18,9 @@ const { actorOf } = require('../utils/statusHistory');
 
 const { WaitingQueue, Appointment, User, DoctorProfile, DoctorAvailability } = db;
 const { dayOfWeekOf, pickSlotMinutes } = require('../utils/consultationTime');
+const doctorPresence = require('../utils/doctorPresence');
+const auditService = require('./auditService');
+const rules = require('../utils/roomRules');
 
 class WaitingRoomService {
   constructor() {
@@ -42,6 +45,68 @@ class WaitingRoomService {
     } catch (e) {
       return this.defaultConsultationTime;
     }
+  }
+
+  /** Regla de apertura de hoy según el horario del médico (DEC-22). */
+  async _openRule(doctorId) {
+    const profile = await DoctorProfile.findOne({ where: { userId: doctorId }, attributes: ['id'] });
+    const rows = profile ? await DoctorAvailability.findAll({
+      where: { doctorProfileId: profile.id, isActive: true },
+      attributes: ['dayOfWeek', 'startTime', 'endTime', 'isActive']
+    }) : [];
+    return rules.openRule(rows, dayOfWeekOf(todayCaracas()), nowMinutesCaracas());
+  }
+
+  /** Estado de la sala para el médico, su asistente y sus pacientes. Nunca lanza. */
+  async getRoomState(doctorId) {
+    try {
+      const rule = await this._openRule(doctorId);
+      const canOpen = rule.ok || doctorPresence.openedToday(doctorId);
+      return {
+        status: doctorPresence.presenceOf(doctorId), canCall: doctorPresence.canCall(doctorId),
+        canOpen, opensAt: rule.opensAt, message: canOpen ? null : rule.message
+      };
+    } catch (e) {
+      return { status: doctorPresence.presenceOf(doctorId), canCall: doctorPresence.canCall(doctorId), canOpen: true, opensAt: null, message: null };
+    }
+  }
+
+  /**
+   * Abrir la sala ("Atendiendo"). Fuera del horario solo con outsideHours: queda registrado y se
+   * avisa a los pacientes de hoy. resume = el navegador se reconecta a una sala que ya abrió hoy.
+   */
+  async openRoom(user, { outsideHours = false, resume = false } = {}) {
+    if (!user || user.role !== 'doctor') {
+      const err = new Error('Solo el médico puede abrir su sala');
+      err.statusCode = 403;
+      throw err;
+    }
+    const doctorId = user.id;
+    const alreadyOpened = doctorPresence.openedToday(doctorId);
+    const rule = await this._openRule(doctorId);
+    if (!rule.ok && !alreadyOpened && !outsideHours) {
+      throw rules.ruleError('OUTSIDE_HOURS', rule.message, { opensAt: rule.opensAt });
+    }
+    doctorPresence.setOnline(doctorId);
+    if (!rule.ok && !alreadyOpened) {
+      auditService.log({
+        userId: doctorId, action: 'ROOM_OPENED_OUTSIDE_HOURS', resource: 'waiting_room', resourceId: doctorId,
+        metadata: { reason: rule.message, resume: Boolean(resume) }
+      }).catch(() => {});
+      if (!resume) this._notifyOpenedOutsideHours(doctorId).catch(() => {});
+    }
+    return this.getRoomState(doctorId);
+  }
+
+  async _notifyOpenedOutsideHours(doctorId) {
+    const queue = waitingOrder(await WaitingQueue.getActiveQueue(doctorId, true, todayCaracas()));
+    queue.filter((e) => rules.NOT_ARRIVED.includes(e.status)).forEach((e) => {
+      notificationService.notifyLater(e.patientId, {
+        type: 'room_opened', title: 'Tu médico ya abrió su sala',
+        body: `Hoy abrió fuera de su horario habitual. Tu cita sigue a las ${rules.label(rules.toMinutes(e.appointment.appointmentTime))}.`,
+        url: `/sala-espera/${e.appointmentId}`, tag: 'sala-abierta'
+      });
+    });
   }
 
   /** Estadísticas del día con la duración configurada como valor inicial. */
@@ -335,6 +400,8 @@ class WaitingRoomService {
       joinedAt: entry.joinedQueueAt,
       calledAt: entry.calledTime || null,
       isCheckedIn: entry.status === 'checked_in' || Boolean(entry.status === 'called' && entry.checkInTime),
+      isRemote: rules.isRemote(entry.appointment),
+      earlyOffer: rules.earlyStatus(entry),
       checkInTime: entry.checkInTime || null,
       notifications: {
         fiveSent: entry.notification5Sent,
@@ -346,6 +413,7 @@ class WaitingRoomService {
 
     return {
       queue: formattedQueue,
+      room: await this.getRoomState(doctorId),
       stats: {
         totalWaiting: queue.filter(e => ['waiting', 'checked_in'].includes(e.status)).length,
         inConsultation: queue.filter(e => e.status === 'in_consultation').length,
@@ -409,6 +477,7 @@ class WaitingRoomService {
       queueEntryId: entry.id,
       checkInTime: entry.checkInTime || null,
       joinedAt: entry.joinedQueueAt,
+      earlyOffer: rules.earlyStatus(entry),
       appointment: entry.appointment
     };
   }
@@ -422,6 +491,8 @@ class WaitingRoomService {
       err.statusCode = 403;
       throw err;
     }
+
+    this._assertRoomOpen(doctorId);
 
     const today = todayCaracas();
     const nextEntry = await WaitingQueue.callNext(doctorId, null, today);
@@ -451,12 +522,26 @@ class WaitingRoomService {
    * DEF-24: la entrada debe seguir en la cola y su cita seguir confirmada o en curso.
    */
   async _assertCallable(entry, allowed = ['scheduled', 'waiting', 'en_route', 'checked_in', 'called']) {
-    const appointment = await Appointment.findByPk(entry.appointmentId, { attributes: ['id', 'status'] });
+    const appointment = await Appointment.findByPk(entry.appointmentId, {
+      attributes: ['id', 'status', 'appointmentDate', 'appointmentTime', 'appointmentType']
+    });
     if (!allowed.includes(entry.status) || !appointment || !['confirmed', 'in_progress'].includes(appointment.status)) {
       const err = new Error('Este paciente ya no está en la sala (su cita fue cancelada o cerrada).');
       err.statusCode = 409;
       err.code = 'APPOINTMENT_NOT_ACTIVE';
       throw err;
+    }
+    const date = String(appointment.appointmentDate || '').slice(0, 10);
+    if (date && date !== todayCaracas()) {
+      throw rules.ruleError('APPOINTMENT_NOT_TODAY', 'Esta cita no es de hoy.');
+    }
+    return appointment;
+  }
+
+  /** DEC-22: solo se llama con la sala abierta. */
+  _assertRoomOpen(doctorId) {
+    if (!doctorPresence.canCall(doctorId)) {
+      throw rules.ruleError('ROOM_CLOSED', 'La sala no está abierta. El médico debe ponerse en «Atendiendo» para llamar pacientes.');
     }
   }
 
@@ -477,7 +562,8 @@ class WaitingRoomService {
     }
 
     // DEF-24: solo se llama a quien sigue en la cola y con la cita activa
-    await this._assertCallable(entry);
+    const appointment = await this._assertCallable(entry);
+    this._assertRoomOpen(entry.doctorId);
 
     // DEF-29: uno a la vez; si hay otro llamado o en consulta hoy, se explica por qué no
     const other = await WaitingQueue.findOne({
@@ -490,6 +576,10 @@ class WaitingRoomService {
       err.code = other.status === 'called' ? 'PATIENT_ALREADY_CALLED' : 'CONSULTATION_IN_PROGRESS';
       throw err;
     }
+
+    // DEC-22: a quien no ha llegado, desde 15 min antes de su cita o si aceptó adelantarla
+    const early = rules.callBlock(entry, appointment, nowMinutesCaracas());
+    if (early) throw rules.ruleError(early.code, early.message);
 
     entry.status = 'called';
     entry.calledTime = new Date();
@@ -511,9 +601,100 @@ class WaitingRoomService {
   }
 
   /**
-   * Iniciar consulta (A4 & A6)
+   * Ofrecer adelantar la cita a quien todavía no ha llegado (DEC-22). El paciente decide:
+   * solo con un Sí se le puede llamar antes de su hora.
    */
-  async startConsultation(queueEntryId, user = null) {
+  async offerEarly(queueEntryId, user) {
+    const entry = await WaitingQueue.findByPk(queueEntryId);
+    if (!entry) {
+      const err = new Error('Paciente no encontrado en la cola');
+      err.statusCode = 404;
+      throw err;
+    }
+    this._assertAccess(entry, user, ['doctor']);
+    const appointment = await this._assertCallable(entry, rules.NOT_ARRIVED);
+    this._assertRoomOpen(entry.doctorId);
+    if (!rules.callBlock(entry, appointment, nowMinutesCaracas())) {
+      throw rules.ruleError('CAN_CALL_NOW', 'Ya puedes llamar a este paciente.');
+    }
+    const previous = rules.earlyStatus(entry);
+    if (previous === 'pending') throw rules.ruleError('OFFER_PENDING', 'Ya le ofreciste adelantar. Falta su respuesta.');
+    if (previous === 'declined') throw rules.ruleError('OFFER_DECLINED', 'El paciente respondió que no puede venir antes.');
+
+    entry.metadata = { ...(entry.metadata || {}), earlyOffer: { status: 'pending', at: new Date().toISOString() } };
+    await entry.save();
+    notificationService.notifyLater(entry.patientId, {
+      type: 'early_offer', title: 'Tu médico puede atenderte antes',
+      body: `Tu cita es a las ${rules.label(rules.toMinutes(appointment.appointmentTime))}. ¿Puedes venir antes? Responde en tu sala.`,
+      url: `/sala-espera/${entry.appointmentId}`, tag: `adelantar-${entry.id}`
+    });
+    this._emitQueueUpdate(entry.doctorId);
+    return entry;
+  }
+
+  /** Respuesta del paciente a la oferta de adelantar. Con No conserva su hora y su lugar. */
+  async answerEarlyOffer(queueEntryId, user, accept) {
+    const entry = await WaitingQueue.findByPk(queueEntryId);
+    if (!entry) {
+      const err = new Error('Entrada de cola no encontrada');
+      err.statusCode = 404;
+      throw err;
+    }
+    this._assertAccess(entry, user, ['patient']);
+    if (rules.earlyStatus(entry) !== 'pending' || !rules.NOT_ARRIVED.includes(entry.status)) {
+      throw rules.ruleError('NO_PENDING_OFFER', 'Esta oferta ya no está disponible. Tu cita sigue a su hora.');
+    }
+    await this._assertCallable(entry, rules.NOT_ARRIVED);
+    entry.metadata = {
+      ...entry.metadata,
+      earlyOffer: { ...entry.metadata.earlyOffer, status: accept ? 'accepted' : 'declined', answeredAt: new Date().toISOString() }
+    };
+    if (accept) entry.status = 'en_route';
+    await entry.save();
+    notificationService.nameOf(entry.patientId).then((name) => notificationService.notify(entry.doctorId, {
+      type: 'early_answer', title: accept ? 'El paciente viene antes' : 'El paciente no puede venir antes',
+      body: accept ? `${name} aceptó adelantar su cita.` : `${name} mantiene su cita a la hora acordada.`,
+      url: '/medico/sala-espera', tag: `adelantar-${entry.id}`
+    })).catch(() => {});
+    this._emitQueueUpdate(entry.doctorId);
+    this._emitPublicQueue(entry.doctorId);
+    return entry;
+  }
+
+  /**
+   * Quitar el llamado: el paciente vuelve a la espera. Sin esto, quien aceptó adelantar y se demora
+   * dejaría al médico sin poder llamar a nadie hasta la hora de la cita.
+   */
+  async undoCall(queueEntryId, user) {
+    const entry = await WaitingQueue.findByPk(queueEntryId);
+    if (!entry) {
+      const err = new Error('Paciente no encontrado en la cola');
+      err.statusCode = 404;
+      throw err;
+    }
+    this._assertAccess(entry, user, ['doctor']);
+    if (entry.status !== 'called') throw rules.ruleError('NOT_CALLED', 'Este paciente no está llamado.');
+    entry.status = entry.checkInTime ? 'checked_in' : 'waiting';
+    entry.calledTime = null;
+    entry.notificationTurnSent = false;
+    if (entry.metadata?.earlyOffer) {
+      entry.metadata = { ...entry.metadata, earlyOffer: { ...entry.metadata.earlyOffer, status: 'expired' } };
+    }
+    await entry.save();
+    notificationService.notifyLater(entry.patientId, {
+      type: 'call_undone', title: 'Vuelves a la espera',
+      body: 'El consultorio te avisará de nuevo cuando sea tu turno.',
+      url: `/sala-espera/${entry.appointmentId}`, tag: 'turno'
+    });
+    this._emitQueueUpdate(entry.doctorId);
+    this._emitPublicQueue(entry.doctorId);
+    return entry;
+  }
+
+  /**
+   * Iniciar consulta (A4 & A6). arrived = el médico confirma que el paciente ya llegó.
+   */
+  async startConsultation(queueEntryId, user = null, { arrived = false } = {}) {
     const entry = await WaitingQueue.findByPk(queueEntryId);
     if (!entry) {
       const err = new Error('Entrada no encontrada');
@@ -525,7 +706,14 @@ class WaitingRoomService {
       this._assertAccess(entry, user, ['doctor']);
     }
 
-    await this._assertCallable(entry, ['scheduled', 'waiting', 'en_route', 'checked_in', 'called', 'in_consultation']);
+    const target = await this._assertCallable(entry, ['scheduled', 'waiting', 'en_route', 'checked_in', 'called', 'in_consultation']);
+    if (!rules.hasArrived(entry, target)) {
+      if (!arrived) {
+        throw rules.ruleError('PATIENT_NOT_ARRIVED', 'El paciente todavía no ha llegado. Marca «Ya llegó» para iniciar la consulta.');
+      }
+      entry.checkInTime = new Date();
+      await entry.save();
+    }
 
     const updatedEntry = await WaitingQueue.startConsultation(queueEntryId);
 
