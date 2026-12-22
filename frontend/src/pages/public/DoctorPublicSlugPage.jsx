@@ -17,6 +17,8 @@ import { goToHome } from '../../config/appUrl';
 import { buildWhatsAppUrl } from '../../utils/whatsapp';
 import { buildMapsUrl } from '../../utils/maps';
 import { publicThemeVars } from '../../config/publicThemes';
+import { canBookAsPatient, isNotBooking, NOT_BOOKING_TEXT } from '../../utils/bookingAccess';
+import { useAuth } from '../../context/AuthContext';
 import {
   Stethoscope,
   MapPin,
@@ -42,6 +44,7 @@ import toast from 'react-hot-toast';
 export default function DoctorPublicSlugPage() {
   const { slug } = useParams();
   const navigate = useNavigate();
+  const { user } = useAuth();
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -156,10 +159,13 @@ export default function DoctorPublicSlugPage() {
   // Un médico aún sin verificar tampoco recibe citas: CitaMed no lo ha aprobado
   const noSchedule = doctor.hasSchedule === false || doctor.isVerified === false;
 
+  const notBooking = isNotBooking(doctor);
+  const canBook = canBookAsPatient(user);
+
   return (
     <div className="min-h-screen bg-[var(--pt-page)] text-slate-900" style={publicThemeVars(doctor.publicTheme)}>
       {/* Barra superior de marca minimalista */}
-      <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-100">
+      <header className="sticky z-30 bg-white/90 backdrop-blur-md border-b border-slate-100" style={{ top: 'var(--patient-top-h, 0px)' }}>
         <div className="max-w-2xl mx-auto px-4 h-14 flex items-center justify-between">
           <div className="flex items-center gap-2 cursor-pointer" onClick={() => goToHome(navigate)}>
             <BrandLogo textClassName="text-lg" />
@@ -208,7 +214,12 @@ export default function DoctorPublicSlugPage() {
                   Aún no tiene agenda abierta
                 </span>
               )}
-              {doctor.acceptingNewPatients && !noSchedule && (
+              {notBooking && (
+                <span className="text-[11px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200/60">
+                  {NOT_BOOKING_TEXT}
+                </span>
+              )}
+              {doctor.acceptingNewPatients && !noSchedule && !notBooking && (
                 <span className="text-[11px] font-semibold text-slate-700 bg-slate-50 px-2 py-0.5 rounded-full border border-slate-200/60">
                   Nuevos pacientes
                 </span>
@@ -376,7 +387,7 @@ export default function DoctorPublicSlugPage() {
       </main>
 
       {/* Barra de acción fija en la parte inferior para móviles */}
-      <footer className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 p-3 shadow-lg">
+      <footer className="fixed left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 p-3 shadow-lg" style={{ bottom: 'var(--patient-bottom-h, 0px)' }}>
         <div className="max-w-2xl mx-auto flex items-center gap-2">
           {waUrl && !noSchedule && (
             <a
@@ -389,7 +400,9 @@ export default function DoctorPublicSlugPage() {
               <Phone className="w-5 h-5" />
             </a>
           )}
-          {noSchedule ? (
+          {notBooking ? (
+            <p className="flex-1 py-3 px-3 text-center text-sm font-semibold text-slate-600">{NOT_BOOKING_TEXT}.</p>
+          ) : noSchedule ? (
             waUrl ? (
               <a
                 href={waUrl}
@@ -405,7 +418,7 @@ export default function DoctorPublicSlugPage() {
                 Este médico todavía no ha publicado sus horarios.
               </p>
             )
-          ) : (
+          ) : canBook && (
           <button
             type="button"
             onClick={handleBookAppointment}

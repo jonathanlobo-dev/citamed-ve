@@ -186,7 +186,7 @@ const SecurityAlertsWidget = ({
               onClick={onViewAll}
               className="text-sm text-teal-600 hover:text-teal-700 font-medium inline-flex items-center gap-1"
             >
-              Ver todos los logs
+              Ver todos los registros
               <ChevronRight className="w-4 h-4" />
             </button>
           )}

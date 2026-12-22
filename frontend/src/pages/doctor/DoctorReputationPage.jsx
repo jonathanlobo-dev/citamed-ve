@@ -382,7 +382,8 @@ const DoctorReputationPage = () => {
                         <span className="text-sm text-gray-600">{dim.label}</span>
                         <div className="flex items-center gap-2">
                           <StarRating
-                            rating={stats?.dimensions?.[dim.key] || 0}
+                            readonly
+                            value={stats?.dimensions?.[dim.key] || 0}
                             size="sm"
                           />
                           <span className="text-sm font-medium text-gray-700 w-8">

@@ -1,4 +1,7 @@
 import { useState, useEffect, lazy, Suspense } from 'react';
+import toast from 'react-hot-toast';
+import { plural } from '../../utils/plural';
+import ReasonDrawer from '../../components/clinical/ReasonDrawer';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -90,8 +93,6 @@ export default function PatientRecordPage() {
 
   // Diálogo corto de confirmación para anular documento
   const [voidConfirm, setVoidConfirm] = useState(null); // { id, type, title }
-  const [voidReason, setVoidReason] = useState('');
-  const [voiding, setVoiding] = useState(false);
 
   // Formularios de SideDrawer
   const [allergyForm, setAllergyForm] = useState({
@@ -193,7 +194,7 @@ export default function PatientRecordPage() {
       window.URL.revokeObjectURL(url);
     } catch (err) {
       console.error('Error al descargar PDF:', err);
-      alert('Error al descargar el archivo PDF. Intente nuevamente.');
+      toast.error('Error al descargar el archivo PDF. Intente nuevamente.');
     }
   };
 
@@ -229,14 +230,13 @@ export default function PatientRecordPage() {
     } catch (err) {
       if (win) win.close();
       console.error('Error al abrir archivo adjunto:', err);
-      alert('No pudimos abrir el archivo. Intenta de nuevo en unos segundos.');
+      toast.error('No pudimos abrir el archivo. Intenta de nuevo en unos segundos.');
     }
   };
 
   // Confirmar y anular documento médico o récipe
-  const handleConfirmVoid = async () => {
+  const handleConfirmVoid = async (voidReason) => {
     if (!voidConfirm) return;
-    setVoiding(true);
     try {
       if (voidConfirm.type === 'prescription') {
         await prescriptionAPI.void(voidConfirm.id);
@@ -244,13 +244,10 @@ export default function PatientRecordPage() {
         await medicalDocumentService.void(voidConfirm.id, voidReason);
       }
       setVoidConfirm(null);
-      setVoidReason('');
       fetchPatientRecord();
     } catch (err) {
       console.error('Error al anular documento:', err);
-      alert(err.response?.data?.message || 'Error al anular el documento.');
-    } finally {
-      setVoiding(false);
+      toast.error(err.response?.data?.message || 'Error al anular el documento.');
     }
   };
 
@@ -266,7 +263,7 @@ export default function PatientRecordPage() {
       fetchPatientRecord();
     } catch (err) {
       console.error('Error al agregar alergia:', err);
-      alert(err.response?.data?.message || 'Error al registrar la alergia.');
+      toast.error(err.response?.data?.message || 'Error al registrar la alergia.');
     } finally {
       setSubmittingAction(false);
     }
@@ -284,7 +281,7 @@ export default function PatientRecordPage() {
       fetchPatientRecord();
     } catch (err) {
       console.error('Error al agregar condición:', err);
-      alert(err.response?.data?.message || 'Error al registrar el antecedente.');
+      toast.error(err.response?.data?.message || 'Error al registrar el antecedente.');
     } finally {
       setSubmittingAction(false);
     }
@@ -314,7 +311,7 @@ export default function PatientRecordPage() {
       fetchPatientRecord();
     } catch (err) {
       console.error('Error al subir archivo:', err);
-      alert(err.response?.data?.message || 'Error al subir el archivo adjunto.');
+      toast.error(err.response?.data?.message || 'Error al subir el archivo adjunto.');
     } finally {
       setSubmittingAction(false);
     }
@@ -543,20 +540,13 @@ export default function PatientRecordPage() {
               {consultations.length === 1 ? '1 consulta' : `${consultations.length} consultas`}
             </span>
           </div>
-          <div className="mt-4 grid grid-cols-2 gap-2">
+          <div className="mt-4 grid gap-2">
             <button
               type="button"
               onClick={() => navigate(`/medico/consulta/nueva?patientId=${patientId}`)}
               className="rounded-2xl bg-[#0F766E] py-3.5 font-bold hover:bg-[#0B5F59]"
             >
               Iniciar consulta
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate('/medico/agenda')}
-              className="rounded-2xl border border-white/30 py-3.5 font-bold hover:bg-white/10"
-            >
-              Agendar
             </button>
           </div>
           {(patient.phone || (patient.email && !/@sin-correo.citamed.ve$/i.test(patient.email))) && (
@@ -956,7 +946,7 @@ export default function PatientRecordPage() {
                       <td>
                         <strong className="text-slate-800 text-sm">Récipe Médico</strong>
                         <div className="text-xs text-slate-500">
-                          {p.items?.length || 0} medicamentos prescritos
+                          {plural(p.items?.length || 0, 'medicamento prescrito', 'medicamentos prescritos')}
                         </div>
                       </td>
                       <td>{formatDate(p.createdAt || p.appointmentDate)}</td>
@@ -1043,7 +1033,7 @@ export default function PatientRecordPage() {
                             {doc.type === 'rest_note' && doc.content?.days
                               ? `${doc.content.days} días de reposo`
                               : doc.type === 'lab_order' && doc.content?.exams?.length
-                              ? `${doc.content.exams.length} exámenes solicitados`
+                              ? plural(doc.content.exams.length, 'examen solicitado', 'exámenes solicitados')
                               : 'Emitido en consulta'}
                           </div>
                         </td>
@@ -1758,50 +1748,14 @@ export default function PatientRecordPage() {
         </form>
       </SideDrawer>
 
-      {/* DIÁLOGO CORTO DE CONFIRMACIÓN PARA ANULAR DOCUMENTO */}
-      {voidConfirm && (
-        <div className="patient-confirm-overlay" role="dialog" aria-modal="true">
-          <div className="patient-confirm-modal">
-            <h3 className="patient-confirm-title">¿Anular {voidConfirm.title}?</h3>
-            <p className="patient-confirm-desc">
-              Esta acción es irreversible. El documento perderá su validez médica y al ser verificado
-              se mostrará como <strong>Anulado</strong>.
-            </p>
-
-            <div className="mb-4">
-              <label className="block text-xs font-bold text-slate-700 mb-1">
-                Motivo de la anulación (opcional):
-              </label>
-              <input
-                type="text"
-                className="w-full px-3 py-2 border rounded-lg text-sm"
-                placeholder="Ej: Corrección de dosis, cambio de indicación..."
-                value={voidReason}
-                onChange={(e) => setVoidReason(e.target.value)}
-              />
-            </div>
-
-            <div className="patient-confirm-actions">
-              <button
-                type="button"
-                className="patient-record-btn-secondary"
-                onClick={() => setVoidConfirm(null)}
-                disabled={voiding}
-              >
-                Cancelar
-              </button>
-              <button
-                type="button"
-                className="patient-record-btn-danger"
-                onClick={handleConfirmVoid}
-                disabled={voiding}
-              >
-                {voiding ? 'Anulando...' : 'Confirmar anulación'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ReasonDrawer
+        open={Boolean(voidConfirm)}
+        title={`Anular ${voidConfirm?.title || 'documento'}`}
+        description="Esta acción es irreversible. El documento perderá su validez médica y al verificarlo aparecerá como anulado."
+        confirmLabel="Confirmar anulación"
+        onConfirm={handleConfirmVoid}
+        onClose={() => setVoidConfirm(null)}
+      />
     </div>
   );
 }

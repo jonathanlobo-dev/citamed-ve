@@ -42,9 +42,9 @@ function SummaryField({ icon: Icon, label, value, iconColor = 'text-gray-400' })
   return (
     <div className="flex items-start gap-3">
       <Icon className={`h-5 w-5 ${iconColor} mt-0.5 flex-shrink-0`} />
-      <div>
+      <div className="min-w-0">
         <p className="text-sm text-gray-500">{label}</p>
-        <p className="text-gray-800 font-medium">{value}</p>
+        <p className="text-gray-800 font-medium break-words">{value}</p>
       </div>
     </div>
   );

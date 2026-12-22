@@ -23,6 +23,7 @@ import {
   PatientPositionCard
 } from '../../components/waitingRoom';
 import useWaitingRoom from '../../hooks/useWaitingRoom';
+import toast from 'react-hot-toast';
 import { useAuth } from '../../context/AuthContext';
 import './PatientWaitingRoomPage.css';
 import { doctorTitle } from '../../utils/doctorTitle';
@@ -347,14 +348,14 @@ const PatientWaitingRoomPage = () => {
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
-        alert(data.message || 'No pudimos devolverte a la sala. Intenta de nuevo.');
+        toast.error(data.message || 'No pudimos devolverte a la sala. Intenta de nuevo.');
         return;
       }
       const entry = data.data?.queueEntry || {};
       setMyQueueEntry((prev) => ({ ...(prev || {}), status: entry.status || 'waiting' }));
       checkIn(appointmentId, appointment.doctorId);
     } catch {
-      alert('No pudimos devolverte a la sala. Revisa tu conexión e intenta de nuevo.');
+      toast.error('No pudimos devolverte a la sala. Revisa tu conexión e intenta de nuevo.');
     } finally {
       setRejoining(false);
     }
@@ -384,7 +385,7 @@ const PatientWaitingRoomPage = () => {
         setMyQueueEntry(prev => prev ? { ...prev, status: prev.status === 'called' ? 'called' : 'waiting' } : null);
       } else {
         const errorData = await response.json();
-        alert(errorData.message || 'Error al confirmar llegada');
+        toast.error(errorData.message || 'Error al confirmar llegada');
       }
     } catch (err) {
       console.error('Error checking in:', err);
@@ -395,7 +396,7 @@ const PatientWaitingRoomPage = () => {
     // El id puede venir del socket (myPosition) o de la consulta REST (myQueueEntry); con el socket caído solo existe el segundo (DEF-07)
     const queueEntryId = myQueueEntry?.queueEntryId || myPosition?.queueEntryId;
     if (!queueEntryId) {
-      alert('Todavía estamos cargando tu turno. Intenta de nuevo en unos segundos.');
+      toast.error('Todavía estamos cargando tu turno. Intenta de nuevo en unos segundos.');
       return;
     }
     if (!(await confirmar({ mensaje: '¿Salir de la sala de espera de hoy? Tu cita no se cancela; si quieres cancelarla hazlo desde Mis citas.', aceptar: 'Salir de la sala', cancelar: 'Volver', peligro: true }))) return;
@@ -418,11 +419,11 @@ const PatientWaitingRoomPage = () => {
         navigate('/paciente/mis-citas');
       } else {
         const data = await response.json().catch(() => ({}));
-        alert(data.message || 'No se pudo cancelar tu turno. Intenta de nuevo.');
+        toast.error(data.message || 'No se pudo cancelar tu turno. Intenta de nuevo.');
       }
     } catch (err) {
       console.error('Error cancelling turn:', err);
-      alert('No se pudo cancelar tu turno. Revisa tu conexión.');
+      toast.error('No se pudo cancelar tu turno. Revisa tu conexión.');
     }
   };
 
@@ -456,11 +457,11 @@ const PatientWaitingRoomPage = () => {
         }
       } else {
         const data = await response.json().catch(() => ({}));
-        alert(data.message || 'No se pudo avisar tu llegada. Intenta de nuevo.');
+        toast.error(data.message || 'No se pudo avisar tu llegada. Intenta de nuevo.');
       }
     } catch (err) {
       console.error('Error confirming arrival:', err);
-      alert('No se pudo avisar tu llegada. Revisa tu conexión.');
+      toast.error('No se pudo avisar tu llegada. Revisa tu conexión.');
     }
   }, [myPosition, myQueueEntry, token]);
 
@@ -475,10 +476,10 @@ const PatientWaitingRoomPage = () => {
         body: JSON.stringify({ accept })
       });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok) alert(data.message || 'No se pudo enviar tu respuesta. Intenta de nuevo.');
+      if (!response.ok) toast.error(data.message || 'No se pudo enviar tu respuesta. Intenta de nuevo.');
       setMyQueueEntry((prev) => ({ ...prev, ...(data.data || { earlyOffer: null }) }));
     } catch {
-      alert('No se pudo enviar tu respuesta. Revisa tu conexión.');
+      toast.error('No se pudo enviar tu respuesta. Revisa tu conexión.');
     } finally {
       setAnswering(false);
     }

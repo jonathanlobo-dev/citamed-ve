@@ -15,12 +15,17 @@ import BrandLogo from '../BrandLogo';
 import { showBackButton, homePathFor, hasPreviousScreen } from '../../../utils/backNavigation';
 import { doctorTitle } from '../../../utils/doctorTitle';
 import NotificationsBell from '../NotificationsBell';
+import { showPatientNav } from '../../../config/patientNav';
 
 function Navbar() {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, logout } = useAuth();
   const isDoctor = user?.role === 'doctor'; // el médico busca pacientes, no médicos
+  // Admin y asistente no agendan: sin buscador de médicos
+  const hideSearch = user?.role === 'admin' || user?.role === 'assistant';
+  // Paciente en computadora: la barra única es PatientNavBar; aquí solo queda "Volver"
+  const mergedPatientNav = showPatientNav(user, location.pathname);
   const { canInstall, install } = usePwaInstall();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -133,6 +138,7 @@ function Navbar() {
     )}
     <nav className={`${isPatient ? 'hidden md:block ' : ''}bg-[#0B2D4A] text-white sticky z-50`} style={{ top: 'var(--patient-top-h, 0px)' }}>
       <div className="container mx-auto px-4 lg:px-8">
+        {!mergedPatientNav && (
         <div className="flex items-center justify-between h-16">
           {/* LOGO */}
           <div
@@ -147,7 +153,7 @@ function Navbar() {
           </div>
 
           {/* SEARCH BAR - CENTRO */}
-          <div className="hidden md:flex flex-1 max-w-xl mx-8" ref={searchRef}>
+          {!hideSearch && <div className="hidden md:flex flex-1 max-w-xl mx-8" ref={searchRef}>
             <form onSubmit={handleSearchSubmit} className="relative w-full">
               <div className="relative">
                 <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
@@ -262,7 +268,7 @@ function Navbar() {
                 </div>
               )}
             </form>
-          </div>
+          </div>}
 
           {/* DESKTOP NAV ITEMS */}
           <div className="hidden lg:flex items-center gap-1">
@@ -386,6 +392,7 @@ function Navbar() {
             )}
           </button>
         </div>
+        )}
 
         {/* MOBILE MENU */}
         {mobileMenuOpen && (
@@ -399,7 +406,7 @@ function Navbar() {
           <div className="lg:hidden pb-4 -mx-4 px-4 text-slate-900 bg-white max-h-[calc(100dvh-5rem)] overflow-y-auto">
             <div className="flex flex-col gap-2 pt-4">
               {/* MOBILE SEARCH BAR */}
-              <div className="px-4 pb-4">
+              {!hideSearch && <div className="px-4 pb-4">
                 <form onSubmit={handleSearchSubmit} className="relative">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
                   <input
@@ -410,7 +417,7 @@ function Navbar() {
                     className="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary focus:bg-white transition-all"
                   />
                 </form>
-              </div>
+              </div>}
 
               {navItems.map((item) => (
                 <button

@@ -658,7 +658,7 @@ const PatientProfilePage = () => {
 
               <div className="grid grid-cols-3 gap-2">
                 {[
-                  ['Sangre', profile.bloodType ? patientService.formatBloodType(profile.bloodType) : '—'],
+                  ['Sangre', profile.bloodType ? patientService.formatBloodType(profile.bloodType).replace('No especificado', '—') : '—'],
                   ['Altura', profile.height ? `${profile.height} cm` : '—'],
                   ['Peso', profile.weight ? `${profile.weight} kg` : '—']
                 ].map(([label, value]) => (

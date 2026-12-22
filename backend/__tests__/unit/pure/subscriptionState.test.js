@@ -197,3 +197,15 @@ describe('cambio de plan con días pagados y cuentas anteriores', () => {
     expect(s.previousPlanFor(paid(), 'basico', D('2026-03-01T12:00:00Z'))).toBeNull();
   });
 });
+
+describe('listado público: quién no recibe citas', () => {
+  test('solo los vencidos sin pago en revisión con gracia', () => {
+    const now = D('2026-03-01T12:00:00Z');
+    const rows = [
+      { userId: 1, ...trialSub('2026-01-01T12:00:00Z') },
+      { userId: 2, ...trialSub('2026-02-25T12:00:00Z') }
+    ];
+    expect([...s.blockedUserIds(rows, [], now)]).toEqual([1]);
+    expect(s.blockedUserIds([], [], now).size).toBe(0);
+  });
+});

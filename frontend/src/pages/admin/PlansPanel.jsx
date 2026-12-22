@@ -108,7 +108,7 @@ export default function PlansPanel() {
       <div className="mb-4">
         <h2 className="text-lg font-bold text-gray-900">Planes de suscripción del médico</h2>
         <p className="text-sm text-gray-600">
-          Aquí defines nombre, precio y funciones. Los límites de cada plan solo se aplican cuando el servidor tiene PLAN_LIMITS_ENABLED encendida; todavía no se cobra.
+          Aquí defines nombre, precio y funciones. Los límites de cada plan rigen las funciones disponibles para el médico.
         </p>
       </div>
 
@@ -171,7 +171,7 @@ export default function PlansPanel() {
         open={!!selected}
         onClose={close}
         title="Editar plan"
-        subtitle={selected ? selected.id : ''}
+        subtitle={selected ? selected.name : ''}
         footer={form ? (
           <div className="flex justify-end gap-3">
             <button type="button" onClick={close} disabled={saving} className="px-5 py-2.5 font-semibold rounded-xl border border-gray-300 text-gray-700 hover:bg-gray-50 disabled:opacity-50">

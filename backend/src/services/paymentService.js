@@ -511,7 +511,7 @@ async function recordPayment(
         reportedAt: new Date(),
         reviewedBy: user.actingAssistantId || user.id,
         reviewedAt: new Date(),
-        reviewNote: reviewNote ? String(reviewNote).trim().slice(0, 300) : 'Cobro registrado directamente en consulta',
+        reviewNote: reviewNote ? String(reviewNote).trim().slice(0, 300) : 'Cobro registrado por el consultorio',
         receiptNumber,
         verificationCode
       },

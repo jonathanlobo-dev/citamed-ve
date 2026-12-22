@@ -11,6 +11,7 @@ import { isAppHost, isLandingHost, systemRedirectFor, homeUrl } from './config/a
 import AccountBanners from './components/common/AccountBanners';
 import InstallAppBanner from './components/common/InstallAppBanner';
 import PatientNavBar from './components/patient/PatientNavBar';
+import AssistantPlanGate from './components/assistant/AssistantPlanGate';
 import UpdateBanner from './components/common/UpdateBanner';
 import LoginPage from './pages/LoginPage';
 import RegistroPage from './pages/RegistroPage';
@@ -44,7 +45,6 @@ const DoctorReputationPage = lazy(() => import('./pages/doctor/DoctorReputationP
 const MiPlanPage = lazy(() => import('./pages/doctor/MiPlanPage'));
 const DoctorAgendaPage = lazy(() => import('./pages/doctor/DoctorAgendaPage'));
 const ComingSoonPage = lazy(() => import('./pages/ComingSoonPage'));
-const SearchPage = lazy(() => import('./pages/SearchPage'));
 const ProviderProfilePage = lazy(() => import('./pages/provider/ProviderProfilePage'));
 const ClinicProfilePage = lazy(() => import('./pages/clinics/ClinicProfilePage'));
 const PatientWaitingRoomPage = lazy(() => import('./pages/waitingRoom/PatientWaitingRoomPage'));
@@ -103,7 +103,7 @@ function AppRoutes() {
       <Route path="/verificar/email" element={<EmailVerificationPage />} />
       <Route path="/verificar/telefono" element={<PhoneVerificationPage />} />
       <Route path="/directorio" element={<DirectorioMedicoPage />} />
-      <Route path="/buscar" element={<SearchPage />} />
+      <Route path="/buscar" element={<Navigate to={`/directorio${location.search}`} replace />} />
       <Route path="/clinicas" element={<ClinicasPage />} />
       <Route path="/clinicas/:clinicId" element={<ClinicProfilePage />} />
       <Route path="/seguros" element={<SegurosPage />} />
@@ -212,7 +212,7 @@ function AppRoutes() {
         path="/medico/sala-espera"
         element={
           <ProtectedRoute allowedRoles={['doctor', 'assistant']}>
-            <DoctorWaitingRoomPage />
+            <AssistantPlanGate><DoctorWaitingRoomPage /></AssistantPlanGate>
           </ProtectedRoute>
         }
       />
@@ -240,7 +240,7 @@ function AppRoutes() {
         path="/medico/agenda"
         element={
           <ProtectedRoute allowedRoles={['doctor', 'assistant']}>
-            <DoctorAgendaPage />
+            <AssistantPlanGate><DoctorAgendaPage /></AssistantPlanGate>
           </ProtectedRoute>
         }
       />
@@ -288,7 +288,7 @@ function AppRoutes() {
         path="/medico/cobros"
         element={
           <ProtectedRoute allowedRoles={['doctor', 'assistant']}>
-            <CobrosPage />
+            <AssistantPlanGate><CobrosPage /></AssistantPlanGate>
           </ProtectedRoute>
         }
       />
@@ -312,7 +312,7 @@ function AppRoutes() {
           FEATURES.assistant ? (
             <ProtectedRoute allowedRoles={['assistant']}>
               <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-slate-50"><div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin"></div></div>}>
-                <AssistantPortalPage />
+                <AssistantPlanGate portal><AssistantPortalPage /></AssistantPlanGate>
               </Suspense>
             </ProtectedRoute>
           ) : (

@@ -51,7 +51,7 @@ const AuditLogRow = ({ log, onViewDetails }) => {
       className="hover:bg-gray-50 transition-colors border-b border-gray-100"
     >
       {/* Fecha/Hora */}
-      <td className="px-4 py-3 whitespace-nowrap">
+      <td className="px-3 py-3 whitespace-nowrap">
         <div className="flex items-center gap-2">
           <Clock className="w-4 h-4 text-gray-400" />
           <div>
@@ -74,7 +74,7 @@ const AuditLogRow = ({ log, onViewDetails }) => {
       </td>
 
       {/* Severidad */}
-      <td className="px-4 py-3 whitespace-nowrap">
+      <td className="px-3 py-3 whitespace-nowrap">
         <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium border ${severityStyles[log.severity]}`}>
           <SeverityIcon className="w-3 h-3" />
           {severityInfo.label}
@@ -82,7 +82,7 @@ const AuditLogRow = ({ log, onViewDetails }) => {
       </td>
 
       {/* Acción */}
-      <td className="px-4 py-3">
+      <td className="px-3 py-3">
         <div className="text-sm font-medium text-gray-900">
           {auditService.formatAction(log.action)}
         </div>
@@ -92,7 +92,7 @@ const AuditLogRow = ({ log, onViewDetails }) => {
       </td>
 
       {/* Usuario */}
-      <td className="px-4 py-3 whitespace-nowrap">
+      <td className="px-3 py-3 whitespace-nowrap">
         {log.user ? (
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 bg-teal-100 rounded-full flex items-center justify-center">
@@ -100,7 +100,7 @@ const AuditLogRow = ({ log, onViewDetails }) => {
             </div>
             <div>
               <div className="text-sm text-gray-900">
-                {log.user.name || log.user.email}
+                {[log.user.firstName, log.user.lastName].filter(Boolean).join(' ') || log.user.email}
               </div>
               <div className="text-xs text-gray-500">
                 ID: {log.userId}
@@ -113,7 +113,7 @@ const AuditLogRow = ({ log, onViewDetails }) => {
       </td>
 
       {/* Recurso */}
-      <td className="px-4 py-3 whitespace-nowrap">
+      <td className="px-3 py-3 whitespace-nowrap">
         <div className="text-sm text-gray-900">
           {auditService.formatResource(log.resource)}
         </div>
@@ -124,16 +124,8 @@ const AuditLogRow = ({ log, onViewDetails }) => {
         )}
       </td>
 
-      {/* IP */}
-      <td className="px-4 py-3 whitespace-nowrap">
-        <div className="flex items-center gap-1 text-sm text-gray-600">
-          <Monitor className="w-4 h-4 text-gray-400" />
-          <span className="font-mono text-xs">{log.ipAddress || '-'}</span>
-        </div>
-      </td>
-
       {/* Acciones */}
-      <td className="px-4 py-3 whitespace-nowrap text-right">
+      <td className="px-3 py-3 whitespace-nowrap text-right">
         <button
           onClick={() => onViewDetails(log)}
           className="inline-flex items-center gap-1 px-3 py-1.5 text-sm text-teal-600 hover:text-teal-700 hover:bg-teal-50 rounded-lg transition-colors"
@@ -219,7 +211,7 @@ const AuditLogsTable = ({
     return (
       <div className="text-center py-16 text-gray-500">
         <FileText className="w-16 h-16 mx-auto mb-4 text-gray-300" />
-        <p className="text-lg font-medium">No hay logs disponibles</p>
+        <p className="text-lg font-medium">No hay registros</p>
         <p className="text-sm mt-1">Ajusta los filtros para ver más resultados</p>
       </div>
     );
@@ -237,25 +229,22 @@ const AuditLogsTable = ({
         <table className="w-full">
           <thead className="bg-gray-50 border-b border-gray-200">
             <tr>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                 Fecha/Hora
               </th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                 Severidad
               </th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                 Acción
               </th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                 Usuario
               </th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                 Recurso
               </th>
-              <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                IP
-              </th>
-              <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="px-3 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
                 Acciones
               </th>
             </tr>

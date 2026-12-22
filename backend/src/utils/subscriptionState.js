@@ -80,6 +80,14 @@ function computeSubscriptionState(sub, { now = new Date(), hasPendingPayment = f
   return { state: 'expired', daysLeft: 0, endsAt: end, canReceiveAppointments: false, planId: EXPIRED_PLAN_ID };
 }
 
+/** Ids (userId) que hoy no reciben citas nuevas. Sin fila de suscripción nunca se bloquea. */
+function blockedUserIds(rows = [], pendingUserIds = [], now = new Date()) {
+  const pending = new Set(pendingUserIds.map(Number));
+  return new Set(rows
+    .filter((row) => !computeSubscriptionState(row, { now, hasPendingPayment: pending.has(Number(row.userId)) }).canReceiveAppointments)
+    .map((row) => Number(row.userId)));
+}
+
 /** Plan que se conserva hasta que empiece el período nuevo: solo al bajar de Pro con días Pro ya pagados. */
 function previousPlanFor(sub, newPlanId, now = new Date()) {
   const current = computeSubscriptionState(sub, { now });
@@ -177,7 +185,7 @@ function validatePaymentReport(body = {}, now = new Date()) {
 module.exports = {
   DAY_MS, TRIAL_DAYS, GRACE_DAYS, TRIAL_PLAN_ID, EXPIRED_PLAN_ID, CYCLES, METHODS, PAYABLE_PLANS,
   EXPIRED_PATIENT_MESSAGE, EXPIRED_STAFF_MESSAGE,
-  isSubscriptionsEnabled, addMonths, addDays, accessEnd, graceEndsAt, computeSubscriptionState, previousPlanFor, trialDates,
+  isSubscriptionsEnabled, addMonths, addDays, accessEnd, graceEndsAt, computeSubscriptionState, blockedUserIds, previousPlanFor, trialDates,
   computePeriod, expectedAmountUsd, graceOnReport, reminderStage, reminderMarker, shouldSendReminder,
   validatePaymentReport
 };

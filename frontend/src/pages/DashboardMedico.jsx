@@ -41,10 +41,10 @@ const TASK_UI = {
   cedula: { title: 'Tu cédula', hint: 'La comparamos con el SACS. Es privada: no se publica.', doneHint: 'Tu cédula ya está guardada.', action: 'Agregar', icon: IdCard },
   title: { title: 'Dr. o Dra.', hint: 'Elige cómo quieres que te llamen. Mientras tanto apareces como Dr(a).', doneHint: 'Ya elegiste cómo te llaman.', action: 'Elegir', icon: UserRound },
   location: { title: 'Dirección del consultorio', hint: 'Indica dónde recibirás a tus pacientes.', doneHint: 'Tu dirección ya está cargada.', action: 'Agregar', icon: MapPin },
-  schedule: { title: 'Horarios de atención', hint: 'Los pacientes solo agendan en los horarios que publiques.', doneHint: 'Tu disponibilidad ya está configurada.', action: 'Configurar', icon: Clock },
+  schedule: { title: 'Horarios de atención', many: true, hint: 'Los pacientes solo agendan en los horarios que publiques.', doneHint: 'Tu disponibilidad ya está configurada.', action: 'Configurar', icon: Clock },
   price: { title: 'Tarifa de la consulta', hint: 'Define el precio que verá el paciente.', doneHint: 'Tu tarifa ya está definida.', action: 'Definir', icon: CreditCard },
   photo: { title: 'Fotografía de perfil', hint: 'Dale una imagen profesional a tu perfil.', doneHint: 'Tu foto ya está en tu perfil.', action: 'Subir', icon: Camera },
-  payments: { title: 'Métodos de cobro', hint: 'Pago Móvil, transferencia, Zelle o efectivo.', doneHint: 'Tus métodos de cobro ya están listos.', action: 'Configurar', icon: Wallet },
+  payments: { title: 'Métodos de cobro', many: true, hint: 'Pago Móvil, transferencia, Zelle o efectivo.', doneHint: 'Tus métodos de cobro ya están listos.', action: 'Configurar', icon: Wallet },
   share: { title: 'Tu página pública', hint: 'Comparte tu enlace por WhatsApp.', action: null, icon: Link2 }
 };
 
@@ -167,7 +167,7 @@ function DashboardMedico() {
           <section className="bg-white rounded-2xl p-4 shadow-sm flex items-center gap-4">
             <span className="w-12 h-12 rounded-xl bg-[#E6F4F1] text-[#0F766E] flex items-center justify-center shrink-0"><NextIcon className="w-6 h-6" /></span>
             <span className="flex-1 min-w-0">
-              <span className="block font-bold text-[#0B2D4A]">Te falta {TASK_UI[nextTask.id].title.charAt(0).toLowerCase() + TASK_UI[nextTask.id].title.slice(1)}</span>
+              <span className="block font-bold text-[#0B2D4A]">Te falta{TASK_UI[nextTask.id].many ? 'n' : ''} {TASK_UI[nextTask.id].title.charAt(0).toLowerCase() + TASK_UI[nextTask.id].title.slice(1)}</span>
               <span className="block text-sm text-slate-500">Paso {doneCount + 1} de {requiredTasks.length} para completar tu perfil</span>
             </span>
             {nextTask.to

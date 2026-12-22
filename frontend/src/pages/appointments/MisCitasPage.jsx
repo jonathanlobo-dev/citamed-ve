@@ -4,7 +4,7 @@
  */
 
 import { useState, useEffect } from 'react';
-import { longDayYmd, formatTime12 } from '../../utils/appointmentLabels';
+import { longDayYmd, formatTime12, isPastInCaracas, isExpiredRequest } from '../../utils/appointmentLabels';
 import { buildWhatsAppUrl } from '../../utils/whatsapp';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -61,6 +61,7 @@ const MisCitasPage = () => {
   const [filter, setFilter] = useState('all'); // all, upcoming, past, cancelled
   const [recipeLoadingId, setRecipeLoadingId] = useState(null);
   const [recipesByAppointment, setRecipesByAppointment] = useState({});
+  const [hasInstructions, setHasInstructions] = useState({});
   const [paymentsByAppointment, setPaymentsByAppointment] = useState({});
   const [cancelTargetId, setCancelTargetId] = useState(null);
   const [cancelling, setCancelling] = useState(false);
@@ -173,7 +174,10 @@ const MisCitasPage = () => {
       .forEach((apt) => {
         prescriptionAPI.getByAppointment(apt.id)
           .then((res) => {
-            const prescription = (res.data?.data || [])[0] || null;
+            const list = res.data?.data || [];
+            const prescription = list[0] || null;
+            const withText = list.some((p) => p.status !== 'voided' && (p.patientInstructions || p.indications || '').trim());
+            setHasInstructions((prev) => ({ ...prev, [apt.id]: withText }));
             setRecipesByAppointment((prev) => ({ ...prev, [apt.id]: prescription }));
             if (prescription) prefetchRecipePdf(prescription.id, prescriptionAPI.downloadPdf);
           })
@@ -514,7 +518,12 @@ const MisCitasPage = () => {
         {/* Appointments List */}
         <div className="space-y-4">
           {filteredAppointments.map((appointment, index) => {
-            const statusConfig = getStatusConfig(appointment.status, appointment.queueStatus);
+            const statusConfig = isExpiredRequest(appointment)
+              ? { ...getStatusConfig(appointment.status), label: 'Venció sin confirmar' }
+              : getStatusConfig(appointment.status, appointment.queueStatus);
+            // Ya pasó su hora: no se puede reprogramar ni cancelar (el servidor también lo impide)
+            const pastDate = ['pending', 'scheduled', 'confirmed'].includes(appointment.status)
+              && isPastInCaracas(appointment.appointmentDate, appointment.appointmentTime);
             const StatusIcon = statusConfig.icon;
             const todayAppointment = isToday(appointment.appointmentDate);
 
@@ -558,6 +567,9 @@ const MisCitasPage = () => {
                         <StatusIcon className="w-4 h-4" />
                         {statusConfig.label}
                       </div>
+                      {pastDate && (
+                        <span className="px-3 py-1 rounded-full text-sm bg-slate-100 text-slate-600 border border-slate-300">Fecha pasada</span>
+                      )}
 
                       {(() => {
                         const payBadge = getPaymentBadge(appointment);
@@ -677,7 +689,7 @@ const MisCitasPage = () => {
                     )}
 
                     {/* Reprogramar cita */}
-                    {['pending', 'scheduled', 'confirmed'].includes(appointment.status) && (
+                    {!pastDate && ['pending', 'scheduled', 'confirmed'].includes(appointment.status) && (
                       <button
                         onClick={() => navigate(`/agendar/${appointment.doctorProfile?.id || appointment.doctorProfileId}?reschedule=${appointment.id}`)}
                         className="flex items-center justify-center gap-2 min-h-[48px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-[#0B2D4A] font-bold hover:bg-slate-50 transition"
@@ -700,7 +712,7 @@ const MisCitasPage = () => {
                     )}
 
                     {/* Cancelar cita */}
-                    {['pending', 'scheduled', 'confirmed'].includes(appointment.status) && (
+                    {!pastDate && ['pending', 'scheduled', 'confirmed'].includes(appointment.status) && (
                       <button
                         onClick={() => handleCancelAppointment(appointment.id)}
                         className="flex items-center justify-center gap-2 min-h-[48px] px-3 py-2 rounded-xl border border-red-200 bg-white text-red-700 font-bold hover:bg-red-50 transition"
@@ -737,7 +749,7 @@ const MisCitasPage = () => {
                     {/* Descargar récipe médico oficial */}
                     {appointment.status === 'completed' && (
                       <>
-                        <button
+                        {hasInstructions[appointment.id] && <button
                           onClick={() => handleViewInstructions(appointment)}
                           disabled={loadingInstructionsAptId === appointment.id}
                           className="flex items-center justify-center gap-2 min-h-[48px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-[#0B2D4A] font-bold hover:bg-slate-50 transition"
@@ -745,7 +757,7 @@ const MisCitasPage = () => {
                         >
                           <Sparkles className="w-4 h-4 shrink-0" />
                           {loadingInstructionsAptId === appointment.id ? 'Cargando...' : 'Ver indicaciones'}
-                        </button>
+                        </button>}
                         {/* Informe, constancias y récipes de esta consulta (QA Nacho 05/12) */}
                         <button
                           onClick={() => navigate(`/paciente/mi-historia?consulta=${appointment.id}`)}

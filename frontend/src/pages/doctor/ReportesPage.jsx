@@ -155,13 +155,13 @@ function ReportesContent() {
       {/* Franja azul (diseño REV1 de Nacho, pantalla 26): una frase con la utilidad */}
       <section className="bg-gradient-to-b from-[#0B2D4A] to-[#071C2E] text-white">
         <div className="max-w-3xl mx-auto px-5 pt-6 pb-6">
-          <p className="text-xs font-bold uppercase tracking-[0.15em] text-[#00BFA6]">Reportes · {periodText}</p>
+          <p className="text-xs font-bold uppercase tracking-[0.15em] text-[#00BFA6]">Reportes{periodText ? ` · ${periodText}` : ''}</p>
           <h1 className="mt-1 text-3xl font-extrabold leading-tight">
-            {!report ? 'Reportes'
+            {!ready || !report ? 'Reportes'
               : profitNegative ? `Gastaste ${formatUsd(Math.abs(report.profit.totalUsd))} más de lo que cobraste`
                 : `Te quedaron ${formatUsd(report.profit.totalUsd)} de utilidad`}
           </h1>
-          {report && (
+          {ready && report && (
             <p className="mt-2 text-white/75">
               Ingresos {formatUsd(report.income.totalUsd)} · Egresos {formatUsd(report.expenses.totalUsd)} · {plural(report.consultations.total, 'consulta')}
             </p>

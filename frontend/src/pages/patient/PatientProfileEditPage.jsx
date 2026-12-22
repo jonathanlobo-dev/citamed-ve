@@ -26,6 +26,7 @@ import {
 } from 'lucide-react';
 import usePatientProfile from '../../hooks/usePatientProfile';
 import patientService from '../../services/patientService';
+import { RELATION_LABELS } from '../../utils/appointmentLabels';
 import toast from 'react-hot-toast';
 
 // Componente para manejar iconos con loading (evita error de React 19 con lucide-react)
@@ -308,12 +309,18 @@ const PersonalInfoTab = ({ profile, onUpdate, saving }) => {
             onChange={handleEmergencyChange}
             required
           />
-          <FormInput
+          <FormSelect
             label="Relación"
             name="relationship"
             value={emergencyContact.relationship}
             onChange={handleEmergencyChange}
-            placeholder="Ej: Esposo/a, Madre, Hermano/a"
+            options={[
+              ...Object.entries(RELATION_LABELS).map(([value, label]) => ({ value, label })),
+              // Un texto escrito antes a mano se conserva como opción
+              ...(emergencyContact.relationship && !RELATION_LABELS[emergencyContact.relationship]
+                ? [{ value: emergencyContact.relationship, label: emergencyContact.relationship }]
+                : [])
+            ]}
           />
         </div>
         <div className="mt-4 flex justify-end">

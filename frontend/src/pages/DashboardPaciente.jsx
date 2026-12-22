@@ -52,8 +52,10 @@ function DashboardPaciente() {
   const doctor = next?.doctor || next?.doctorProfile?.user || {};
   const doctorName = next ? `${doctorTitle(doctor.gender)} ${doctor.firstName || next.doctorProfile?.firstName || ''} ${doctor.lastName || next.doctorProfile?.lastName || ''}`.replace(/\s+/g, ' ').trim() : '';
   const place = next ? displayAddress(next.clinicLocation?.addressLine1, next.locationAddress) : '';
-  const mapsUrl = next && realAddress(next.clinicLocation?.addressLine1 || next.locationAddress)
-    ? buildMapsUrl({ clinicName: next.clinic?.commercialName || next.clinicLocation?.name, address: next.clinicLocation?.addressLine1 || next.locationAddress, city: next.clinicLocation?.city })
+  // La misma dirección que se muestra: se salta el texto de relleno
+  const mapsAddress = realAddress(next?.clinicLocation?.addressLine1) || realAddress(next?.locationAddress);
+  const mapsUrl = mapsAddress
+    ? buildMapsUrl({ clinicName: next.clinic?.commercialName || next.clinicLocation?.name, address: mapsAddress, city: next.clinicLocation?.city })
     : null;
 
   const when = next ? whenPhrase(ymd, todayYmd) : '';

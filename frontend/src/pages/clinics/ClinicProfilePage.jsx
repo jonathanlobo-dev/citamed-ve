@@ -63,11 +63,11 @@ const ClinicProfilePage = () => {
           setSelectedLocation(result.data.locations.find(l => l.isMain) || result.data.locations[0]);
         }
       } else {
-        toast.error('Clinica no encontrada');
+        toast.error('Clínica no encontrada');
       }
     } catch (error) {
       console.error('Error loading clinic:', error);
-      toast.error('Error al cargar la clinica');
+      toast.error(error.response?.status === 404 ? 'Clínica no encontrada' : 'Error al cargar la clínica');
     } finally {
       setLoading(false);
     }
@@ -91,7 +91,7 @@ const ClinicProfilePage = () => {
   const getOrganizationLabel = (type) => {
     const labels = {
       'hospital': 'Hospital',
-      'clinica_privada': 'Clinica Privada',
+      'clinica_privada': 'Clínica Privada',
       'centro_diagnostico': 'Centro de Diagnostico',
       'laboratorio': 'Laboratorio',
       'centro_odontologico': 'Centro Odontologico',
@@ -133,9 +133,9 @@ const ClinicProfilePage = () => {
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
           <FaBuilding className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-          <h2 className="text-xl font-semibold text-gray-700">Clinica no encontrada</h2>
+          <h2 className="text-xl font-semibold text-gray-700">Clínica no encontrada</h2>
           <Link to="/clinics" className="text-blue-600 hover:underline mt-2 inline-block">
-            Ver directorio de clinicas
+            Ver directorio de clínicas
           </Link>
         </div>
       </div>
@@ -143,8 +143,8 @@ const ClinicProfilePage = () => {
   }
 
   const tabs = [
-    { id: 'info', label: 'Informacion', icon: FaBuilding },
-    { id: 'doctors', label: 'Medicos', icon: FaUserMd },
+    { id: 'info', label: 'Información', icon: FaBuilding },
+    { id: 'doctors', label: 'Médicos', icon: FaUserMd },
     { id: 'services', label: 'Servicios', icon: FaList },
     { id: 'locations', label: 'Sedes', icon: FaMapMarkerAlt },
     { id: 'gallery', label: 'Galeria', icon: FaImages }
@@ -209,7 +209,7 @@ const ClinicProfilePage = () => {
             <div className="hidden md:flex gap-6 pb-2">
               <div className="text-center text-white">
                 <div className="text-2xl font-bold">{clinic.totalDoctors || 0}</div>
-                <div className="text-sm text-white/70">Medicos</div>
+                <div className="text-sm text-white/70">Médicos</div>
               </div>
               <div className="text-center text-white">
                 <div className="text-2xl font-bold">{clinic.totalLocations || 0}</div>
@@ -436,7 +436,7 @@ const ClinicProfilePage = () => {
                   <div className="bg-white rounded-xl p-6 shadow-sm">
                     <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
                       <FaClock className="w-4 h-4 text-blue-600" />
-                      Horario de Atencion
+                      Horario de Atención
                     </h3>
                     <div className="space-y-2">
                       {formatSchedule(selectedLocation.openingHours)?.map(({ day, hours }) => (
@@ -525,13 +525,13 @@ const ClinicProfilePage = () => {
                               {doctorTitle(assignment.doctor?.gender)} {assignment.doctor?.firstName} {assignment.doctor?.lastName}
                             </h3>
                             <p className="text-sm text-gray-600">
-                              {assignment.doctor?.doctorProfile?.specialty || 'Medicina General'}
+                              {assignment.doctor?.doctorProfile?.specialty?.name || 'Medicina General'}
                             </p>
                             {assignment.doctor?.doctorProfile?.averageRating > 0 && (
                               <div className="flex items-center gap-1 mt-1">
                                 <FaStar className="w-3 h-3 text-yellow-500" />
                                 <span className="text-sm text-gray-600">
-                                  {assignment.doctor.doctorProfile.averageRating.toFixed(1)}
+                                  {Number(assignment.doctor.doctorProfile.averageRating).toFixed(1)}
                                 </span>
                               </div>
                             )}
@@ -544,7 +544,7 @@ const ClinicProfilePage = () => {
               ) : (
                 <div className="text-center py-12 bg-white rounded-xl">
                   <FaUserMd className="w-12 h-12 text-gray-300 mx-auto mb-4" />
-                  <p className="text-gray-500">No hay medicos registrados aun</p>
+                  <p className="text-gray-500">No hay médicos registrados aún</p>
                 </div>
               )}
             </motion.div>
@@ -660,7 +660,7 @@ const ClinicProfilePage = () => {
                     >
                       <img
                         src={image.imageUrl}
-                        alt={image.title || 'Imagen de la clinica'}
+                        alt={image.title || 'Imagen de la clínica'}
                         className="w-full h-full object-cover"
                       />
                     </motion.div>

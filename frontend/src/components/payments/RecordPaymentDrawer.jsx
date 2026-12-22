@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import SideDrawer from '../common/SideDrawer/SideDrawer';
 import paymentService from '../../services/paymentService';
+import toast from 'react-hot-toast';
 import exchangeRateService from '../../services/exchangeRateService';
 
 const PAYMENT_METHODS = [
@@ -154,7 +155,7 @@ export default function RecordPaymentDrawer({
       window.URL.revokeObjectURL(url);
     } catch (err) {
       console.error('Error al descargar recibo:', err);
-      alert('No se pudo descargar el recibo en PDF');
+      toast.error('No se pudo descargar el recibo en PDF');
     } finally {
       setDownloadingPdf(false);
     }

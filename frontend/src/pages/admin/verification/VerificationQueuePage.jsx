@@ -19,6 +19,7 @@ import {
 import { useVerificationQueue } from '../../../hooks/useKYCVerification';
 import { doctorTitle, genderOf } from '../../../utils/doctorTitle';
 import VerificationReviewPanel, { requestStatusColors, requestStatusLabels } from './VerificationReviewPanel';
+import '../AdminPanelPage.css';
 
 export default function VerificationQueuePage() {
   const { queue, pagination, stats, loading, loadQueue, loadStats } = useVerificationQueue();
@@ -143,7 +144,7 @@ export default function VerificationQueuePage() {
               </p>
             </div>
           ) : (
-            <table className="w-full min-w-[760px]">
+            <table className="admin-table-cards w-full min-w-[760px]">
               <thead className="bg-gray-50 border-b">
                 <tr>
                   <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase">Médico</th>
@@ -157,7 +158,7 @@ export default function VerificationQueuePage() {
               <tbody className="divide-y divide-gray-200">
                 {queue.map((request) => (
                   <tr key={request.id} className="hover:bg-gray-50">
-                    <td className="px-6 py-4">
+                    <td data-label="Médico" className="px-6 py-4">
                       <div className="flex items-center gap-3">
                         <div className="h-10 w-10 rounded-full bg-teal-100 flex items-center justify-center">
                           <User className="h-5 w-5 text-teal-600" />
@@ -172,7 +173,7 @@ export default function VerificationQueuePage() {
                         </div>
                       </div>
                     </td>
-                    <td className="px-6 py-4">
+                    <td data-label="Estado" className="px-6 py-4">
                       <span className={`px-3 py-1 rounded-full text-sm font-medium ${requestStatusColors[request.status]}`}>
                         {requestStatusLabels[request.status]}
                       </span>
@@ -186,18 +187,18 @@ export default function VerificationQueuePage() {
                         </span>
                       )}
                     </td>
-                    <td className="px-6 py-4">
+                    <td data-label="Documentos" className="px-6 py-4">
                       <div className="flex items-center gap-1">
                         <FileText className="h-5 w-5 text-gray-400" />
                         <span className="text-gray-600">{request.documentsCount || 0}</span>
                       </div>
                     </td>
-                    <td className="px-6 py-4">
+                    <td data-label="Días de espera" className="px-6 py-4">
                       <span className={`font-medium ${request.waitingDays > 3 ? 'text-red-600' : 'text-gray-600'}`}>
                         {request.waitingDays} {request.waitingDays === 1 ? 'día' : 'días'}
                       </span>
                     </td>
-                    <td className="px-6 py-4">
+                    <td data-label="Asignado a" className="px-6 py-4">
                       {request.assignedAdmin ? (
                         <span className="text-gray-600">
                           {request.assignedAdmin.firstName || request.assignedAdmin.email}

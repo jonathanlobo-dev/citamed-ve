@@ -737,3 +737,24 @@
     justify-content: space-between;
   }
 }
+
+/* Teléfono: las tablas de médicos, usuarios y verificación se ven como tarjetas */
+@media (max-width: 767px) {
+  .admin-table-cards { display: block; width: 100%; min-width: 0 !important; }
+  .admin-table-cards thead { display: none; }
+  .admin-table-cards tbody,
+  .admin-table-cards tr,
+  .admin-table-cards td { display: block; }
+  .admin-table-cards tr { padding: 0.75rem; border-bottom: 1px solid #e2e8f0; }
+  .admin-table-cards tr:last-child { border-bottom: none; }
+  .admin-table-cards td { padding: 0.25rem 0 !important; border: none !important; text-align: left !important; overflow-wrap: anywhere; }
+  .admin-table-cards td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #64748b;
+  }
+  .admin-tabs-nav { flex-wrap: wrap; }
+}

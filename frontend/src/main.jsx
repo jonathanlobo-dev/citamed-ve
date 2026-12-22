@@ -34,6 +34,8 @@ createRoot(document.getElementById('root')).render(
     <App />
     <Toaster
       position="top-right"
+      // Por encima de los paneles laterales (z 9999), que si no tapan los avisos
+      containerStyle={{ zIndex: 10050 }}
       toastOptions={{
         success: {
           duration: 4000,

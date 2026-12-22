@@ -93,7 +93,7 @@ class MedicalDocumentController {
    */
   async void(req, res) {
     try {
-      const doc = await medicalDocumentService.voidDocument(req.params.id, req.user);
+      const doc = await medicalDocumentService.voidDocument(req.params.id, req.user, req.body?.reason);
       res.json({
         success: true,
         message: 'Documento anulado exitosamente',

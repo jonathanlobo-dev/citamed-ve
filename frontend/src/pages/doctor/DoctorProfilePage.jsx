@@ -6,7 +6,9 @@
  */
 
 import { useEffect, useState } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useParams, Link, useNavigate, Navigate } from 'react-router-dom';
+import { canBookAsPatient, isNotBooking, NOT_BOOKING_TEXT } from '../../utils/bookingAccess';
+import { useAuth } from '../../context/AuthContext';
 import { motion } from 'framer-motion';
 import {
   User,
@@ -194,7 +196,7 @@ const AvailabilityCard = ({ availability }) => {
     // Sin horario publicado: se dice en vez de dejar la tarjeta vacía (QA PAC-UX-002)
     return (
       <p className="text-sm text-gray-600">
-        Este médico todavía no ha publicado su horario aquí. Usa <strong>Agendar cita</strong> para ver los días y horas disponibles.
+        Este médico todavía no ha publicado su horario aquí. Los días y horas disponibles se ven al agendar.
       </p>
     );
   }
@@ -225,6 +227,7 @@ const AvailabilityCard = ({ availability }) => {
 const DoctorProfilePage = () => {
   const { doctorId } = useParams();
   const navigate = useNavigate();
+  const { user } = useAuth();
   const {
     profile,
     loading,
@@ -305,6 +308,12 @@ const DoctorProfilePage = () => {
     );
   }
 
+  // El perfil con enlace propio tiene una sola página: /dr/:slug
+  if (profile.publicSlug && String(profile.id) === String(parseInt(doctorId, 10))) {
+    return <Navigate to={`/dr/${profile.publicSlug}`} replace />;
+  }
+  const canBook = canBookAsPatient(user);
+
   // Número del consultorio que el médico decidió publicar (nunca el personal)
   const waUrl = buildWhatsAppUrl(profile.whatsappNumber, `Hola ${profile.firstName || ''}, te escribo desde CitaMed.`);
 
@@ -380,13 +389,15 @@ const DoctorProfilePage = () => {
         </div>
       </section>
 
-      <div className="max-w-3xl mx-auto px-5 pt-5 space-y-3">
-        {(profile.hasSchedule === false || profile.isVerified === false) ? (
+      <div className="max-w-3xl mx-auto px-5 pt-5 pb-4 space-y-3">
+        {isNotBooking(profile) ? (
+          <p className="rounded-2xl bg-amber-50 border border-amber-200 p-4 text-center font-semibold text-amber-800">{NOT_BOOKING_TEXT}</p>
+        ) : (profile.hasSchedule === false || profile.isVerified === false) ? (
           <div className="rounded-2xl bg-amber-50 border border-amber-200 p-4 text-center">
             <p className="font-semibold text-amber-800">Aún no tiene agenda abierta</p>
             <p className="text-sm text-amber-700 mt-1">Este médico todavía no ha publicado sus horarios.</p>
           </div>
-        ) : (
+        ) : canBook && (
           <button
             type="button"
             onClick={() => navigate(`/agendar/${profile?.id || doctorId}`)}
@@ -747,9 +758,11 @@ const DoctorProfilePage = () => {
       {/* CTA Flotante móvil */}
       <div className="lg:hidden fixed left-0 right-0 bg-white border-t shadow-lg p-4 z-30" style={{ bottom: 'var(--patient-bottom-h, 0px)' }}>
         <div className="flex gap-3">
-          {(profile.hasSchedule === false || profile.isVerified === false) ? (
+          {isNotBooking(profile) ? (
+            <p className="flex-1 text-center text-sm font-semibold text-amber-700 self-center">{NOT_BOOKING_TEXT}</p>
+          ) : (profile.hasSchedule === false || profile.isVerified === false) ? (
             <p className="flex-1 text-center text-sm font-semibold text-amber-700 self-center">Aún no tiene agenda abierta</p>
-          ) : (
+          ) : canBook && (
             <button
               onClick={() => navigate(`/agendar/${profile?.id || doctorId}`)}
               className="flex-1 bg-[#0F766E] text-white py-3 rounded-2xl font-bold flex items-center justify-center gap-2"

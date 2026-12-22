@@ -32,7 +32,7 @@ export const PATIENT_SECTIONS = [
     key: 'directorio',
     label: 'Médicos',
     path: '/directorio',
-    match: (p) => starts(p, '/directorio', '/doctor', '/buscar', '/clinicas')
+    match: (p) => starts(p, '/directorio', '/doctor', '/dr', '/buscar', '/clinicas')
   },
   {
     key: 'cuenta',

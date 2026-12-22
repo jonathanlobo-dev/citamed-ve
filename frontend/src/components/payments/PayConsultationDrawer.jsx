@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import SideDrawer from '../common/SideDrawer/SideDrawer';
 import paymentService from '../../services/paymentService';
+import toast from 'react-hot-toast';
 
 // Formato de fecha con hora en zona horaria Caracas (para marcas de tiempo)
 function formatDateTimeCaracas(isoString) {
@@ -212,7 +213,7 @@ export default function PayConsultationDrawer({
       window.URL.revokeObjectURL(url);
     } catch (err) {
       console.error('Error al descargar el recibo:', err);
-      alert('No se pudo descargar el recibo. Por favor intenta de nuevo.');
+      toast.error('No se pudo descargar el recibo. Por favor intenta de nuevo.');
     } finally {
       setDownloadingPdf(false);
     }

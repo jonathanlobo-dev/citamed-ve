@@ -7,7 +7,8 @@
  * guardado automático y panel lateral para antecedentes e historia.
  */
 
-import { toDecimalInput } from '../../utils/decimalInput';
+import { toVitalInput, splitVitals } from '../../utils/decimalInput';
+import ReasonDrawer from '../../components/clinical/ReasonDrawer';
 import NotificationsBell from '../../components/common/NotificationsBell';
 import { NO_DIAGNOSIS_OPTIONS, noDiagnosisText } from '../../utils/noDiagnosis';
 import { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback } from 'react';
@@ -207,6 +208,8 @@ export default function EspacioClinicoPage() {
   const [saveStatus, setSaveStatus] = useState('saved'); // 'saved', 'saving', 'offline', 'error'
   const [saveErrorMessage, setSaveErrorMessage] = useState('');
   const lastSavedPayloadRef = useRef('');
+  // Signos que ya están en el servidor: si uno queda fuera de rango, se reenvía el guardado
+  const savedVitalsRef = useRef({});
   const autoSaveTimerRef = useRef(null);
   const pendingSaveRef = useRef(null);
 
@@ -216,6 +219,7 @@ export default function EspacioClinicoPage() {
   // Estados para SideDrawers
   const [drawerFullRecord, setDrawerFullRecord] = useState(false);
   const [drawerAddAllergy, setDrawerAddAllergy] = useState(false);
+  const [voidDocId, setVoidDocId] = useState(null);
   const [drawerAddCondition, setDrawerAddCondition] = useState(false);
   const [drawerPastConsultation, setDrawerPastConsultation] = useState(null);
   const [drawerLabOrder, setDrawerLabOrder] = useState(false);
@@ -548,6 +552,7 @@ export default function EspacioClinicoPage() {
           }
 
           // Cargar signos vitales existentes
+          savedVitalsRef.current = apt.vitalSigns || {};
           if (apt.vitalSigns && typeof apt.vitalSigns === 'object') {
             setVitalSigns((prev) => ({ ...prev, ...apt.vitalSigns }));
           }
@@ -699,7 +704,7 @@ export default function EspacioClinicoPage() {
       const newApt = res.appointment;
       const payload = { soapNote, vitalSigns, physicalExam, doctorNotes };
       try {
-        await appointmentService.saveClinicalNote(newApt.id, payload);
+        await appointmentService.saveClinicalNote(newApt.id, { ...payload, vitalSigns: splitVitals(vitalSigns).vitalSigns });
       } catch (errSave) {
         // Si el servidor no guardó la nota, queda como borrador local de la cita
         // para que la página de la consulta ofrezca restaurarla
@@ -863,7 +868,12 @@ export default function EspacioClinicoPage() {
         // Ignorar
       }
 
-      const payloadStr = JSON.stringify(payload);
+      // Un signo fuera de rango no frena el resto de la nota: se marca el campo y no se envía
+      const { vitalSigns: safeVitals, errors: invalidVitals } = splitVitals(payload.vitalSigns, savedVitalsRef.current);
+      setVitalErrors(invalidVitals);
+      const serverPayload = { ...payload, vitalSigns: safeVitals };
+
+      const payloadStr = JSON.stringify(serverPayload);
       if (payloadStr === lastSavedPayloadRef.current) {
         return; // Sin cambios para el servidor
       }
@@ -882,10 +892,10 @@ export default function EspacioClinicoPage() {
       setSaveErrorMessage('');
 
       try {
-        await appointmentService.saveClinicalNote(appointment.id, payload);
+        await appointmentService.saveClinicalNote(appointment.id, serverPayload);
         lastSavedPayloadRef.current = payloadStr;
+        savedVitalsRef.current = safeVitals;
         setSaveStatus('saved');
-        setVitalErrors({});
       } catch (err) {
         console.error('[EspacioClinico] Error en guardado automático:', err);
         if (!navigator.onLine || err.message?.includes('Network')) {
@@ -901,7 +911,7 @@ export default function EspacioClinicoPage() {
             err.response.data.errors.forEach((e) => {
               errMap[e.field] = e.message;
             });
-            setVitalErrors(errMap);
+            setVitalErrors({ ...invalidVitals, ...errMap });
           }
         }
       }
@@ -1605,15 +1615,14 @@ export default function EspacioClinicoPage() {
   };
 
   // Anular documento médico
-  const handleVoidDoc = async (docId) => {
-    const reason = window.prompt('Indica el motivo de la anulación del documento:');
-    if (!reason || !reason.trim()) return;
-
+  const handleVoidDoc = async (reason) => {
+    const docId = voidDocId;
     try {
-      await medicalDocumentService.void(docId, reason.trim());
+      await medicalDocumentService.void(docId, reason);
       setDocuments((prev) =>
-        prev.map((d) => (d.id === docId ? { ...d, status: 'voided', voidReason: reason.trim() } : d))
+        prev.map((d) => (d.id === docId ? { ...d, status: 'voided', voidReason: reason } : d))
       );
+      setVoidDocId(null);
       toast.success('Documento anulado.');
     } catch (err) {
       console.error('Error anulando documento:', err);
@@ -1883,6 +1892,13 @@ export default function EspacioClinicoPage() {
       toast.error('Debes identificar al paciente para finalizar y registrar la consulta');
       return;
     }
+    const { errors: invalidVitals } = splitVitals(vitalSigns);
+    if (Object.keys(invalidVitals).length > 0) {
+      setVitalErrors(invalidVitals);
+      setConfirmCompleteOpen(false);
+      toast.error('Corrige los signos vitales marcados en rojo antes de finalizar');
+      return;
+    }
     setCompleting(true);
     try {
       // 3.1 PUT /api/appointments/:id/complete
@@ -2024,6 +2040,12 @@ export default function EspacioClinicoPage() {
     : (`${patient.firstName || ''} ${patient.lastName || ''}`.trim() || 'Paciente sin nombre');
   const recordPatient = patientRecord?.patient || {};
   const allergiesList = patientRecord?.allergies || patientProfile?.allergies || [];
+  // Lo que se va a emitir al finalizar y sus choques con las alergias (se repiten en la confirmación)
+  const recipeToIssue = recipeItems.filter((i) => i.medication && i.medication.trim());
+  const recipeAllergyAlerts = recipeToIssue
+    .map((i) => ({ medication: i.medication, allergen: checkMedicationAllergy(i.medication, allergiesList)?.allergen }))
+    .filter((a) => a.allergen);
+
   const currentDocs = isDraftMode ? [] : documents.filter((d) => d.appointmentId === appointment?.id);
 
   return (
@@ -2391,7 +2413,7 @@ export default function EspacioClinicoPage() {
                       <strong>Temp:</strong> {latestSeriesVitals.temperature || '-'} °C
                     </p>
                     <span className="text-[10px] text-slate-400">
-                      Registrados el {latestSeriesVitals.date}
+                      Registrados el {ymdToDmy(latestSeriesVitals.date)}
                     </span>
                   </>
                 )}
@@ -2657,7 +2679,7 @@ export default function EspacioClinicoPage() {
                     inputMode="decimal"
                     value={vitalSigns.systolic}
                     onChange={(e) =>
-                      setVitalSigns((prev) => ({ ...prev, systolic: toDecimalInput(e.target.value) }))
+                      setVitalSigns((prev) => ({ ...prev, systolic: toVitalInput(e.target.value) }))
                     }
                     placeholder=""
                     className="ec-vital-input"
@@ -2685,7 +2707,7 @@ export default function EspacioClinicoPage() {
                     inputMode="decimal"
                     value={vitalSigns.diastolic}
                     onChange={(e) =>
-                      setVitalSigns((prev) => ({ ...prev, diastolic: toDecimalInput(e.target.value) }))
+                      setVitalSigns((prev) => ({ ...prev, diastolic: toVitalInput(e.target.value) }))
                     }
                     placeholder=""
                     className="ec-vital-input"
@@ -2710,7 +2732,7 @@ export default function EspacioClinicoPage() {
                     type="text"
                     inputMode="decimal"
                     value={vitalSigns.heartRate}
-                    onChange={(e) => setVitalSigns((prev) => ({ ...prev, heartRate: toDecimalInput(e.target.value) }))}
+                    onChange={(e) => setVitalSigns((prev) => ({ ...prev, heartRate: toVitalInput(e.target.value) }))}
                     placeholder=""
                     className="ec-vital-input"
                     readOnly={isReadOnly}
@@ -2735,7 +2757,7 @@ export default function EspacioClinicoPage() {
                     inputMode="decimal"
                     value={vitalSigns.respiratoryRate}
                     onChange={(e) =>
-                      setVitalSigns((prev) => ({ ...prev, respiratoryRate: toDecimalInput(e.target.value) }))
+                      setVitalSigns((prev) => ({ ...prev, respiratoryRate: toVitalInput(e.target.value) }))
                     }
                     placeholder=""
                     className="ec-vital-input"
@@ -2761,7 +2783,7 @@ export default function EspacioClinicoPage() {
                     inputMode="decimal"
                     step="0.1"
                     value={vitalSigns.temperature}
-                    onChange={(e) => setVitalSigns((prev) => ({ ...prev, temperature: toDecimalInput(e.target.value) }))}
+                    onChange={(e) => setVitalSigns((prev) => ({ ...prev, temperature: toVitalInput(e.target.value) }))}
                     placeholder=""
                     className="ec-vital-input"
                     readOnly={isReadOnly}
@@ -2786,7 +2808,7 @@ export default function EspacioClinicoPage() {
                     inputMode="decimal"
                     value={vitalSigns.oxygenSaturation}
                     onChange={(e) =>
-                      setVitalSigns((prev) => ({ ...prev, oxygenSaturation: toDecimalInput(e.target.value) }))
+                      setVitalSigns((prev) => ({ ...prev, oxygenSaturation: toVitalInput(e.target.value) }))
                     }
                     placeholder=""
                     className="ec-vital-input"
@@ -2808,11 +2830,14 @@ export default function EspacioClinicoPage() {
                     inputMode="decimal"
                     step="0.1"
                     value={vitalSigns.weightKg}
-                    onChange={(e) => setVitalSigns((prev) => ({ ...prev, weightKg: toDecimalInput(e.target.value) }))}
+                    onChange={(e) => setVitalSigns((prev) => ({ ...prev, weightKg: toVitalInput(e.target.value) }))}
                     placeholder=""
                     className="ec-vital-input"
                     readOnly={isReadOnly}
                   />
+                  {vitalErrors.weightKg && (
+                    <span className="text-[10px] text-red-600 mt-1">{vitalErrors.weightKg}</span>
+                  )}
                 </div>
 
                 {/* Talla */}
@@ -2825,11 +2850,14 @@ export default function EspacioClinicoPage() {
                     type="text"
                     inputMode="decimal"
                     value={vitalSigns.heightCm}
-                    onChange={(e) => setVitalSigns((prev) => ({ ...prev, heightCm: toDecimalInput(e.target.value) }))}
+                    onChange={(e) => setVitalSigns((prev) => ({ ...prev, heightCm: toVitalInput(e.target.value) }))}
                     placeholder=""
                     className="ec-vital-input"
                     readOnly={isReadOnly}
                   />
+                  {vitalErrors.heightCm && (
+                    <span className="text-[10px] text-red-600 mt-1">{vitalErrors.heightCm}</span>
+                  )}
                 </div>
 
                 {/* Glucemia */}
@@ -2842,11 +2870,14 @@ export default function EspacioClinicoPage() {
                     type="text"
                     inputMode="decimal"
                     value={vitalSigns.glucose}
-                    onChange={(e) => setVitalSigns((prev) => ({ ...prev, glucose: toDecimalInput(e.target.value) }))}
+                    onChange={(e) => setVitalSigns((prev) => ({ ...prev, glucose: toVitalInput(e.target.value) }))}
                     placeholder=""
                     className="ec-vital-input"
                     readOnly={isReadOnly}
                   />
+                  {vitalErrors.glucose && (
+                    <span className="text-[10px] text-red-600 mt-1">{vitalErrors.glucose}</span>
+                  )}
                 </div>
               </div>
             </div>
@@ -3619,7 +3650,7 @@ export default function EspacioClinicoPage() {
                         {!isVoided && (
                           <button
                             type="button"
-                            onClick={() => handleVoidDoc(doc.id)}
+                            onClick={() => setVoidDocId(doc.id)}
                             className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition"
                             title="Anular documento"
                           >
@@ -3773,7 +3804,7 @@ export default function EspacioClinicoPage() {
       {/* DIÁLOGO CORTO DE CONFIRMACIÓN PARA FINALIZAR CONSULTA */}
       {confirmCompleteOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-xl shadow-xl max-w-sm w-full p-5 text-center">
+          <div className="bg-white rounded-xl shadow-xl max-w-sm w-full max-h-[90vh] overflow-y-auto p-5 text-center">
             <h3 className="text-base font-bold text-slate-900 mb-2">¿Finalizar consulta médica?</h3>
             <p className="text-xs text-slate-600 mb-3">
               Se registrarán la nota SOAP, signos vitales y examen físico. La consulta pasará a estado completado.
@@ -3814,6 +3845,28 @@ export default function EspacioClinicoPage() {
                 )}
               </fieldset>
             )}
+            {recipeToIssue.length > 0 && (
+              <div className="p-2.5 mb-4 bg-slate-50 border border-slate-200 rounded-lg text-left text-xs text-slate-800">
+                <p className="font-semibold mb-1">Se va a emitir un récipe con:</p>
+                <ul className="list-disc pl-4 space-y-0.5">
+                  {recipeToIssue.map((item, i) => (
+                    <li key={i}>{[item.medication, item.dose].filter(Boolean).join(' ')}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {recipeAllergyAlerts.length > 0 && (
+              <div role="alert" className="p-2.5 mb-4 bg-red-50 border border-red-300 rounded-lg text-left text-xs text-red-800 flex items-start gap-2">
+                <ShieldAlert className="w-4 h-4 text-red-600 flex-shrink-0 mt-0.5" />
+                <span>
+                  {recipeAllergyAlerts.map((a, i) => (
+                    <span key={i} className="block">
+                      <strong>{a.medication}</strong>: el paciente tiene alergia registrada a <strong>{a.allergen}</strong>.
+                    </span>
+                  ))}
+                </span>
+              </div>
+            )}
             {aiAppliedToRecipe && (
               <div className="p-2.5 mb-4 bg-amber-50 border border-amber-200 rounded-lg text-left text-xs text-amber-900 flex items-start gap-2">
                 <AlertCircle className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
@@ -3851,6 +3904,16 @@ export default function EspacioClinicoPage() {
       )}
 
       {/* 4. SIDEDRAWERS DEL ESPACIO CLÍNICO */}
+
+      <ReasonDrawer
+        open={voidDocId !== null}
+        title="Anular documento"
+        description="El documento deja de ser válido y al verificarlo aparecerá como anulado. No se puede deshacer."
+        confirmLabel="Anular documento"
+        required
+        onConfirm={handleVoidDoc}
+        onClose={() => setVoidDocId(null)}
+      />
 
       {/* SideDrawer: Historia Clínica Completa del Paciente */}
       <SideDrawer

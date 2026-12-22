@@ -27,6 +27,7 @@ import { FEATURES } from '../../config/features';
 import { SCHEDULE_PARTS, partOfTime } from '../../config/scheduleBlocks';
 import { shareRecipe, prefetchRecipePdf } from '../../utils/shareRecipe';
 import SideDrawer from '../../components/common/SideDrawer/SideDrawer';
+import ReasonDrawer from '../../components/clinical/ReasonDrawer';
 import toast from 'react-hot-toast';
 import { useAuth } from '../../context/AuthContext';
 import { appointmentStatusLabel, shortTime, ymdToDmy, formatTime12, addDaysYmd, longDayYmd } from '../../utils/appointmentLabels';
@@ -428,13 +429,16 @@ function DoctorAgendaPage() {
     }
   };
 
-  // Manejo de Rechazo / Cancelación de Cita
-  const handleCancelAppointment = async (id) => {
-    const reason = window.prompt('Indica el motivo de la cancelación o rechazo:');
-    if (reason === null) return;
+  // Manejo de Rechazo / Cancelación de Cita: el motivo se pide en un panel (cancelar no cierra el detalle)
+  const [cancelAptId, setCancelAptId] = useState(null);
+  const handleCancelAppointment = async (reason) => {
+    const id = cancelAptId;
     try {
-      await appointmentService.cancel(id, reason.trim() || 'Cancelada por el consultorio médico');
+      await appointmentService.cancel(id, reason || 'Cancelada por el consultorio médico');
       toast.success('Cita cancelada y turno liberado');
+      setCancelAptId(null);
+      // Después de cerrar el panel de motivo: si ambos se cierran a la vez, la página queda sin desplazamiento
+      setTimeout(() => setDrawerAppointment((current) => (current?.id === id ? null : current)), 0);
       fetchAppointments();
     } catch (err) {
       console.error('Error cancelling appointment:', err);
@@ -1094,7 +1098,7 @@ function DoctorAgendaPage() {
                                   </button>
                                   <button
                                     type="button"
-                                    onClick={() => handleCancelAppointment(apt.id)}
+                                    onClick={() => setCancelAptId(apt.id)}
                                     className="px-3 py-2 border border-red-200 text-red-600 hover:bg-red-50 text-sm font-medium rounded-lg transition flex items-center gap-1"
                                   >
                                     <X className="w-4 h-4" />
@@ -1117,15 +1121,17 @@ function DoctorAgendaPage() {
                                           Atender
                                         </button>
                                       )}
-                                      <button
-                                        type="button"
-                                        onClick={() => navigate(`/medico/consulta/${apt.id}`)}
-                                        className="px-3 py-2 bg-green-50 text-green-700 hover:bg-green-100 border border-green-200 text-sm font-semibold rounded-lg transition flex items-center gap-1.5"
-                                        title="Completar consulta en el Espacio Clínico"
-                                      >
-                                        <CheckCircle className="w-4 h-4" />
-                                        Completar
-                                      </button>
+                                      {!isAptToday && (
+                                        <button
+                                          type="button"
+                                          onClick={() => navigate(`/medico/consulta/${apt.id}`)}
+                                          className="px-3 py-2 bg-green-50 text-green-700 hover:bg-green-100 border border-green-200 text-sm font-semibold rounded-lg transition flex items-center gap-1.5"
+                                          title="Completar consulta en el Espacio Clínico"
+                                        >
+                                          <CheckCircle className="w-4 h-4" />
+                                          Completar
+                                        </button>
+                                      )}
                                     </>
                                   )}
                                   {isConfirmed && <button
@@ -1138,7 +1144,7 @@ function DoctorAgendaPage() {
                                   </button>}
                                   <button
                                     type="button"
-                                    onClick={() => handleCancelAppointment(apt.id)}
+                                    onClick={() => setCancelAptId(apt.id)}
                                     className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition"
                                     title="Cancelar cita"
                                   >
@@ -1234,9 +1240,9 @@ function DoctorAgendaPage() {
                               onClick={() => setDrawerAppointment(apt)}
                               className={`p-2 rounded-lg border text-xs cursor-pointer transition hover:scale-[1.02] ${WEEK_STATUS_CLS[apt.status] || WEEK_STATUS_CLS.cancelled}`}
                             >
-                              <div className="flex items-center justify-between font-bold mb-1">
-                                <span>{shortTime(apt.appointmentTime)}</span>
-                                <span className="text-[10px]">
+                              <div className="font-bold mb-1">
+                                <span className="block">{shortTime(apt.appointmentTime)}</span>
+                                <span className="block text-[10px] truncate">
                                   {appointmentStatusLabel(apt.status)}
                                 </span>
                               </div>
@@ -1311,7 +1317,15 @@ function DoctorAgendaPage() {
                           )}
                         </div>
 
-                        <div className="space-y-1 mt-1 overflow-hidden">
+                        {dayApts.length > 0 && (
+                          <span
+                            className="sm:hidden self-center mb-1 min-w-5 h-5 px-1 rounded-full bg-[#0F766E] text-white text-[11px] font-bold flex items-center justify-center"
+                            aria-label={dayApts.length === 1 ? '1 cita' : `${dayApts.length} citas`}
+                          >
+                            {dayApts.length}
+                          </span>
+                        )}
+                        <div className="hidden sm:block space-y-1 mt-1 overflow-hidden">
                           {dayApts.slice(0, 2).map((apt) => (
                             <div
                               key={apt.id}
@@ -1624,7 +1638,7 @@ function DoctorAgendaPage() {
                   </button>
                   <button
                     type="button"
-                    onClick={async () => { await handleCancelAppointment(drawerAppointment.id); setDrawerAppointment(null); }}
+                    onClick={() => setCancelAptId(drawerAppointment.id)}
                     className="py-2.5 px-4 border border-red-200 text-red-600 hover:bg-red-50 font-medium rounded-xl transition flex items-center justify-center gap-2 text-sm"
                   >
                     <X className="w-4 h-4" /> Rechazar
@@ -1657,6 +1671,15 @@ function DoctorAgendaPage() {
           </div>
         )}
       </SideDrawer>
+
+      <ReasonDrawer
+        open={cancelAptId !== null}
+        title="Rechazar o cancelar la cita"
+        description="La cita queda cancelada, el horario se libera y el paciente recibe el aviso con tu motivo."
+        confirmLabel="Cancelar la cita"
+        onConfirm={handleCancelAppointment}
+        onClose={() => setCancelAptId(null)}
+      />
     </div>
   );
 }

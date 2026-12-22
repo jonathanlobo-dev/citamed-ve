@@ -52,6 +52,8 @@ import toast from 'react-hot-toast';
 import Navbar from '../../components/common/Navbar/Navbar';
 import usePlanLimits from '../../hooks/usePlanLimits';
 import SignatureSealCard from '../../components/doctor/SignatureSealCard';
+import doctorService from '../../services/doctorService';
+import { formatTime12 } from '../../utils/appointmentLabels';
 import useDoctorProfile from '../../hooks/useDoctorProfile';
 import specialtiesService from '../../services/specialtiesService';
 import { PUBLIC_THEMES } from '../../config/publicThemes';
@@ -1268,15 +1270,35 @@ const DoctorProfileEditPage = () => {
     completeness: completeness?.percentage || 0
   };
 
-  // Lo que falta del perfil, con lo que suma cada cosa (mismo peso que el servidor:
-  // los datos obligatorios valen 2 y los opcionales 1, sobre 24)
+  // Lo que falta del perfil lo calcula el servidor, con lo que suma cada cosa (total 100).
+  // La foto no cuenta en el porcentaje, pero se sigue pidiendo.
+  const editBasic = () => setEditingSection('basic');
+  const todoActions = {
+    bio: { icon: FileText, action: 'Escribir', onClick: editBasic },
+    experienceYears: { icon: Award, action: 'Agregar', onClick: editBasic },
+    fee: { icon: DollarSign, action: 'Agregar', onClick: editBasic },
+    languages: { icon: User, action: 'Agregar', onClick: editBasic },
+    specialty: { icon: Stethoscope, action: 'Agregar', onClick: () => setEditingSection('specialties') },
+    education: { icon: GraduationCap, action: 'Agregar', onClick: () => setEditingSection('education') },
+    experience: { icon: Briefcase, action: 'Agregar', onClick: () => setEditingSection('experience') },
+    location: { icon: MapPin, action: 'Agregar', onClick: () => setEditingSection('location') },
+    schedule: { icon: Calendar, action: 'Configurar', onClick: () => navigate('/medico/agenda?tab=availability') }
+  };
   const profileTodo = [
-    !profile?.profilePhoto && { key: 'photo', icon: User, label: 'Foto de perfil', gain: 4, action: 'Subir', onClick: handlePhotoClick },
-    !profile?.bio && { key: 'bio', icon: FileText, label: 'Biografía', gain: 8, action: 'Escribir', onClick: () => setEditingSection('basic') },
-    !profile?.city && { key: 'city', icon: MapPin, label: 'Dirección del consultorio', gain: 8, action: 'Agregar', onClick: () => setEditingSection('location') },
-    !profile?.experienceYears && { key: 'exp', icon: Award, label: 'Años de experiencia', gain: 8, action: 'Agregar', onClick: () => setEditingSection('basic') },
-    !profile?.consultationFee && { key: 'fee', icon: DollarSign, label: 'Precio de la consulta', gain: 8, action: 'Agregar', onClick: () => setEditingSection('basic') }
-  ].filter(Boolean);
+    ...(profile?.profilePhoto ? [] : [{ key: 'photo', icon: User, label: 'Foto de perfil', action: 'Subir', onClick: handlePhotoClick }]),
+    ...(completeness?.missingItems || []).map((item) => ({ ...item, ...todoActions[item.key] }))
+  ].filter((item) => item.onClick);
+
+  const scheduleRows = (profile?.availability || []).filter((a) => a.isActive !== false);
+  const weekSchedule = [1, 2, 3, 4, 5, 6, 0]
+    .map((day) => ({
+      day,
+      blocks: scheduleRows
+        .filter((a) => a.dayOfWeek === day)
+        .sort((a, b) => String(a.startTime).localeCompare(String(b.startTime)))
+        .map((a) => `${formatTime12(a.startTime)} a ${formatTime12(a.endTime)}`)
+    }))
+    .filter((d) => d.blocks.length > 0);
 
   return (
     <div className="min-h-screen bg-[#F2F6F8]">
@@ -1347,7 +1369,7 @@ const DoctorProfileEditPage = () => {
             </span>
             <div className="flex-1 min-w-0">
               <p className="font-bold text-[#0B2D4A]">{label}</p>
-              <p className="text-sm text-slate-500">+{gain} %</p>
+              {gain && <p className="text-sm text-slate-500">+{gain} %</p>}
             </div>
             <button type="button" onClick={onClick} className="rounded-full bg-[#0F766E] px-4 py-1.5 text-sm font-bold text-white hover:bg-[#0B5F59]">
               {action}
@@ -1650,6 +1672,16 @@ const DoctorProfileEditPage = () => {
           {activeTab === 'schedule' && (
             <div className="bg-white rounded-2xl p-8 shadow-sm border border-gray-100">
               <SectionHeader icon={Calendar} title="Horarios de Atención" color="green" onEdit={() => navigate('/medico/agenda?tab=availability')} />
+              {weekSchedule.length > 0 ? (
+                <ul className="divide-y divide-gray-100">
+                  {weekSchedule.map(({ day, blocks }) => (
+                    <li key={day} className="py-3 flex flex-wrap items-baseline justify-between gap-2">
+                      <span className="font-bold text-gray-900">{doctorService.getDayName(day)}</span>
+                      <span className="text-gray-600 text-right">{blocks.join(' · ')}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
               <div className="text-center py-12">
                 <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-gray-100 flex items-center justify-center">
                   <Calendar className="w-10 h-10 text-gray-400" />
@@ -1666,6 +1698,7 @@ const DoctorProfileEditPage = () => {
                   Configurar Horarios
                 </button>
               </div>
+              )}
             </div>
           )}
 

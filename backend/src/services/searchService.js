@@ -57,12 +57,14 @@ const addScheduleAndContact = async (rows) => {
   if (!rows || rows.length === 0) return rows || [];
   const profileIds = rows.map((r) => Number(r.doctor_profile_id)).filter(Number.isInteger);
   const doctorProfileService = require('./doctorProfileService');
-  const [withSchedule, profiles] = await Promise.all([
+  const [withSchedule, profiles, blocked] = await Promise.all([
     doctorProfileService.getProfileIdsWithSchedule(profileIds),
-    DoctorProfile.findAll({ where: { id: profileIds }, attributes: ['id', 'whatsappNumber'], raw: true })
+    DoctorProfile.findAll({ where: { id: profileIds }, attributes: ['id', 'whatsappNumber'], raw: true }),
+    require('./subscriptionService').getBlockedUserIds(rows.map((r) => r.doctor_id))
   ]);
   const wa = new Map(profiles.map((p) => [Number(p.id), p.whatsappNumber || null]));
-  return withHasSchedule(rows, withSchedule).map((r) => ({ ...r, whatsappNumber: wa.get(Number(r.doctor_profile_id)) || null }));
+  // acceptsBookings: solo el sí o no, nunca el estado del plan
+  return withHasSchedule(rows, withSchedule).map((r) => ({ ...r, acceptsBookings: !blocked.has(Number(r.doctor_id)), whatsappNumber: wa.get(Number(r.doctor_profile_id)) || null }));
 };
 
 const searchDoctors = async (filters = {}) => {

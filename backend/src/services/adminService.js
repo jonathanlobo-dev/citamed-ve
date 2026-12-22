@@ -23,6 +23,20 @@ const auditService = require('./auditService');
 const platformSettingsService = require('./platformSettingsService');
 const secretCrypto = require('../utils/secretCrypto');
 
+// Nombre completo (en los dos órdenes), MPPS y cédula del médico. El término va como parámetro de Sequelize.
+async function fullNameAndCredentialMatches(term) {
+  const like = `%${term}%`;
+  const column = (name) => sequelize.col(`User.${name}`);
+  const byName = [['firstName', 'lastName'], ['lastName', 'firstName']].map(([a, b]) =>
+    sequelize.where(sequelize.fn('concat_ws', ' ', column(a), column(b)), { [Op.iLike]: like }));
+  const profiles = await DoctorProfile.findAll({
+    where: { [Op.or]: [{ mppsNumber: { [Op.iLike]: like } }, { cedulaNumber: { [Op.iLike]: like } }] },
+    attributes: ['userId'],
+    raw: true
+  });
+  return profiles.length ? [...byName, { id: { [Op.in]: profiles.map((p) => p.userId) } }] : byName;
+}
+
 class AdminService {
   /**
    * Obtiene métricas y resumen general de la plataforma
@@ -46,7 +60,7 @@ class AdminService {
     });
 
     let totalUsers = 0;
-    const roleMap = { patient: 0, doctor: 0, admin: 0, provider: 0 };
+    const roleMap = { patient: 0, doctor: 0, admin: 0, provider: 0, assistant: 0 };
     userRoleCounts.forEach(r => {
       const count = parseInt(r.count, 10);
       totalUsers += count;
@@ -67,7 +81,8 @@ class AdminService {
       patients: roleMap.patient,
       doctors: roleMap.doctor,
       admins: roleMap.admin,
-      providers: roleMap.provider
+      providers: roleMap.provider,
+      assistants: roleMap.assistant
     };
 
     // 2. Médicos (activos, suspendidos, en directorio, verificación)
@@ -197,6 +212,13 @@ class AdminService {
         where: { id: { [Op.in]: docUserIds } },
         attributes: ['id', 'firstName', 'lastName']
       });
+      const docProfiles = await DoctorProfile.findAll({
+        where: { userId: { [Op.in]: docUserIds } },
+        attributes: ['userId'],
+        include: [{ model: Specialty, as: 'specialty', attributes: ['name'], required: false }]
+      });
+      const specialtyMap = {};
+      docProfiles.forEach(p => { specialtyMap[p.userId] = p.specialty?.name || null; });
       const docUserMap = {};
       docUsers.forEach(u => {
         docUserMap[u.id] = `${u.firstName || ''} ${u.lastName || ''}`.trim();
@@ -204,6 +226,7 @@ class AdminService {
       topDoctors = topDoctorRows.map(r => ({
         doctorId: r.userId,
         name: docUserMap[r.userId] || `Médico #${r.userId}`,
+        specialty: specialtyMap[r.userId] || null,
         count: parseInt(r.count, 10)
       }));
     }
@@ -239,7 +262,7 @@ class AdminService {
     const where = {};
     if (role) {
       // Un rol fuera del ENUM haría fallar la consulta con un 500
-      if (!['patient', 'doctor', 'admin', 'provider'].includes(role)) {
+      if (!['patient', 'doctor', 'admin', 'provider', 'assistant'].includes(role)) {
         const err = new Error('Rol no válido');
         err.status = 400;
         throw err;
@@ -258,7 +281,8 @@ class AdminService {
         { firstName: { [Op.iLike]: term } },
         { lastName: { [Op.iLike]: term } },
         { email: { [Op.iLike]: term } },
-        { '$patientProfile.identificationNumber$': { [Op.iLike]: term } }
+        { '$patientProfile.identificationNumber$': { [Op.iLike]: term } },
+        ...(await fullNameAndCredentialMatches(search.trim()))
       ];
     }
 
@@ -369,7 +393,12 @@ class AdminService {
         })
       ]);
 
+      const verificationRequests = docProfile
+        ? await VerificationRequest.count({ where: { doctorProfileId: docProfile.id, status: { [Op.in]: ['submitted', 'in_review', 'on_hold'] } } })
+        : 0;
+
       userData.DoctorProfile = {
+        hasVerificationRequest: verificationRequests > 0, // solo solicitudes abiertas
         mppsNumber: docProfile?.mppsNumber || null,
         colegioMedicoNumber: docProfile?.colegioMedicoNumber || null,
         verificationStatus: docProfile?.verificationStatus || 'unverified',
@@ -489,12 +518,13 @@ class AdminService {
     const profileWhere = {};
     if (verification) {
       // Un valor fuera del ENUM haría fallar la consulta con un 500
-      if (!['unverified', 'pending', 'approved', 'rejected', 'documents_incomplete'].includes(verification)) {
+      if (!['unverified', 'pending', 'approved', 'rejected', 'documents_incomplete', 'to_review'].includes(verification)) {
         const err = new Error('Estado de verificación no válido');
         err.status = 400;
         throw err;
       }
-      profileWhere.verificationStatus = verification;
+      // "Por revisar" = enviados a revisión o con documentos incompletos (la cifra del resumen)
+      profileWhere.verificationStatus = verification === 'to_review' ? { [Op.in]: ['pending', 'documents_incomplete'] } : verification;
     }
 
     if (search && search.trim()) {
@@ -504,7 +534,8 @@ class AdminService {
         { lastName: { [Op.iLike]: term } },
         { email: { [Op.iLike]: term } },
         { '$doctorProfile.specialty.name$': { [Op.iLike]: term } },
-        { '$doctorProfile.city$': { [Op.iLike]: term } }
+        { '$doctorProfile.city$': { [Op.iLike]: term } },
+        ...(await fullNameAndCredentialMatches(search.trim()))
       ];
     }
 

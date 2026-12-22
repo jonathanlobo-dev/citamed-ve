@@ -22,6 +22,7 @@ describe('qué sección es cada ruta', () => {
     ['/doctor/12', 'directorio'],
     ['/buscar', 'directorio'],
     ['/clinicas/4', 'directorio'],
+    ['/dr/ana', 'directorio'],
     ['/cuenta', 'cuenta'],
     ['/paciente/perfil', 'cuenta'],
     ['/paciente/perfil/editar', 'cuenta'],
@@ -33,7 +34,7 @@ describe('qué sección es cada ruta', () => {
     expect(patientSectionFor(path)?.key).toBe(key);
   });
 
-  test.each(['/', '/login', '/registro', '/medico/dashboard', '/admin', '/dr/ana', '/cita/abc', '/verificar/email', '/terminos', '/doctor-algo', '/dashboardx'])(
+  test.each(['/', '/login', '/registro', '/medico/dashboard', '/admin', '/cita/abc', '/verificar/email', '/terminos', '/doctor-algo', '/dashboardx'])(
     '%s no es del paciente: la barra no sale',
     (path) => {
       expect(patientSectionFor(path)).toBeNull();

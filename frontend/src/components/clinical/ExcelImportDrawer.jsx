@@ -232,7 +232,7 @@ export default function ExcelImportDrawer({
       open={open}
       onClose={handleClose}
       title="Importar Pacientes desde Excel"
-      subtitle="Carga masiva de pacientes al directorio médico de CitaMed"
+      subtitle="Carga masiva de pacientes a tu lista de pacientes en CitaMed"
       size="lg"
     >
       <div className="space-y-5 text-xs text-slate-700">
@@ -244,7 +244,7 @@ export default function ExcelImportDrawer({
           </div>
           <p className="text-emerald-800 text-[11px] leading-relaxed">
             Sube un archivo Excel (.xlsx) o CSV con el listado de tus pacientes.
-            Si el paciente ya está registrado en CitaMed (por cédula), se vinculará a tu directorio médico;
+            Si el paciente ya está registrado en CitaMed (por cédula), se agregará a tu lista de pacientes;
             si es nuevo, se creará su ficha médica para que puedas atenderlo de inmediato.
           </p>
         </div>

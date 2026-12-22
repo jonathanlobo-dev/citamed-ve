@@ -22,7 +22,7 @@ import Button from '../common/Button/button';
 
 const severityOptions = [
   { value: '', label: 'Todas las severidades' },
-  { value: 'info', label: 'Info', color: 'blue' },
+  { value: 'info', label: 'Información', color: 'blue' },
   { value: 'warning', label: 'Advertencia', color: 'yellow' },
   { value: 'error', label: 'Error', color: 'red' },
   { value: 'critical', label: 'Crítico', color: 'purple' }
@@ -60,7 +60,7 @@ const AuditFilters = ({
 
   // Sincronizar con filtros externos
   useEffect(() => {
-    setLocalFilters(prev => ({ ...prev, ...filters }));
+    setLocalFilters(prev => ({ ...Object.fromEntries(Object.keys(prev).map((k) => [k, ''])), ...filters }));
   }, [filters]);
 
   const handleInputChange = (field, value) => {
@@ -108,7 +108,7 @@ const AuditFilters = ({
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
             <input
               type="text"
-              placeholder="Buscar en logs..."
+              placeholder="Buscar por correo, nombre o acción..."
               value={localFilters.search}
               onChange={(e) => handleInputChange('search', e.target.value)}
               onKeyPress={handleKeyPress}

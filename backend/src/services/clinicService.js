@@ -130,7 +130,9 @@ class ClinicService {
                   include: [{
                     model: DoctorProfile,
                     as: 'doctorProfile',
-                    attributes: ['id', 'profilePhoto', 'specialty']
+                    // specialty es una relación, no una columna (pedirla como columna daba error 500)
+                    attributes: ['id', 'profilePhoto', 'averageRating'],
+                    include: [{ model: Specialty, as: 'specialty', attributes: ['id', 'name'] }]
                   }]
                 }
               ]

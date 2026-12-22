@@ -356,8 +356,11 @@ const waitingRoomHandler = (socket, nsp) => {
   socket.on('disconnect', (reason) => {
     console.log(`[WaitingRoom] User ${userId} disconnected: ${reason}`);
 
-    // Si es doctor, marcar como offline y avisar a pacientes en queue-public
-    if (userRole === 'doctor' && onlineDoctors.has(userId)) {
+    // Si es doctor, marcar como offline y avisar a pacientes en queue-public. Solo cuando no queda
+    // otra conexión suya (otra pestaña o equipo, o la nueva que entró antes de que cayera esta).
+    // socket.io ya sacó a este socket de sus salas cuando llega 'disconnect'.
+    const stillConnected = (nsp.adapter?.rooms?.get(`doctor:${userId}`)?.size || 0) > 0;
+    if (userRole === 'doctor' && !stillConnected && onlineDoctors.has(userId)) {
       onlineDoctors.delete(userId);
       doctorPresence.setOffline(userId);
       const publicRoom = `queue-public:${userId}`;

@@ -139,6 +139,11 @@
   background: #ffffff;
 }
 
+/* Sección suelta (documento no encontrado): sin esto el texto queda pegado al borde */
+.verificar-doc-card > .verificar-doc-section {
+  padding: 1.25rem 1.75rem 1.5rem;
+}
+
 .verificar-type-tag {
   font-size: 0.6875rem;
   font-weight: 700;

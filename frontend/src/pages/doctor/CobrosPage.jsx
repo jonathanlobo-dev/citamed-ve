@@ -3,6 +3,7 @@
  * M05 / Semana 8 - Página principal de cobros del médico (/medico/cobros) (B2)
  */
 
+import toast from 'react-hot-toast';
 import { confirmar } from '../../components/common/confirmar';
 import { useState, useEffect, useCallback } from 'react';
 import {
@@ -250,7 +251,7 @@ export default function CobrosPage() {
   // Rechazar pago reportado
   const handleConfirmReject = async (id) => {
     if (!rejectReason.trim() || rejectReason.trim().length < 5) {
-      alert('Debes indicar un motivo de rechazo (mínimo 5 caracteres).');
+      toast.error('Debes indicar un motivo de rechazo (mínimo 5 caracteres).');
       return;
     }
 
@@ -276,7 +277,7 @@ export default function CobrosPage() {
   // Anular pago aprobado
   const handleConfirmVoid = async (id) => {
     if (!voidReason.trim() || voidReason.trim().length < 5) {
-      alert('Debes indicar el motivo de anulación del recibo (mínimo 5 caracteres).');
+      toast.error('Debes indicar el motivo de anulación del recibo (mínimo 5 caracteres).');
       return;
     }
 
@@ -314,7 +315,7 @@ export default function CobrosPage() {
       window.URL.revokeObjectURL(url);
     } catch (err) {
       console.error('Error al descargar recibo:', err);
-      alert('No se pudo descargar el recibo en PDF.');
+      toast.error('No se pudo descargar el recibo en PDF.');
     } finally {
       setDownloadingId(null);
     }
@@ -845,7 +846,7 @@ export default function CobrosPage() {
 
                           {payment.reviewNote && (
                             <div className="p-2.5 bg-slate-50 rounded-xl text-xs text-slate-600 italic">
-                              Motivo: "{payment.reviewNote}"
+                              {payment.status === 'approved' ? 'Nota' : 'Motivo'}: "{payment.reviewNote}"
                             </div>
                           )}
 

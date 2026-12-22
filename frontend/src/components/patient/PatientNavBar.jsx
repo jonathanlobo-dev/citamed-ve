@@ -1,15 +1,17 @@
 /**
  * PatientNavBar.jsx - CitaMed
  * Barra de navegación del paciente, visible en todas sus páginas:
- *  - Arriba y fija, solo en computadora: Inicio, Mis citas, Mi historia, Directorio y Mi cuenta.
+ *  - Arriba y fija, solo en computadora y única barra: logo, las cinco secciones, buscador, campanita y Salir.
  *    En el teléfono no hay barra oscura arriba (diseño REV1, UX-10): la campanita va en el Navbar.
  *  - Abajo, solo en el teléfono: las mismas cinco opciones como pestañas.
  * La sección activa siempre queda marcada. "Inicio" pasa por goToHome: con sesión abierta lleva al panel.
  */
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Home, CalendarDays, FileText, Search, User } from 'lucide-react';
+import { Home, CalendarDays, FileText, Search, User, LogOut, Download } from 'lucide-react';
+import usePwaInstall from '../../hooks/usePwaInstall';
+import BrandLogo from '../common/BrandLogo';
 import { useAuth } from '../../context/AuthContext';
 import { goToHome } from '../../config/appUrl';
 import { PATIENT_SECTIONS, patientSectionFor, showPatientNav } from '../../config/patientNav';
@@ -24,7 +26,9 @@ const ICONS = {
 };
 
 export default function PatientNavBar() {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
+  const { canInstall, install } = usePwaInstall();
+  const [query, setQuery] = useState('');
   const location = useLocation();
   const navigate = useNavigate();
   const visible = showPatientNav(user, location.pathname);
@@ -46,6 +50,18 @@ export default function PatientNavBar() {
 
   const ActiveIcon = ICONS[active.key];
 
+  const search = (e) => {
+    e.preventDefault();
+    if (!query.trim()) return;
+    navigate(`/directorio?q=${encodeURIComponent(query.trim())}`);
+    setQuery('');
+  };
+
+  const salir = () => {
+    logout();
+    navigate('/login');
+  };
+
   return (
     <>
       <header className="hidden md:block sticky top-0 z-[60] h-12 bg-[#0B2D4A] text-white shadow-sm" data-testid="patient-nav-top">
@@ -55,6 +71,10 @@ export default function PatientNavBar() {
             <ActiveIcon className="w-4 h-4 text-slate-300" aria-hidden="true" />
             <span>{active.label}</span>
           </div>
+
+          <button type="button" onClick={() => goToHome(navigate)} aria-label="CitaMed, inicio" className="hidden md:block mr-2 lg:mr-4 shrink-0">
+            <BrandLogo variant="negativo" textClassName="text-lg" />
+          </button>
 
           {/* Escritorio: las cinco secciones */}
           <ul className="hidden md:flex items-center gap-1 h-full">
@@ -67,13 +87,13 @@ export default function PatientNavBar() {
                     type="button"
                     onClick={() => go(section)}
                     aria-current={isActive ? 'page' : undefined}
-                    className={`h-full px-4 flex items-center gap-2 text-sm font-medium border-b-2 transition-colors ${
+                    className={`h-full px-2 lg:px-3 flex items-center gap-2 text-sm font-medium border-b-2 whitespace-nowrap transition-colors ${
                       isActive
                         ? 'border-[#00BFA6] text-white font-bold'
                         : 'border-transparent text-slate-300 hover:text-white hover:bg-white/5'
                     }`}
                   >
-                    <Icon className="w-4 h-4" aria-hidden="true" />
+                    <Icon className="hidden lg:block w-4 h-4" aria-hidden="true" />
                     {section.label}
                   </button>
                 </li>
@@ -81,7 +101,32 @@ export default function PatientNavBar() {
             })}
           </ul>
 
-          <div className="ml-auto"><NotificationsBell tone="dark" /></div>
+          <div className="ml-auto flex items-center gap-1 lg:gap-2">
+            {/* En el directorio ya está su propio buscador */}
+            {!location.pathname.startsWith('/directorio') && (
+              <form onSubmit={search} role="search" className="relative hidden xl:block">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" aria-hidden="true" />
+                <input
+                  type="search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  aria-label="Buscar médicos, especialidades o ciudades"
+                  placeholder="Buscar médicos..."
+                  className="w-52 pl-9 pr-3 py-1.5 rounded-full bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#00BFA6]/60"
+                />
+              </form>
+            )}
+            <NotificationsBell tone="dark" />
+            {canInstall && (
+              <button type="button" onClick={install} title="Instalar app" aria-label="Instalar app" className="p-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/10">
+                <Download className="w-4 h-4" />
+              </button>
+            )}
+            <button type="button" onClick={salir} className="flex items-center gap-2 px-2 py-2 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-white/10">
+              <LogOut className="w-4 h-4" aria-hidden="true" />
+              <span>Salir</span>
+            </button>
+          </div>
         </nav>
       </header>
 

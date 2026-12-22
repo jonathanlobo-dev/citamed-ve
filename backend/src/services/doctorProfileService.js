@@ -124,6 +124,9 @@ async function getPublicProfile(doctorProfileId) {
   // Datos de cobro (cuentas, Pago Móvil, Zelle): solo se entregan al pagar una cita
   delete profile.paymentSettings;
 
+  const blocked = await require('./subscriptionService').getBlockedUserIds([profile.userId]);
+  profile.acceptsBookings = !blocked.has(Number(profile.userId));
+
   return profile;
 }
 
@@ -556,97 +559,25 @@ async function calculateProfileCompleteness(doctorProfileId) {
     throw new Error('Perfil no encontrado');
   }
 
-  let percentage = 0;
-  const missing = [];
+  const [specialties, education, experience, availability] = await Promise.all([
+    DoctorSpecialty.count({ where: { doctorProfileId } }),
+    DoctorEducation.count({ where: { doctorProfileId } }),
+    DoctorExperience.count({ where: { doctorProfileId } }),
+    DoctorAvailability.count({ where: { doctorProfileId, isActive: true } })
+  ]);
 
-  // === BÁSICO (30%) ===
-  // Bio (10%)
-  if (profile.bio && profile.bio.length >= 50) {
-    percentage += 10;
-  } else {
-    missing.push('Biografía profesional (mínimo 50 caracteres)');
-  }
-
-  // Años de experiencia (5%)
-  if (profile.experienceYears && profile.experienceYears > 0) {
-    percentage += 5;
-  } else {
-    missing.push('Años de experiencia');
-  }
-
-  // Tarifa de consulta (10%)
-  if (profile.consultationFee && parseFloat(profile.consultationFee) > 0) {
-    percentage += 10;
-  } else {
-    missing.push('Tarifa de consulta');
-  }
-
-  // Idiomas (5%)
-  if (profile.languages && profile.languages.length > 0) {
-    percentage += 5;
-  } else {
-    missing.push('Idiomas que habla');
-  }
-
-  // === ESPECIALIDADES (20%) ===
-  const specialtiesCount = await DoctorSpecialty.count({
-    where: { doctorProfileId }
+  return require('../utils/profileCompleteness').scoreProfile({
+    bio: profile.bio && profile.bio.length >= 50,
+    experienceYears: profile.experienceYears > 0,
+    fee: parseFloat(profile.consultationFee) > 0,
+    languages: profile.languages && profile.languages.length > 0,
+    specialty: specialties >= 1,
+    education: education >= 1,
+    experience: experience >= 1,
+    location: profile.clinicAddress && profile.city &&
+      (profile.officeLatitude || (profile.coordinates && profile.coordinates.lat)),
+    schedule: availability >= 1
   });
-
-  if (specialtiesCount >= 1) {
-    percentage += 20;
-  } else {
-    missing.push('Al menos una especialidad');
-  }
-
-  // === EDUCACIÓN (15%) ===
-  const educationCount = await DoctorEducation.count({
-    where: { doctorProfileId }
-  });
-
-  if (educationCount >= 1) {
-    percentage += 15;
-  } else {
-    missing.push('Historial educativo');
-  }
-
-  // === EXPERIENCIA (15%) ===
-  const experienceCount = await DoctorExperience.count({
-    where: { doctorProfileId }
-  });
-
-  if (experienceCount >= 1) {
-    percentage += 15;
-  } else {
-    missing.push('Experiencia laboral');
-  }
-
-  // === UBICACIÓN (10%) ===
-  const hasLocation = profile.clinicAddress && profile.city &&
-    (profile.officeLatitude || (profile.coordinates && profile.coordinates.lat));
-
-  if (hasLocation) {
-    percentage += 10;
-  } else {
-    missing.push('Ubicación del consultorio con dirección y coordenadas');
-  }
-
-  // === DISPONIBILIDAD (10%) ===
-  const availabilityCount = await DoctorAvailability.count({
-    where: { doctorProfileId, isActive: true }
-  });
-
-  if (availabilityCount >= 1) {
-    percentage += 10;
-  } else {
-    missing.push('Horarios de disponibilidad');
-  }
-
-  return {
-    percentage: Math.min(100, percentage),
-    missing,
-    isComplete: percentage >= 100
-  };
 }
 
 /**

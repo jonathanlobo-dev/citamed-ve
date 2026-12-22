@@ -13,7 +13,8 @@ import {
   RefreshCw,
   BarChart2,
   Shield,
-  AlertTriangle
+  AlertTriangle,
+  ArrowLeft
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import useAudit from '../../hooks/useAudit';
@@ -91,7 +92,7 @@ const AuditLogsPage = () => {
         <div className="p-8 text-center">
           <Shield className="w-16 h-16 text-red-300 mx-auto mb-4" />
           <h2 className="text-xl font-semibold text-gray-800">Acceso Restringido</h2>
-          <p className="text-gray-500 mt-2">Solo administradores pueden ver los logs de auditoría</p>
+          <p className="text-gray-500 mt-2">Solo administradores pueden ver la auditoría</p>
         </div>
       }
     >
@@ -99,11 +100,15 @@ const AuditLogsPage = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           {/* Header */}
           <div className="mb-8">
+            <Link to="/admin" className="inline-flex items-center gap-2 text-gray-500 hover:text-gray-700 mb-2">
+              <ArrowLeft className="w-4 h-4" />
+              Volver al panel
+            </Link>
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
               <div>
                 <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
                   <FileText className="w-8 h-8 text-teal-600" />
-                  Logs de Auditoría
+                  Auditoría
                 </h1>
                 <p className="text-gray-500 mt-1">
                   Registro de todas las acciones del sistema
@@ -184,7 +189,7 @@ const AuditLogsPage = () => {
                 <h3 className="font-semibold text-gray-900 mb-4">Resumen</h3>
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-gray-600">Total de logs</span>
+                    <span className="text-gray-600">Total de registros</span>
                     <span className="font-semibold text-gray-900">{total.toLocaleString()}</span>
                   </div>
                   <div className="flex items-center justify-between">

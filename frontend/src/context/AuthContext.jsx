@@ -81,7 +81,6 @@ export function AuthProvider({ children }) {
         localStorage.setItem('citamed_user', JSON.stringify(userWithProfile));
         setUser(userWithProfile);
 
-        toast.success('Sesión iniciada correctamente');
         return { success: true, user: userWithProfile };
       } else {
         return { success: false, message: response.data.message || 'Error al iniciar sesión' };
@@ -119,7 +118,6 @@ export function AuthProvider({ children }) {
         localStorage.setItem('citamed_user', JSON.stringify(userWithProfile));
         setUser(userWithProfile);
 
-        toast.success('Sesión iniciada correctamente');
         return { success: true, user: userWithProfile };
       } else {
         return { success: false, message: response.data.message || 'Código inválido' };

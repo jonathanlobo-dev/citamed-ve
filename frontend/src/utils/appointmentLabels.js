@@ -73,3 +73,17 @@ export function whenPhrase(ymd, todayYmd) {
   const [, m, d] = ymd.split('-').map(Number);
   return `el ${d} de ${MONTHS[m - 1]}`;
 }
+
+/** ¿La fecha y hora de la cita (hora de Caracas, UTC-4) ya pasó? Sin hora cuenta el día completo. */
+export function isPastInCaracas(ymd, time, now = new Date()) {
+  const day = String(ymd || '').split('T')[0];
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return false;
+  const hm = /^(\d{1,2}):(\d{2})/.exec(String(time || ''));
+  const clock = hm ? `${hm[1].padStart(2, '0')}:${hm[2]}` : '23:59';
+  return new Date(`${day}T${clock}:00-04:00`).getTime() < now.getTime();
+}
+
+/** Solicitud que se canceló sola porque el consultorio no la aceptó a tiempo (no la canceló el médico). */
+export const isExpiredRequest = (appointment) =>
+  String(appointment?.status || '').startsWith('cancelled')
+  && String(appointment?.cancellationReason || '').startsWith('El consultorio no aceptó la solicitud');

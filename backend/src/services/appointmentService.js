@@ -18,6 +18,7 @@ const { isRealDate } = require('../utils/bookingInput');
 const { normalizeCedula, normalizePhoneVE } = require('../utils/identity');
 const auditService = require('./auditService');
 const notificationService = require('./notificationService');
+const { hasPassed } = require('../utils/appointmentPast');
 
 const {
   Appointment,
@@ -726,6 +727,8 @@ class AppointmentService {
       throw new Error('Cita no encontrada');
     }
     if (actor) this._assertParticipant(found, actor);
+    // Sin actor es el enlace de WhatsApp: también es el paciente
+    if (actor ? actor.role === 'patient' : cancelledBy === 'patient') this._assertNotPassed(found, 'cancelarla');
 
     // DEF-24: mismo bloqueo que iniciar consulta, para que cancelar e iniciar a la vez no se crucen
     const aptDate = String(found.appointmentDate || '').slice(0, 10);
@@ -793,6 +796,7 @@ class AppointmentService {
     }
 
     if (actor) this._assertParticipant(originalAppointment, actor);
+    if (actor?.role === 'patient') this._assertNotPassed(originalAppointment, 'reprogramarla');
 
     if (!originalAppointment.canBeRescheduled()) {
       throw new Error('Esta cita no puede ser reprogramada');
@@ -1171,6 +1175,14 @@ class AppointmentService {
     if (user.role === 'patient' && appointment.patientId === user.id) return true;
     const err = new Error('No tienes acceso a esta cita');
     err.statusCode = 403;
+    throw err;
+  }
+
+  /** El paciente no cambia una cita cuya fecha y hora ya pasaron; el médico y la asistente sí. */
+  _assertNotPassed(appointment, verb) {
+    if (!hasPassed(appointment.appointmentDate, appointment.appointmentTime)) return;
+    const err = new Error(`La fecha y hora de esta cita ya pasaron, así que no puedes ${verb}. Si lo necesitas, escribe al consultorio.`);
+    err.statusCode = 409;
     throw err;
   }
 

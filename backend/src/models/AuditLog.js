@@ -191,7 +191,21 @@ module.exports = (sequelize) => {
     }
 
     if (search) {
+      // También por quién lo hizo: correo o nombre del usuario
+      const like = `%${search}%`;
+      const users = await sequelize.models.User.findAll({
+        where: {
+          [Op.or]: [
+            { email: { [Op.iLike]: like } },
+            sequelize.where(sequelize.fn('concat', sequelize.col('firstName'), ' ', sequelize.col('lastName')), { [Op.iLike]: like })
+          ]
+        },
+        attributes: ['id'],
+        limit: 200,
+        raw: true
+      });
       where[Op.or] = [
+        ...(users.length ? [{ userId: { [Op.in]: users.map((u) => u.id) } }] : []),
         { action: { [Op.iLike]: `%${search}%` } },
         { endpoint: { [Op.iLike]: `%${search}%` } },
         sequelize.where(
@@ -316,6 +330,22 @@ module.exports = (sequelize) => {
       limit: 10
     });
 
+    // Por recurso
+    const byResource = await this.findAll({
+      where,
+      attributes: ['resource', [sequelize.fn('COUNT', sequelize.col('id')), 'count']],
+      group: ['resource'],
+      order: [[sequelize.fn('COUNT', sequelize.col('id')), 'DESC']],
+      limit: 10,
+      raw: true
+    });
+
+    const uniqueUsers = await this.count({
+      where: { ...where, userId: { [Op.ne]: null } },
+      distinct: true,
+      col: 'userId'
+    });
+
     // IPs únicas
     const uniqueIps = await this.count({
       where,
@@ -336,6 +366,8 @@ module.exports = (sequelize) => {
         name: u.user ? `${u.user.firstName} ${u.user.lastName}` : 'Unknown',
         count: parseInt(u.dataValues.count)
       })),
+      byResource,
+      uniqueUsers,
       uniqueIps
     };
   };

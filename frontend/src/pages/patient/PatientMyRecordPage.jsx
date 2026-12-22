@@ -32,6 +32,7 @@ import clinicalRecordService from '../../services/clinicalRecordService';
 import medicalDocumentService from '../../services/medicalDocumentService';
 import prescriptionAPI from '../../services/prescriptionService';
 import patientService from '../../services/patientService';
+import toast from 'react-hot-toast';
 import { prefetchDocumentPdf, shareDocument } from '../../utils/shareDocument';
 import { examSystemLabel, labelOf, SEVERITY_LABELS, CONDITION_STATUS_LABELS } from '../../utils/physicalExamLabels';
 import './PatientMyRecordPage.css';
@@ -178,7 +179,7 @@ export default function PatientMyRecordPage() {
       window.URL.revokeObjectURL(url);
     } catch (err) {
       console.error('Error al descargar PDF:', err);
-      alert('Error al descargar el archivo PDF. Intente nuevamente.');
+      toast.error('Error al descargar el archivo PDF. Intente nuevamente.');
     }
   };
 
@@ -218,7 +219,7 @@ export default function PatientMyRecordPage() {
     } catch (err) {
       if (win) win.close();
       console.error('Error al abrir archivo adjunto:', err);
-      alert('No pudimos abrir el archivo. Intenta de nuevo en unos segundos.');
+      toast.error('No pudimos abrir el archivo. Intenta de nuevo en unos segundos.');
     }
   };
 
@@ -249,7 +250,7 @@ export default function PatientMyRecordPage() {
       fetchMyRecord();
     } catch (err) {
       console.error('Error al eliminar registro:', err);
-      alert(err.response?.data?.message || 'Error al eliminar el registro.');
+      toast.error(err.response?.data?.message || 'Error al eliminar el registro.');
     } finally {
       setDeleting(false);
     }
@@ -267,7 +268,7 @@ export default function PatientMyRecordPage() {
       fetchMyRecord();
     } catch (err) {
       console.error('Error al agregar alergia:', err);
-      alert(err.response?.data?.message || 'Error al guardar la alergia.');
+      toast.error(err.response?.data?.message || 'Error al guardar la alergia.');
     } finally {
       setSubmittingAction(false);
     }
@@ -287,7 +288,7 @@ export default function PatientMyRecordPage() {
       fetchMyRecord();
     } catch (err) {
       console.error('Error al agregar antecedente:', err);
-      alert(err.response?.data?.message || 'Error al guardar el antecedente.');
+      toast.error(err.response?.data?.message || 'Error al guardar el antecedente.');
     } finally {
       setSubmittingAction(false);
     }
@@ -296,7 +297,7 @@ export default function PatientMyRecordPage() {
   // Guardar nuevo medicamento habitual
   const handleSaveMedication = async (e) => {
     e.preventDefault();
-    if (!medicationForm.medicationName.trim()) return;
+    if (!medicationForm.medicationName.trim() || !medicationForm.dose.trim()) return;
     setSubmittingAction(true);
     try {
       // El servidor espera la dosis como dosage y una fecha de inicio (QA 23/11: decía dosis requerida con la dosis escrita)
@@ -307,7 +308,7 @@ export default function PatientMyRecordPage() {
       fetchMyRecord();
     } catch (err) {
       console.error('Error al agregar medicamento:', err);
-      alert(err.response?.data?.message || 'Error al guardar el medicamento.');
+      toast.error(err.response?.data?.message || 'Error al guardar el medicamento.');
     } finally {
       setSubmittingAction(false);
     }
@@ -333,7 +334,7 @@ export default function PatientMyRecordPage() {
       fetchMyRecord();
     } catch (err) {
       console.error('Error al subir archivo:', err);
-      alert(err.response?.data?.message || 'Error al subir el archivo.');
+      toast.error(err.response?.data?.message || 'Error al subir el archivo.');
     } finally {
       setSubmittingAction(false);
     }
@@ -1390,7 +1391,7 @@ export default function PatientMyRecordPage() {
               type="button"
               className="patient-my-btn-primary"
               onClick={handleSaveMedication}
-              disabled={submittingAction || !medicationForm.medicationName.trim()}
+              disabled={submittingAction || !medicationForm.medicationName.trim() || !medicationForm.dose.trim()}
             >
               {submittingAction ? 'Guardando...' : 'Guardar Medicamento'}
             </button>
@@ -1414,7 +1415,7 @@ export default function PatientMyRecordPage() {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">Dosis</label>
+              <label className="block text-xs font-bold text-slate-700 mb-1">Dosis *</label>
               <input
                 type="text"
                 className="w-full px-3 py-2 border rounded-lg"

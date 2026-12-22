@@ -29,8 +29,9 @@ import assistantService from '../../services/assistantService';
 import toast from 'react-hot-toast';
 import { doctorTitle } from '../../utils/doctorTitle';
 import api from '../../services/api';
+import { planBlockText } from '../../utils/assistantPlan';
 
-export default function AssistantPortalPage() {
+export default function AssistantPortalPage({ planBlocked = false }) {
   const navigate = useNavigate();
 
   const [loading, setLoading] = useState(true);
@@ -92,7 +93,7 @@ export default function AssistantPortalPage() {
   const canAgendaNow = !!currentActiveLink?.canAgenda;
   const canPaymentsNow = !!currentActiveLink?.canPayments;
   useEffect(() => {
-    if (!activeDoctorId) return undefined;
+    if (!activeDoctorId || planBlocked) return undefined;
     let alive = true;
     if (canAgendaNow) {
       // silentPlanError: si el plan del médico no incluye algo, el panel solo omite la cifra
@@ -114,7 +115,7 @@ export default function AssistantPortalPage() {
         .catch(() => {});
     }
     return () => { alive = false; };
-  }, [activeDoctorId, canAgendaNow, canPaymentsNow]);
+  }, [activeDoctorId, canAgendaNow, canPaymentsNow, planBlocked]);
 
   // Cambiar de médico: se guarda y se recarga para que todo use el nuevo médico
   const switchDoctor = (doctorId) => {
@@ -194,7 +195,7 @@ export default function AssistantPortalPage() {
               {dayStats.arrived !== null && ` · ${dayStats.arrived === 1 ? '1 ya llegó' : `${dayStats.arrived} ya llegaron`}`}
             </p>
           )}
-          {currentActiveLink && (
+          {currentActiveLink && !planBlocked && (
             <div className="mt-3 flex flex-wrap gap-1.5">
               {currentActiveLink.canAgenda && <span className="rounded-full bg-white/10 px-3 py-1 text-sm font-semibold">✓ Agenda y sala</span>}
               {currentActiveLink.canPayments && <span className="rounded-full bg-white/10 px-3 py-1 text-sm font-semibold">✓ Cobros</span>}
@@ -319,7 +320,13 @@ export default function AssistantPortalPage() {
             )}
 
             {/* ACCESOS: uno por tarjeta, con lo pendiente (sin correo ni teléfono del médico) */}
-            {currentActiveLink ? (
+            {currentActiveLink && planBlocked ? (
+              <div className="bg-white border border-amber-200 rounded-2xl p-6 text-center shadow-xs">
+                <Lock className="w-8 h-8 mx-auto text-amber-600" />
+                <h2 className="mt-3 font-extrabold text-[#0B2D4A]">Acceso en pausa</h2>
+                <p className="mt-2 text-sm text-slate-600">{planBlockText(currentActiveLink.doctor)}</p>
+              </div>
+            ) : currentActiveLink ? (
               <div className="space-y-2">
                 {[
                   {

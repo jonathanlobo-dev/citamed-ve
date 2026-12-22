@@ -41,6 +41,25 @@ async function planOverrideFor(userId) {
 }
 
 /**
+ * Para los listados públicos: de estos médicos, cuáles no reciben citas nuevas (misma regla que
+ * assertCanReceiveAppointments, en dos consultas para toda la lista). Si falla, no oculta a nadie.
+ */
+async function getBlockedUserIds(userIds = [], now = new Date()) {
+  const ids = userIds.map(Number).filter(Number.isInteger);
+  if (!enabled() || !ids.length) return new Set();
+  try {
+    const [rows, pending] = await Promise.all([
+      db.DoctorSubscription.findAll({ where: { userId: ids } }),
+      db.SubscriptionPayment.findAll({ where: { userId: ids, status: 'pending' }, attributes: ['userId'], raw: true })
+    ]);
+    return sub.blockedUserIds(rows, pending.map((p) => p.userId), now);
+  } catch (error) {
+    console.error('[subscription] No se pudo revisar el listado:', error.message);
+    return new Set();
+  }
+}
+
+/**
  * La prueba empieza cuando el admin aprueba la verificación. Idempotente: volver a aprobar no la reinicia.
  * Un médico que ya estaba aprobado antes (cuenta anterior) conserva su acceso completo: no recibe prueba.
  * Un fallo aquí nunca rompe la aprobación.
@@ -287,7 +306,7 @@ async function sendExpiryReminders(now = new Date()) {
 }
 
 module.exports = {
-  getState, planOverrideFor, startTrialIfNeeded, assertCanReceiveAppointments, getDoctorOverview, reportPayment,
+  getState, getBlockedUserIds, planOverrideFor, startTrialIfNeeded, assertCanReceiveAppointments, getDoctorOverview, reportPayment,
   listPayments, approvePayment, rejectPayment, getDoctorSubscriptionForAdmin, getPaymentInfo, setPaymentInfo,
   sendExpiryReminders, PAYMENT_INFO_KEY
 };

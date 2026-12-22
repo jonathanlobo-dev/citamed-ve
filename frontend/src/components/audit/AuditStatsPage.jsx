@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import useAudit from '../../hooks/useAudit';
+import { formatAction, formatResource } from '../../services/auditService';
 import Button from '../common/Button/button';
 import { AdminGate } from '../permissions/PermissionGate';
 
@@ -115,8 +116,9 @@ const AuditStatsPage = () => {
     if (!stats?.bySeverity) return { info: 0, warning: 0, error: 0, critical: 0 };
 
     const counts = { info: 0, warning: 0, error: 0, critical: 0 };
-    stats.bySeverity.forEach(item => {
-      counts[item.severity] = parseInt(item.count) || 0;
+    // El servidor manda { info: 3, warning: 1 }
+    Object.entries(stats.bySeverity).forEach(([severity, count]) => {
+      counts[severity] = parseInt(count, 10) || 0;
     });
     return counts;
   };
@@ -145,7 +147,7 @@ const AuditStatsPage = () => {
                   className="inline-flex items-center gap-2 text-gray-500 hover:text-gray-700 mb-2"
                 >
                   <ArrowLeft className="w-4 h-4" />
-                  Volver a logs
+                  Volver a los registros
                 </Link>
                 <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
                   <BarChart2 className="w-8 h-8 text-teal-600" />
@@ -210,7 +212,7 @@ const AuditStatsPage = () => {
               {/* Tarjetas de resumen */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
                 <StatCard
-                  title="Total de Logs"
+                  title="Total de registros"
                   value={stats.total || 0}
                   icon={Activity}
                   color="teal"
@@ -251,7 +253,7 @@ const AuditStatsPage = () => {
                       <Info className="w-5 h-5 text-blue-500" />
                       <div className="flex-1">
                         <div className="flex items-center justify-between">
-                          <span className="font-medium text-blue-800">Info</span>
+                          <span className="font-medium text-blue-800">Información</span>
                           <span className="text-blue-600">{severityCounts.info.toLocaleString()}</span>
                         </div>
                         <div className="w-full bg-blue-200 rounded-full h-2 mt-1">
@@ -267,7 +269,7 @@ const AuditStatsPage = () => {
                       <AlertTriangle className="w-5 h-5 text-yellow-500" />
                       <div className="flex-1">
                         <div className="flex items-center justify-between">
-                          <span className="font-medium text-yellow-800">Warning</span>
+                          <span className="font-medium text-yellow-800">Advertencia</span>
                           <span className="text-yellow-600">{severityCounts.warning.toLocaleString()}</span>
                         </div>
                         <div className="w-full bg-yellow-200 rounded-full h-2 mt-1">
@@ -299,7 +301,7 @@ const AuditStatsPage = () => {
                       <Shield className="w-5 h-5 text-purple-500" />
                       <div className="flex-1">
                         <div className="flex items-center justify-between">
-                          <span className="font-medium text-purple-800">Critical</span>
+                          <span className="font-medium text-purple-800">Crítico</span>
                           <span className="text-purple-600">{severityCounts.critical.toLocaleString()}</span>
                         </div>
                         <div className="w-full bg-purple-200 rounded-full h-2 mt-1">
@@ -324,7 +326,7 @@ const AuditStatsPage = () => {
                       {stats.byAction.slice(0, 10).map((item, index) => (
                         <ProgressBar
                           key={item.action}
-                          label={item.action}
+                          label={formatAction(item.action)}
                           value={parseInt(item.count)}
                           max={parseInt(stats.byAction[0].count)}
                           color="teal"
@@ -352,7 +354,7 @@ const AuditStatsPage = () => {
                             </div>
                             <div>
                               <div className="font-medium text-gray-900">
-                                {item.user?.name || item.user?.email || `Usuario ${item.userId}`}
+                                {item.name || item.email || `Usuario ${item.userId}`}
                               </div>
                               <div className="text-xs text-gray-500">ID: {item.userId}</div>
                             </div>
@@ -379,7 +381,7 @@ const AuditStatsPage = () => {
                       {stats.byResource.map((item) => (
                         <ProgressBar
                           key={item.resource}
-                          label={item.resource}
+                          label={formatResource(item.resource)}
                           value={parseInt(item.count)}
                           max={parseInt(stats.byResource[0].count)}
                           color="purple"

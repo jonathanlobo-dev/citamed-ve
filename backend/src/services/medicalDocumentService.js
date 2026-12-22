@@ -356,7 +356,7 @@ async function getDocumentForUser(id, user) {
 /**
  * Anula un documento emitido (médico emisor o admin)
  */
-async function voidDocument(id, user) {
+async function voidDocument(id, user, reason = null) {
   const doc = await MedicalDocument.findByPk(id);
   if (!doc) {
     const err = new Error('Documento no encontrado');
@@ -378,6 +378,11 @@ async function voidDocument(id, user) {
 
   doc.status = 'voided';
   await doc.save();
+  // El motivo queda en la auditoría (el documento no tiene columna para guardarlo)
+  require('./auditService').log({
+    userId: user.id, action: 'medical_document.voided', resource: 'medical_document', resourceId: doc.id,
+    metadata: { type: doc.type, reason: String(reason || '').trim().slice(0, 300) || null }
+  }).catch(() => {});
   return doc;
 }
 

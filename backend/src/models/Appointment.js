@@ -3,6 +3,7 @@
 // Modelo básico de citas médicas
 
 const { DataTypes } = require('sequelize');
+const { hasPassed } = require('../utils/appointmentPast');
 const { appendStatusEntry } = require('../utils/statusHistory');
 
 module.exports = (sequelize) => {
@@ -433,9 +434,7 @@ module.exports = (sequelize) => {
   };
 
   Appointment.prototype.isUpcoming = function() {
-    const now = new Date();
-    const appointmentDateTime = new Date(`${this.appointmentDate}T${this.appointmentTime}`);
-    return appointmentDateTime > now && ['pending', 'confirmed'].includes(this.status);
+    return !hasPassed(this.appointmentDate, this.appointmentTime) && ['pending', 'confirmed'].includes(this.status);
   };
 
   Appointment.prototype.isPast = function() {

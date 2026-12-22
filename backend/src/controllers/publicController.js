@@ -69,6 +69,8 @@ async function getDoctorBySlug(req, res) {
 
     const withSchedule = await doctorProfileService.getProfileIdsWithSchedule([profile.id]);
 
+    const blocked = await require('../services/subscriptionService').getBlockedUserIds([profile.userId]);
+
     // Sanitización estricta: CERO datos privados (sin correo, cédula ni teléfono personal)
     const publicData = {
       doctorId: profile.userId,
@@ -101,7 +103,8 @@ async function getDoctorBySlug(req, res) {
       telemedicineEnabled: !!profile.telemedicineEnabled,
       acceptingNewPatients: profile.acceptingNewPatients !== false,
       isVerified: profile.isVerified === true,
-      hasSchedule: withSchedule.has(profile.id)
+      hasSchedule: withSchedule.has(profile.id),
+      acceptsBookings: !blocked.has(Number(profile.userId))
     };
 
     return res.json({

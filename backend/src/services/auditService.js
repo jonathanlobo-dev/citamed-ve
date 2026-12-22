@@ -339,6 +339,11 @@ async function getAuditStats(startDate, endDate) {
     endDate = new Date().toISOString();
   }
 
+  // Una fecha sola ('YYYY-MM-DD') cubre el día completo en hora de Caracas
+  const dayOnly = /^\d{4}-\d{2}-\d{2}$/;
+  if (dayOnly.test(startDate)) startDate = `${startDate}T00:00:00-04:00`;
+  if (dayOnly.test(endDate)) endDate = `${endDate}T23:59:59-04:00`;
+
   return await AuditLog.getStats(startDate, endDate);
 }
 

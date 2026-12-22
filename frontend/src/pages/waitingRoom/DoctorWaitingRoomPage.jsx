@@ -230,7 +230,7 @@ const DoctorWaitingRoomPage = () => {
     } catch (err) {
       console.error('Error starting consultation:', err);
       // Ej.: ya hay otra consulta abierta (regla de un paciente a la vez); antes fallaba en silencio
-      alert(err?.response?.data?.message || 'No se pudo iniciar la consulta. Intenta de nuevo.');
+      toast.error(err?.response?.data?.message || 'No se pudo iniciar la consulta. Intenta de nuevo.');
       await refreshQueue();
     } finally {
       setActionLoading(false);
@@ -260,7 +260,7 @@ const DoctorWaitingRoomPage = () => {
       window.URL.revokeObjectURL(url);
     } catch (err) {
       console.error('Error al descargar PDF:', err);
-      alert('Error al descargar el PDF del récipe');
+      toast.error('Error al descargar el PDF del récipe');
     }
   };
 

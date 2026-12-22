@@ -271,14 +271,18 @@ export default function MiCuentaPage() {
   const [passwordOpen, setPasswordOpen] = useState(false);
   const [requestItem, setRequestItem] = useState(null);
 
+  // La asistente no tiene acceso a /account: no se pide ni se ofrecen sus datos personales
+  const isAssistant = user?.role === 'assistant';
+
   const load = useCallback(async () => {
+    if (isAssistant) return;
     try {
       const [s, r] = await Promise.all([accountService.getSummary(), accountService.listChangeRequests()]);
       setSummary(s); setRequests(r); setLoadError('');
     } catch (err) {
       setLoadError(accountErrorMessage(err, 'No pudimos cargar tu cuenta.'));
     }
-  }, []);
+  }, [isAssistant]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -311,7 +315,7 @@ export default function MiCuentaPage() {
 
         <Row icon={Lock} title="Cambiar clave" hint="Cámbiala cada cierto tiempo" onClick={() => setPasswordOpen(true)} />
         {user?.role !== 'assistant' && <Row icon={Smartphone} title="Mis dispositivos" hint={sessionsCount == null ? 'Dónde tienes la sesión abierta' : `${plural(sessionsCount, 'sesión abierta', 'sesiones abiertas')}`} to="/settings/sessions" />}
-        <Row icon={User} title="Datos personales" hint={user?.role === 'doctor' ? 'Nombre, cédula y MPPS' : 'Nombre, cédula y teléfono'} onClick={() => setDataOpen(!dataOpen)} open={dataOpen} />
+        {!isAssistant && <Row icon={User} title="Datos personales" hint={user?.role === 'doctor' ? 'Nombre, cédula y MPPS' : 'Nombre, cédula y teléfono'} onClick={() => setDataOpen(!dataOpen)} open={dataOpen} />}
 
         {dataOpen && summary && (
           <section className="rounded-2xl bg-white p-5 shadow-sm">

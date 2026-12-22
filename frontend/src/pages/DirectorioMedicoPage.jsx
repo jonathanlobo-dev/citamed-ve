@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { normalizeText, lowestPrice } from '../utils/directorySearch';
 import { buildWhatsAppUrl } from '../utils/whatsapp';
+import { canBookAsPatient, isNotBooking, NOT_BOOKING_TEXT } from '../utils/bookingAccess';
+import { useAuth } from '../context/AuthContext';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Search, Loader, Star, MapPin, Calendar, Award, Users, X, Video,
@@ -15,7 +17,7 @@ import { doctorTitle } from '../utils/doctorTitle';
 
 // Tarjeta compacta (diseño REV1 de Nacho, pantalla 04): foto, nombre, especialidad,
 // sellos, ciudad, precio y un solo botón. Tocar la tarjeta abre el perfil.
-const DoctorCard = ({ doctor, onViewProfile, onSchedule }) => {
+const DoctorCard = ({ doctor, onViewProfile, onSchedule, canBook }) => {
   const hasRating = parseFloat(doctor.average_rating) > 0;
   const primarySpecialty = doctor.specialties_text?.[0] || 'Medicina general';
   const price = parseFloat(doctor.consultation_price_in_person) || parseFloat(doctor.consultation_price_online) || 0;
@@ -59,7 +61,9 @@ const DoctorCard = ({ doctor, onViewProfile, onSchedule }) => {
         </span>
         {price > 0 && <span className="text-lg font-extrabold text-[#0B2D4A]">${price.toFixed(0)}</span>}
       </div>
-      {doctor.hasSchedule === false ? (
+      {isNotBooking(doctor) ? (
+        <p className="mt-3 rounded-2xl bg-slate-100 py-3 text-center text-sm font-semibold text-slate-500">{NOT_BOOKING_TEXT}</p>
+      ) : doctor.hasSchedule === false ? (
         waUrl ? (
           <a href={waUrl} target="_blank" rel="noopener noreferrer" className="mt-3 block w-full rounded-2xl bg-[#0F766E] py-3 text-center font-bold text-white hover:bg-[#0B5F59]">
             Escribir al consultorio
@@ -67,7 +71,7 @@ const DoctorCard = ({ doctor, onViewProfile, onSchedule }) => {
         ) : (
           <p className="mt-3 rounded-2xl bg-slate-100 py-3 text-center text-sm font-semibold text-slate-500">Aún no tiene agenda abierta</p>
         )
-      ) : (
+      ) : canBook && (
         <button type="button" onClick={() => onSchedule(id)} className="mt-3 w-full rounded-2xl bg-[#0F766E] py-3 font-bold text-white hover:bg-[#0B5F59]">
           Agendar
         </button>
@@ -110,6 +114,7 @@ const EmptyState = ({ hasFilters, onClearFilters, totalDoctors }) => (
 
 function DirectorioMedicoPage() {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const [specialties, setSpecialties] = useState([]);
   const [doctors, setDoctors] = useState([]);
@@ -351,6 +356,7 @@ function DirectorioMedicoPage() {
                   doctor={doctor}
                   onViewProfile={handleViewProfile}
                   onSchedule={handleSchedule}
+                  canBook={canBookAsPatient(user)}
                 />
               ))}
             </div>
@@ -359,7 +365,7 @@ function DirectorioMedicoPage() {
       </section>
 
       {/* Footer CTA */}
-      {filteredDoctors.length > 0 && (
+      {!user && filteredDoctors.length > 0 && (
         <section className="py-10 bg-[#0B2D4A]">
           <div className="container mx-auto px-4 text-center">
             <h2 className="text-3xl font-bold text-white mb-4">

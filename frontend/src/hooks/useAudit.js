@@ -119,7 +119,7 @@ const useAudit = (options = {}) => {
     try {
       const response = await auditService.getLogById(logId);
       if (response.success) {
-        setSelectedLog(response.data);
+        setSelectedLog(response.data.log);
       }
       return response;
     } catch (err) {
@@ -180,7 +180,7 @@ const useAudit = (options = {}) => {
     try {
       const response = await auditService.getAuditStats(startDate, endDate);
       if (response.success) {
-        setStats(response.data);
+        setStats(response.data.stats);
       }
       return response;
     } catch (err) {
@@ -285,9 +285,10 @@ const useAudit = (options = {}) => {
    * Actualizar filtros y recargar
    */
   const updateFilters = useCallback((newFilters) => {
-    setFilters(prev => ({ ...prev, ...newFilters }));
-    fetchLogs({ ...filters, ...newFilters }, 1);
-  }, [filters, fetchLogs]);
+    // Se reemplazan (no se mezclan): al vaciar un campo, ese filtro deja de aplicar
+    setFilters(newFilters);
+    fetchLogs(newFilters, 1);
+  }, [fetchLogs]);
 
   /**
    * Limpiar filtros

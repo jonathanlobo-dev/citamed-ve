@@ -45,6 +45,7 @@ import SubscriptionsPanel from './SubscriptionsPanel';
 import VerificationReviewPanel from './verification/VerificationReviewPanel';
 import { getVerificationQueue } from '../../services/kycVerificationService';
 import { FEATURES } from '../../config/features';
+import { ymdToDmy } from '../../utils/appointmentLabels';
 import './AdminPanelPage.css';
 
 const TEXT_PROVIDERS = ['gemini', 'groq', 'openai', 'anthropic', 'mock'];
@@ -64,6 +65,17 @@ const DEFAULT_TRANSCRIPTION_MODELS = {
   mock: ['echo', 'fail']
 };
 
+const ROLE_LABELS = {
+  patient: 'Paciente',
+  doctor: 'Médico',
+  admin: 'Administrador',
+  assistant: 'Asistente',
+  provider: 'Proveedor'
+};
+
+// El proveedor de pruebas solo se ofrece si ya está elegido
+const selectableProviders = (list, current) => list.filter((p) => p !== 'mock' || current === 'mock');
+
 // Adapta la respuesta de GET /api/admin/overview a los nombres que usa esta pantalla
 function normalizeOverview(data) {
   const doctors = data.doctors || {};
@@ -77,8 +89,9 @@ function normalizeOverview(data) {
       total: (doctors.active || 0) + (doctors.suspended || 0),
       byVerification: {
         verified: verification.approved || 0,
-        // Todo médico que no está aprobado ni rechazado, para que verificados + pendientes cuadre con el total
-        pending: Math.max(0, (doctors.active || 0) + (doctors.suspended || 0) - (verification.approved || 0) - (verification.rejected || 0))
+        // Cada cifra coincide con un filtro de la pestaña Médicos
+        toReview: (verification.pending || 0) + (verification.documents_incomplete || 0),
+        unverified: verification.unverified || 0
       }
     },
     ai: {
@@ -566,13 +579,13 @@ export default function AdminPanelPage() {
     // Validar que cada item tenga una llave (existente o nueva)
     for (const item of textChain) {
       if (item.provider !== 'mock' && !item.hasKey && (!item.apiKey || !item.apiKey.trim())) {
-        toast.error(`El proveedor ${item.provider} (${item.model}) requiere una API Key.`);
+        toast.error(`El proveedor ${item.provider} (${item.model}) requiere una clave de API.`);
         return;
       }
     }
     for (const item of transcriptionChain) {
       if (item.provider !== 'mock' && !item.hasKey && (!item.apiKey || !item.apiKey.trim())) {
-        toast.error(`El transcriptor ${item.provider} (${item.model}) requiere una API Key.`);
+        toast.error(`El transcriptor ${item.provider} (${item.model}) requiere una clave de API.`);
         return;
       }
     }
@@ -751,7 +764,7 @@ export default function AdminPanelPage() {
                       </span>
                       {Number(overview.users?.suspended) > 0 && (
                         <span className="admin-stat-badge bg-rose-50 text-rose-700">
-                          {overview.users?.suspended} suspendidos
+                          {overview.users?.suspended} {Number(overview.users?.suspended) === 1 ? 'suspendido' : 'suspendidos'}
                         </span>
                       )}
                     </div>
@@ -771,7 +784,10 @@ export default function AdminPanelPage() {
                         {overview.doctors?.byVerification?.verified ?? 0} verificados
                       </span>
                       <span className="admin-stat-badge bg-amber-50 text-amber-700">
-                        {overview.doctors?.byVerification?.pending ?? 0} pendientes
+                        {overview.doctors?.byVerification?.toReview ?? 0} por revisar
+                      </span>
+                      <span className="admin-stat-badge bg-slate-100 text-slate-600">
+                        {overview.doctors?.byVerification?.unverified ?? 0} sin expediente
                       </span>
                       <span className="admin-stat-badge bg-cyan-50 text-cyan-700">
                         {overview.doctors?.inDirectory ?? 0} en directorio
@@ -907,11 +923,10 @@ export default function AdminPanelPage() {
                             <tr key={doc.doctorId || idx}>
                               <td>
                                 <div className="font-semibold text-gray-900">{doc.name}</div>
-                                <div className="text-xs text-gray-500">ID Usuario: #{doc.doctorId}</div>
                               </td>
                               <td>{doc.specialty || '—'}</td>
                               <td style={{ textAlign: 'right' }}>
-                                <span className="badge badge-info">{doc.count} acciones</span>
+                                <span className="badge badge-info">{doc.count} {doc.count === 1 ? 'acción' : 'acciones'}</span>
                               </td>
                             </tr>
                           ))}
@@ -967,6 +982,7 @@ export default function AdminPanelPage() {
               >
                 <option value="all">Todas las verificaciones</option>
                 <option value="approved">Verificados</option>
+                <option value="to_review">Por revisar</option>
                 <option value="pending">Pendientes de revisión</option>
                 <option value="documents_incomplete">Documentos incompletos</option>
                 <option value="rejected">Rechazados</option>
@@ -995,7 +1011,7 @@ export default function AdminPanelPage() {
               </div>
             ) : doctors.length > 0 ? (
               <div className="admin-table-container">
-                <table className="admin-table">
+                <table className="admin-table admin-table-cards">
                   <thead>
                     <tr>
                       <th>Médico</th>
@@ -1013,22 +1029,22 @@ export default function AdminPanelPage() {
                         className="clickable"
                         onClick={() => handleOpenUserDetail(doc.id)}
                       >
-                        <td>
+                        <td data-label="Médico">
                           <div className="font-semibold text-gray-900">{doc.name}</div>
                           <div className="text-xs text-gray-500">{doc.email}</div>
                         </td>
-                        <td>
+                        <td data-label="Cédula / MPPS">
                           <div className="text-sm">{doc.identificationNumber || '—'}</div>
                           <div className="text-xs text-gray-500">MPPS: {doc.mppsNumber || '—'}</div>
                         </td>
-                        <td>
+                        <td data-label="Especialidad">
                           <span className="text-xs text-gray-700 font-medium">
                             {doc.specialties && doc.specialties.length > 0
                               ? doc.specialties.join(', ')
                               : 'Medicina General'}
                           </span>
                         </td>
-                        <td>
+                        <td data-label="Verificación">
                           {doc.verificationStatus === 'approved' && (
                             <span className="badge badge-success">
                               <CheckCircle2 className="w-3 h-3" /> Verificado
@@ -1048,7 +1064,7 @@ export default function AdminPanelPage() {
                             <span className="badge badge-neutral">No enviado</span>
                           )}
                         </td>
-                        <td>
+                        <td data-label="Estado">
                           {doc.isActive ? (
                             <span className="badge badge-success">Activo</span>
                           ) : (
@@ -1159,6 +1175,7 @@ export default function AdminPanelPage() {
                 <option value="all">Todos los roles</option>
                 <option value="patient">Pacientes</option>
                 <option value="doctor">Médicos</option>
+                <option value="assistant">Asistentes</option>
                 <option value="provider">Proveedores</option>
                 <option value="admin">Administradores</option>
               </select>
@@ -1185,7 +1202,7 @@ export default function AdminPanelPage() {
               </div>
             ) : usersList.length > 0 ? (
               <div className="admin-table-container">
-                <table className="admin-table">
+                <table className="admin-table admin-table-cards">
                   <thead>
                     <tr>
                       <th>Usuario</th>
@@ -1203,30 +1220,24 @@ export default function AdminPanelPage() {
                         className="clickable"
                         onClick={() => handleOpenUserDetail(usr.id)}
                       >
-                        <td>
+                        <td data-label="Usuario">
                           <div className="font-semibold text-gray-900">{usr.name || [usr.firstName, usr.lastName].filter(Boolean).join(' ') || 'Sin nombre'}</div>
                           <div className="text-xs text-gray-500">{usr.email}</div>
                         </td>
-                        <td className="text-sm">{usr.identificationNumber || '—'}</td>
-                        <td>
+                        <td data-label="Cédula" className="text-sm">{usr.identificationNumber || '—'}</td>
+                        <td data-label="Rol">
                           <span className="badge badge-info uppercase text-[10px] tracking-wider">
-                            {usr.role === 'doctor'
-                              ? 'Médico'
-                              : usr.role === 'patient'
-                              ? 'Paciente'
-                              : usr.role === 'admin'
-                              ? 'Admin'
-                              : 'Proveedor'}
+                            {ROLE_LABELS[usr.role] || usr.role}
                           </span>
                         </td>
-                        <td>
+                        <td data-label="Estado">
                           {usr.isActive ? (
                             <span className="badge badge-success">Activo</span>
                           ) : (
                             <span className="badge badge-danger">Suspendido</span>
                           )}
                         </td>
-                        <td className="text-xs text-gray-500">
+                        <td data-label="Registro" className="text-xs text-gray-500">
                           {usr.createdAt ? new Date(usr.createdAt).toLocaleDateString('es-VE') : '—'}
                         </td>
                         <td style={{ textAlign: 'right' }}>
@@ -1374,7 +1385,7 @@ export default function AdminPanelPage() {
                     {/* Respaldos por Variables del Servidor */}
                     <div className="ai-limits-box">
                       <div className="text-sm font-semibold text-gray-700 mb-1">
-                        Respaldos por variables de entorno (.env)
+                        Respaldos configurados en el servidor
                       </div>
                       <p className="text-xs text-gray-500 mb-3">
                         Si un proveedor falla en la cadena, el sistema salta a los respaldos configurados en el servidor:
@@ -1530,7 +1541,7 @@ export default function AdminPanelPage() {
                               }}
                               className="ai-input"
                             >
-                              {TEXT_PROVIDERS.map((tp) => (
+                              {selectableProviders(TEXT_PROVIDERS, item.provider).map((tp) => (
                                 <option key={tp} value={tp}>
                                   {tp.toUpperCase()}
                                 </option>
@@ -1577,7 +1588,7 @@ export default function AdminPanelPage() {
 
                           {/* Llave API */}
                           <div className="ai-field-group">
-                            <label className="ai-field-label">API Key</label>
+                            <label className="ai-field-label">Clave de API</label>
                             {item.hasKey && !item.replacingKey ? (
                               <div className="ai-key-saved-box">
                                 <span className="font-mono text-xs flex items-center gap-1.5">
@@ -1606,7 +1617,7 @@ export default function AdminPanelPage() {
                                     updated[index].apiKey = e.target.value;
                                     setTextChain(updated);
                                   }}
-                                  placeholder={item.hasKey ? 'Pega nueva clave...' : 'Pega tu API Key...'}
+                                  placeholder={item.hasKey ? 'Pega nueva clave...' : 'Pega tu clave de API...'}
                                   className="ai-input"
                                   autoComplete="new-password"
                                 />
@@ -1762,7 +1773,7 @@ export default function AdminPanelPage() {
                               }}
                               className="ai-input"
                             >
-                              {TRANSCRIPTION_PROVIDERS.map((tp) => (
+                              {selectableProviders(TRANSCRIPTION_PROVIDERS, item.provider).map((tp) => (
                                 <option key={tp} value={tp}>
                                   {tp.toUpperCase()}
                                 </option>
@@ -1807,7 +1818,7 @@ export default function AdminPanelPage() {
                           </div>
 
                           <div className="ai-field-group">
-                            <label className="ai-field-label">API Key</label>
+                            <label className="ai-field-label">Clave de API</label>
                             {item.hasKey && !item.replacingKey ? (
                               <div className="ai-key-saved-box">
                                 <span className="font-mono text-xs flex items-center gap-1.5">
@@ -1836,7 +1847,7 @@ export default function AdminPanelPage() {
                                     updated[index].apiKey = e.target.value;
                                     setTranscriptionChain(updated);
                                   }}
-                                  placeholder={item.hasKey ? 'Pega nueva clave...' : 'Pega tu API Key...'}
+                                  placeholder={item.hasKey ? 'Pega nueva clave...' : 'Pega tu clave de API...'}
                                   className="ai-input"
                                   autoComplete="new-password"
                                 />
@@ -1996,7 +2007,7 @@ export default function AdminPanelPage() {
                             {aiUsageStats.byDay && aiUsageStats.byDay.length > 0 ? (
                               aiUsageStats.byDay.map((d, i) => (
                                 <tr key={i}>
-                                  <td className="text-xs font-mono">{d.date}</td>
+                                  <td className="text-xs font-mono">{ymdToDmy(d.date)}</td>
                                   <td style={{ textAlign: 'center' }}>
                                     <span className="badge badge-success">{d.success}</span>
                                   </td>
@@ -2050,7 +2061,7 @@ export default function AdminPanelPage() {
                   <p className="text-xs text-gray-500">{selectedUser.email}</p>
                   <div className="mt-1 flex items-center gap-2">
                     <span className="badge badge-info uppercase text-[10px]">
-                      {selectedUser.role}
+                      {ROLE_LABELS[selectedUser.role] || selectedUser.role}
                     </span>
                     {selectedUser.isActive ? (
                       <span className="badge badge-success">Cuenta Activa</span>
@@ -2130,7 +2141,7 @@ export default function AdminPanelPage() {
                     </div>
 
                     <div className="drawer-info-item">
-                      <span className="drawer-info-label">Estado KYC</span>
+                      <span className="drawer-info-label">Verificación</span>
                       <div className="drawer-info-val">
                         {VERIFICATION_LABELS[selectedUser.DoctorProfile.verificationStatus] || 'Sin verificar'}
                       </div>
@@ -2144,6 +2155,7 @@ export default function AdminPanelPage() {
                     </div>
                   </div>
 
+                  {selectedUser.DoctorProfile.hasVerificationRequest !== false && (
                   <div className="mt-2">
                     <button
                       type="button"
@@ -2155,6 +2167,7 @@ export default function AdminPanelPage() {
                       <span>Revisar verificación</span>
                     </button>
                   </div>
+                  )}
                 </div>
               )}
 
