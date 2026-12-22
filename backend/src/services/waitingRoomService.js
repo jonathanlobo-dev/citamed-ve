@@ -399,6 +399,7 @@ class WaitingRoomService {
       estimatedWaitMinutes: index * (stats.avgConsultationTime || this.defaultConsultationTime),
       joinedAt: entry.joinedQueueAt,
       calledAt: entry.calledTime || null,
+      startedAt: entry.consultationStart || null,
       isCheckedIn: entry.status === 'checked_in' || Boolean(entry.status === 'called' && entry.checkInTime),
       isRemote: rules.isRemote(entry.appointment),
       earlyOffer: rules.earlyStatus(entry),

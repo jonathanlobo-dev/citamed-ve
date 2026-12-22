@@ -6,6 +6,9 @@
 const platformSettingsService = require('../platformSettingsService');
 const secretCrypto = require('../../utils/secretCrypto');
 const providers = require('./providers');
+const { createModelCooldown } = require('../../utils/modelCooldown');
+
+const cooldown = createModelCooldown();
 
 // Cascada de modelos de Gemini con una misma llave: si el primero está saturado,
 // retirado o tarda demasiado, se prueba el siguiente antes de pasar a otro proveedor
@@ -124,7 +127,7 @@ async function generate({ systemPrompt, userText, json = false }) {
 
   const attempts = [];
 
-  for (const item of chain) {
+  for (const item of cooldown.order(chain)) {
     const start = Date.now();
     try {
       const rawText = await executeProvider(item, { systemPrompt, userText, json });
@@ -145,6 +148,7 @@ async function generate({ systemPrompt, userText, json = false }) {
         }
       }
 
+      cooldown.succeeded(item);
       attempts.push({
         provider: item.provider,
         model: item.model,
@@ -162,12 +166,14 @@ async function generate({ systemPrompt, userText, json = false }) {
       };
     } catch (error) {
       const latencyMs = Date.now() - start;
+      const errorCode = error.code || `HTTP_${error.status || 500}`;
+      cooldown.failed(item, errorCode);
       attempts.push({
         provider: item.provider,
         model: item.model,
         success: false,
         latencyMs,
-        errorCode: error.code || `HTTP_${error.status || 500}`,
+        errorCode,
         errorMessage: error.message
       });
       // Salto automático al siguiente proveedor de la cadena

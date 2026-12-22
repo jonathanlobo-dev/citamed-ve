@@ -175,7 +175,7 @@ const DoctorQueueDashboard = ({
               <div className="consultation-timer">
                 <span className="timer-label">En consulta desde</span>
                 <span className="timer-value">
-                  {formatTime(currentPatient.joinedAt || new Date())}
+                  {formatTime(currentPatient.startedAt || currentPatient.calledAt || currentPatient.joinedAt || new Date())}
                 </span>
               </div>
 
