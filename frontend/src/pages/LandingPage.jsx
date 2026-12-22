@@ -11,7 +11,7 @@ import { useState, useEffect } from 'react';
 import {
   CalendarDays, Armchair, Stethoscope, FileCheck2, Wallet, Globe, UserCog,
   MessageCircle, FileSpreadsheet, Search, HeartPulse, QrCode, ShieldCheck,
-  Lock, BadgeCheck, TrendingUp, Smartphone, ChevronDown, ArrowRight, ArrowUp, Menu, X, Mic, Sparkles
+  Lock, BadgeCheck, TrendingUp, Smartphone, ChevronDown, ArrowRight, ArrowUp, Menu, X, Sparkles
 } from 'lucide-react';
 import { appHref } from '../config/appUrl';
 import { useAuth } from '../context/AuthContext';
@@ -77,51 +77,6 @@ function FeatureCard({ icon: Icon, title, text }) {
       </span>
       <h3 className="font-bold text-slate-900">{title}</h3>
       <p className="text-sm text-slate-600 mt-1 leading-relaxed">{text}</p>
-    </div>
-  );
-}
-
-function HeroMockup() {
-  const rows = [
-    { time: '08:30', name: 'María G.', state: 'Atendida', cls: 'bg-slate-100 text-slate-500' },
-    { time: '09:00', name: 'Luis P.', state: 'En consulta', cls: 'bg-teal-100 text-teal-700' },
-    { time: '09:30', name: 'Ana R.', state: 'En sala', cls: 'bg-amber-100 text-amber-700' },
-    { time: '10:00', name: 'José M.', state: 'Confirmada', cls: 'bg-slate-100 text-slate-700' }
-  ];
-  return (
-    <div className="relative w-full max-w-md mx-auto" aria-hidden="true">
-      <div className="bg-white rounded-3xl shadow-2xl border border-slate-200 p-5">
-        <div className="flex items-center justify-between mb-4">
-          <div>
-            <p className="text-xs text-slate-500">Hoy</p>
-            <p className="font-bold text-slate-900">Tu agenda</p>
-          </div>
-          <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-teal-50 text-teal-700">4 citas</span>
-        </div>
-        <ul className="space-y-2">
-          {rows.map((r) => (
-            <li key={r.time} className="flex items-center gap-3 p-3 rounded-xl bg-slate-50">
-              <span className="text-sm font-mono text-slate-500 w-12">{r.time}</span>
-              <span className="flex-1 font-medium text-slate-800">{r.name}</span>
-              <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${r.cls}`}>{r.state}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-      <div className="absolute -bottom-6 -left-4 sm:-left-10 bg-white rounded-2xl shadow-xl border border-slate-200 p-3 flex items-center gap-3">
-        <span className="p-2 rounded-xl bg-teal-600 text-white"><Mic className="w-4 h-4" /></span>
-        <div>
-          <p className="text-xs text-slate-500">Dictado</p>
-          <p className="text-sm font-semibold text-slate-800">Nota SOAP lista</p>
-        </div>
-      </div>
-      <div className="absolute -top-5 -right-3 sm:-right-8 bg-white rounded-2xl shadow-xl border border-slate-200 p-3 flex items-center gap-3">
-        <span className="p-2 rounded-xl bg-orange-500 text-white"><QrCode className="w-4 h-4" /></span>
-        <div>
-          <p className="text-xs text-slate-500">Récipe</p>
-          <p className="text-sm font-semibold text-slate-800">Verificable</p>
-        </div>
-      </div>
     </div>
   );
 }
