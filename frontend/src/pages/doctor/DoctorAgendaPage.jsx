@@ -283,7 +283,10 @@ function DoctorAgendaPage() {
   const [reloadKey, setReloadKey] = useState(0);
 
   // Estado de Citas
-  const [selectedDate, setSelectedDate] = useState(() => formatLocalDate(new Date()));
+  const [selectedDate, setSelectedDate] = useState(() => (
+    // Desde un aviso se llega al día de esa cita (?fecha=YYYY-MM-DD)
+    /^\d{4}-\d{2}-\d{2}$/.test(searchParams.get('fecha') || '') ? searchParams.get('fecha') : formatLocalDate(new Date())
+  ));
   const [appointments, setAppointments] = useState([]);
   const [loadingAppointments, setLoadingAppointments] = useState(false);
   const [pendingCount, setPendingCount] = useState(0);
@@ -341,7 +344,17 @@ function DoctorAgendaPage() {
   const [viewMode, setViewMode] = useState('day');
   const [openAptId, setOpenAptId] = useState(null);
   // Filtro para mostrar/ocultar citas canceladas y reprogramadas
-  const [showCancelled, setShowCancelled] = useState(false);
+  const [showCancelled, setShowCancelled] = useState(searchParams.get('canceladas') === '1');
+  // Si ya estaba en la agenda y toca otro aviso, cambia de día sin recargar
+  const linkedDate = searchParams.get('fecha');
+  const linkedCancelled = searchParams.get('canceladas') === '1';
+  useEffect(() => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(linkedDate || '')) return;
+    setActiveTab('appointments');
+    setViewMode('day');
+    setSelectedDate(linkedDate);
+    if (linkedCancelled) setShowCancelled(true);
+  }, [linkedDate, linkedCancelled]);
 
   // Cargar citas según el modo de vista activo (día, semana o mes)
   const fetchAppointments = async () => {

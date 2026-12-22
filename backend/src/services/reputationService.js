@@ -692,6 +692,10 @@ async function getDoctorReputationInsights(doctorProfileId) {
     throw new Error('Doctor no encontrado');
   }
 
+  // El nivel guardado podía quedar atrás de las citas (53 consultas y 4,8 seguía en «Nuevo»)
+  const level = await updateReputationLevel(doctorProfileId);
+  if (level.levelChanged) await doctor.reload();
+
   const stats = await getReviewStats(doctorProfileId);
   const progress = doctor.calculateNextLevel();
   const badge = doctor.getReputationBadge();

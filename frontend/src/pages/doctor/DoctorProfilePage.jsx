@@ -641,14 +641,14 @@ const DoctorProfilePage = () => {
                   </div>
                 )}
                 {profile.availableForEmergencies && (
-                  <div className="bg-red-50 rounded-2xl p-6 border border-red-100">
+                  <div className="bg-amber-50 rounded-2xl p-6 border border-amber-200">
                     <div className="flex items-center gap-4">
-                      <div className="w-14 h-14 rounded-xl bg-red-500 flex items-center justify-center">
+                      <div className="w-14 h-14 rounded-xl bg-amber-600 flex items-center justify-center">
                         <AlertCircle className="w-7 h-7 text-white" />
                       </div>
                       <div>
-                        <h4 className="font-bold text-red-800 text-lg">Disponible para Emergencias</h4>
-                        <p className="text-red-600 text-sm">Atención prioritaria en casos urgentes</p>
+                        <h4 className="font-bold text-amber-900 text-lg">Acepta casos urgentes</h4>
+                        <p className="text-amber-800 text-sm">Según su disponibilidad. Si es grave, ve ya al centro de salud más cercano.</p>
                       </div>
                     </div>
                   </div>

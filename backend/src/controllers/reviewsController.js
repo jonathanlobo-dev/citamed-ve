@@ -565,6 +565,8 @@ exports.getPublicReputation = async (req, res) => {
       });
     }
 
+    // El nivel se calcula con las citas y la nota de hoy, no con el último guardado
+    profile.reputationLevel = DoctorProfile.calculateLevel(profile.totalAppointments, profile.averageRating);
     const badge = profile.getReputationBadge();
     const levelRequirements = DoctorProfile.getAllLevelRequirements();
 

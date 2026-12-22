@@ -377,7 +377,7 @@ const BasicInfoEditor = ({ profile, onSave, saving }) => {
             { key: 'acceptsInsurance', label: 'Acepta seguros médicos', icon: Shield },
             { key: 'telemedicineEnabled', label: 'Ofrece telemedicina', icon: Video },
             { key: 'homeVisitsEnabled', label: 'Visitas a domicilio', icon: Home },
-            { key: 'availableForEmergencies', label: 'Disponible para emergencias', icon: AlertCircle },
+            { key: 'availableForEmergencies', label: 'Acepta casos urgentes, según disponibilidad', icon: AlertCircle },
             { key: 'acceptingNewPatients', label: 'Acepta nuevos pacientes', icon: Users }
           ].map(opt => {
             const Icon = opt.icon;
@@ -530,8 +530,6 @@ const LocationEditor = ({ profile, onSave, saving }) => {
     state: profile?.state || '',
     country: profile?.country || 'Venezuela',
     postalCode: profile?.postalCode || '',
-    phoneNumber: profile?.phoneNumber || '',
-    whatsappNumber: profile?.whatsappNumber || '',
     officeLatitude: profile?.officeLatitude || null,
     officeLongitude: profile?.officeLongitude || null
   });
@@ -601,7 +599,30 @@ const LocationEditor = ({ profile, onSave, saving }) => {
         />
       </div>
 
+      {/* Botón guardar */}
+      <div className="flex justify-end pt-4">
+        <button
+          onClick={handleSubmit}
+          disabled={saving}
+          className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-teal-500 to-cyan-500 text-white rounded-xl font-medium"
+        >
+          {saving ? <Loader2 className="w-5 h-5 animate-spin" /> : <Save className="w-5 h-5" />}
+          Guardar Ubicación
+        </button>
+      </div>
+    </div>
+  );
+};
 
+// Editor de Contacto (vive en la pestaña Información)
+const ContactEditor = ({ profile, onSave, saving }) => {
+  const [formData, setFormData] = useState({
+    phoneNumber: profile?.phoneNumber || '',
+    whatsappNumber: profile?.whatsappNumber || ''
+  });
+
+  return (
+    <div className="space-y-6">
       {/* Teléfonos: el personal no se publica; el del consultorio es el que ven los pacientes */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
@@ -641,15 +662,14 @@ const LocationEditor = ({ profile, onSave, saving }) => {
         </div>
       </div>
 
-      {/* Botón guardar */}
       <div className="flex justify-end pt-4">
         <button
-          onClick={handleSubmit}
+          onClick={() => onSave(formData)}
           disabled={saving}
-          className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-teal-500 to-cyan-500 text-white rounded-xl font-medium"
+          className="inline-flex items-center gap-2 px-6 py-3 bg-[#0F766E] hover:bg-[#0B5F59] text-white rounded-xl font-medium"
         >
           {saving ? <Loader2 className="w-5 h-5 animate-spin" /> : <Save className="w-5 h-5" />}
-          Guardar Ubicación
+          Guardar contacto
         </button>
       </div>
     </div>
@@ -1188,8 +1208,8 @@ const DoctorProfileEditPage = () => {
   };
 
   // Guardar ubicación
-  const handleSaveLocation = async (data) => {
-    const result = await updateLocationInfo(data);
+  const handleSaveLocation = async (data, okMessage) => {
+    const result = await updateLocationInfo(data, okMessage);
     if (result?.success) {
       setEditingSection(null);
       fetchCompleteness();
@@ -1215,6 +1235,20 @@ const DoctorProfileEditPage = () => {
             </div>
             <p className="text-gray-500 font-medium">Cargando tu perfil...</p>
           </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Sin datos no se muestra el formulario: saldría vacío y guardar borraría lo que ya existe
+  if (!profile) {
+    return (
+      <div className="min-h-screen bg-gray-50">
+        <Navbar />
+        <div className="mx-auto max-w-md px-5 py-24 text-center" role="alert">
+          <p className="text-lg font-bold text-[#0B2D4A]">No pudimos cargar tu perfil</p>
+          <p className="mt-1 text-gray-600">Revisa tu conexión. Tus datos siguen guardados.</p>
+          <button type="button" onClick={fetchMyProfile} className="mt-5 rounded-xl bg-[#0F766E] px-6 py-3 font-bold text-white">Reintentar</button>
         </div>
       </div>
     );
@@ -1376,6 +1410,21 @@ const DoctorProfileEditPage = () => {
                       </button>
                     </div>
                   )}
+                </div>
+
+                {/* Contacto */}
+                <div className="bg-white rounded-2xl p-8 shadow-sm border border-gray-100">
+                  <SectionHeader icon={Phone} title="Contacto" onEdit={() => setEditingSection('contact')} />
+                  <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="p-4 bg-gray-50 rounded-xl">
+                      <dt className="text-sm text-gray-500">Tu teléfono (no se publica)</dt>
+                      <dd className="font-medium text-gray-900">{profile?.phoneNumber || 'Sin agregar'}</dd>
+                    </div>
+                    <div className="p-4 bg-gray-50 rounded-xl">
+                      <dt className="text-sm text-gray-500">WhatsApp del consultorio (lo ven tus pacientes)</dt>
+                      <dd className="font-medium text-gray-900">{profile?.whatsappNumber || 'Sin agregar'}</dd>
+                    </div>
+                  </dl>
                 </div>
 
                 {/* Formación Académica */}
@@ -1648,16 +1697,6 @@ const DoctorProfileEditPage = () => {
                           </div>
                         </div>
                       )}
-
-                      {profile?.phoneNumber && (
-                        <div className="flex items-center gap-4 p-4 bg-teal-50 rounded-xl">
-                          <Phone className="w-6 h-6 text-teal-600" />
-                          <div>
-                            <p className="font-medium text-teal-800">{profile.phoneNumber}</p>
-                            <p className="text-teal-600 text-sm">Tu teléfono (no se publica)</p>
-                          </div>
-                        </div>
-                      )}
                     </div>
 
                   </div>
@@ -1698,10 +1737,19 @@ const DoctorProfileEditPage = () => {
       <EditModal
         isOpen={editingSection === 'location'}
         onClose={() => setEditingSection(null)}
-        title="Ubicación y Contacto"
+        title="Ubicación del consultorio"
         saving={saving}
       >
         <LocationEditor profile={profile} onSave={handleSaveLocation} saving={saving} />
+      </EditModal>
+
+      <EditModal
+        isOpen={editingSection === 'contact'}
+        onClose={() => setEditingSection(null)}
+        title="Contacto"
+        saving={saving}
+      >
+        <ContactEditor profile={profile} onSave={(data) => handleSaveLocation(data, 'Contacto actualizado')} saving={saving} />
       </EditModal>
 
       <EditModal

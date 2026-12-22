@@ -202,14 +202,14 @@ const useDoctorProfile = (options = {}) => {
   /**
    * Actualiza ubicación del consultorio
    */
-  const updateLocationInfo = useCallback(async (locationData) => {
+  const updateLocationInfo = useCallback(async (locationData, okMessage = 'Ubicación actualizada') => {
     setSaving(true);
 
     try {
       const response = await doctorService.updateLocation(locationData);
       if (response.success) {
         setProfile(prev => ({ ...prev, ...response.data }));
-        toast.success('Ubicación actualizada');
+        toast.success(okMessage);
         await fetchCompleteness();
       } else {
         toast.error(response.message || 'Error al actualizar ubicación');

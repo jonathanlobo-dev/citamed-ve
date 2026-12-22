@@ -6,7 +6,7 @@ import { getSocket } from '../../utils/socket';
 import { timeAgo } from '../../utils/timeAgo';
 import { getNotifications, markNotificationRead, markAllNotificationsRead, deleteNotification } from '../../services/notificationService';
 import PushOptIn from './PushOptIn';
-import { syncPush } from '../../services/pushService';
+import { agendaUrlOf, syncPush } from '../../services/pushService';
 import { isWatchingRoom } from '../../utils/turnAlert';
 
 /**
@@ -83,7 +83,7 @@ export default function NotificationsBell({ tone = 'light' }) {
       setUnread((u) => Math.max(0, u - 1));
       markNotificationRead(n.id).catch(() => {});
     }
-    go(n.url);
+    go(agendaUrlOf(n));
   };
 
   const readAll = async () => {
