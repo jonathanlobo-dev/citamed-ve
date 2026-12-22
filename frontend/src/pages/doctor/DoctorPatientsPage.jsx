@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useLocation, useNavigate, Link } from 'react-router-dom';
 import {
   Users,
   Search,
@@ -24,6 +24,7 @@ import './DoctorPatientsPage.css';
 
 export default function DoctorPatientsPage() {
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [patients, setPatients] = useState([]);
   const [pagination, setPagination] = useState({
@@ -34,11 +35,16 @@ export default function DoctorPatientsPage() {
   });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [search, setSearch] = useState('');
-  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [search, setSearch] = useState(location.state?.buscar || '');
+  const [debouncedSearch, setDebouncedSearch] = useState(location.state?.buscar || '');
   const [drawerImportOpen, setDrawerImportOpen] = useState(false);
 
   const debounceTimerRef = useRef(null);
+
+  // Búsqueda que llega desde la barra de arriba, también si ya se está en esta pantalla
+  useEffect(() => {
+    if (typeof location.state?.buscar === 'string') setSearch(location.state.buscar);
+  }, [location.key, location.state]);
 
   // Debounce de 300 ms al escribir en el buscador
   useEffect(() => {

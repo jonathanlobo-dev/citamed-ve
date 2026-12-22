@@ -20,6 +20,7 @@ function Navbar() {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, logout } = useAuth();
+  const isDoctor = user?.role === 'doctor'; // el médico busca pacientes, no médicos
   const { canInstall, install } = usePwaInstall();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -41,7 +42,7 @@ function Navbar() {
 
   // Búsqueda con debounce
   useEffect(() => {
-    if (searchQuery.length < 2) {
+    if (isDoctor || searchQuery.length < 2) {
       setSearchResults(null);
       return;
     }
@@ -62,12 +63,13 @@ function Navbar() {
     }, 300);
 
     return () => clearTimeout(timer);
-  }, [searchQuery]);
+  }, [searchQuery, isDoctor]);
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
     if (searchQuery.trim()) {
-      navigate(`/directorio?q=${encodeURIComponent(searchQuery.trim())}`);
+      if (isDoctor) navigate('/medico/pacientes', { state: { buscar: searchQuery.trim() } });
+      else navigate(`/directorio?q=${encodeURIComponent(searchQuery.trim())}`);
       setShowSearchDropdown(false);
       setSearchQuery('');
       setMobileMenuOpen(false);
@@ -101,12 +103,12 @@ function Navbar() {
   const navItems = [
     { label: 'Inicio', action: () => goToHome(navigate), icon: <Home className="w-4 h-4" />, type: 'navigate' },
     { label: 'Módulos', action: () => scrollToSection('modulos'), icon: <Grid className="w-4 h-4" />, type: 'scroll', unbuilt: true },
-    { label: 'Directorio Médico', action: () => navigate('/directorio'), icon: <Stethoscope className="w-4 h-4" />, type: 'navigate' },
+    { label: 'Directorio Médico', action: () => navigate('/directorio'), icon: <Stethoscope className="w-4 h-4" />, type: 'navigate', hidden: isDoctor },
     { label: 'Clínicas', action: () => navigate('/clinicas'), icon: <Building2 className="w-4 h-4" />, type: 'navigate', unbuilt: true },
     { label: 'Seguros', action: () => navigate('/seguros'), icon: <Shield className="w-4 h-4" />, type: 'navigate', unbuilt: true },
     { label: 'Beneficios', action: () => scrollToSection('beneficios'), icon: null, type: 'scroll', unbuilt: true },
     { label: 'FAQ', action: () => scrollToSection('faq'), icon: <HelpCircle className="w-4 h-4" />, type: 'scroll', unbuilt: true },
-  ].filter((item) => SHOW_UNBUILT_SECTIONS || !item.unbuilt);
+  ].filter((item) => !item.hidden && (SHOW_UNBUILT_SECTIONS || !item.unbuilt));
 
   // El médico ve el mismo marco (menú lateral) en todas sus pantallas
   if (usesDoctorShell(location.pathname, user?.role)) return <DoctorShell />;
@@ -154,7 +156,7 @@ function Navbar() {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   onFocus={() => searchResults && setShowSearchDropdown(true)}
-                  placeholder="Buscar médicos, especialidades, ciudades..."
+                  placeholder={isDoctor ? 'Buscar paciente' : 'Buscar médicos, especialidades, ciudades...'}
                   className="w-full pl-12 pr-4 py-2.5 bg-white border border-white rounded-full text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#00BFA6]/60 transition-all"
                 />
                 {searchLoading && (
@@ -404,7 +406,7 @@ function Navbar() {
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Buscar médicos, especialidades..."
+                    placeholder={isDoctor ? 'Buscar paciente' : 'Buscar médicos, especialidades...'}
                     className="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary focus:bg-white transition-all"
                   />
                 </form>

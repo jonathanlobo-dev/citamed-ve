@@ -43,8 +43,7 @@ const buildMyAccount = (can) => [
   { to: '/medico/perfil/editar', label: 'Perfil médico', icon: User },
   ...(FEATURES.assistant && can('assistant') ? [{ to: '/medico/asistentes', label: 'Mi asistente', icon: UserCheck }] : []),
   ...(FEATURES.subscriptions ? [{ to: '/medico/plan', label: 'Mi plan', icon: BadgeCheck }] : []),
-  { to: '/cuenta', label: 'Mi cuenta', icon: Settings },
-  { to: '/directorio', label: 'Directorio médico', icon: Search }
+  { to: '/cuenta', label: 'Mi cuenta', icon: Settings }
 ];
 
 function SideLink({ item, onClick, collapsed }) {
@@ -146,8 +145,9 @@ export default function DoctorShell({ profile }) {
 
   const handleSearch = (e) => {
     e.preventDefault();
-    const q = query.trim();
-    navigate(q ? `/directorio?q=${encodeURIComponent(q)}` : '/directorio');
+    // El nombre va en el estado y no en la dirección: es un dato de paciente
+    navigate('/medico/pacientes', { state: { buscar: query.trim() } });
+    setQuery('');
   };
 
   return (
@@ -173,7 +173,7 @@ export default function DoctorShell({ profile }) {
 
           <form onSubmit={handleSearch} className="hidden md:flex items-center gap-2 ml-auto w-64 px-3 h-10 rounded-lg bg-white/10 border border-white/15">
             <Search className="w-4 h-4 text-white/60" />
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar médicos" className="flex-1 bg-transparent text-sm outline-none text-white placeholder-white/60" />
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar paciente" aria-label="Buscar paciente" className="flex-1 bg-transparent text-sm outline-none text-white placeholder-white/60" />
           </form>
 
           <div className="ml-auto md:ml-4"><NotificationsBell tone="dark" /></div>
