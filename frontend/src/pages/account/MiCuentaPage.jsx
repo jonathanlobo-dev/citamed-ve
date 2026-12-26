@@ -7,7 +7,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { Lock, Smartphone, User, LogOut, CheckCircle2, Clock, XCircle, ChevronRight, ChevronDown } from 'lucide-react';
+import { Lock, ShieldCheck, Smartphone, User, LogOut, CheckCircle2, Clock, XCircle, ChevronRight, ChevronDown } from 'lucide-react';
 import ScreenHero from '../../components/common/ScreenHero';
 import sessionService from '../../services/sessionService';
 import { plural } from '../../utils/plural';
@@ -15,6 +15,8 @@ import Navbar from '../../components/common/Navbar/Navbar';
 import SideDrawer from '../../components/common/SideDrawer/SideDrawer';
 import PasswordStrengthIndicator from '../../components/auth/PasswordStrengthIndicator';
 import { useAuth } from '../../context/AuthContext';
+import TwoFactorDrawer from '../../components/auth/TwoFactorDrawer';
+import twoFactorService from '../../services/twoFactorService';
 import accountService, { accountErrorMessage } from '../../services/accountService';
 
 const PROFILE_LINK = {
@@ -270,6 +272,13 @@ export default function MiCuentaPage() {
   const [emailOpen, setEmailOpen] = useState(false);
   const [passwordOpen, setPasswordOpen] = useState(false);
   const [requestItem, setRequestItem] = useState(null);
+  const [twoFactorOpen, setTwoFactorOpen] = useState(false);
+  const [twoFactor, setTwoFactor] = useState(null);
+
+  const loadTwoFactor = useCallback(async () => {
+    try { setTwoFactor((await twoFactorService.getStatus()).data); } catch { /* la fila queda sin estado y el panel lo reintenta */ }
+  }, []);
+  useEffect(() => { loadTwoFactor(); }, [loadTwoFactor]);
 
   // La asistente no tiene acceso a /account: no se pide ni se ofrecen sus datos personales
   const isAssistant = user?.role === 'assistant';
@@ -314,6 +323,12 @@ export default function MiCuentaPage() {
         )}
 
         <Row icon={Lock} title="Cambiar clave" hint="Cámbiala cada cierto tiempo" onClick={() => setPasswordOpen(true)} />
+        <Row
+          icon={ShieldCheck}
+          title="Verificación en dos pasos"
+          hint={twoFactor?.enabled ? 'Activa: al entrar pedimos un código de tu teléfono' : 'Protege tu cuenta con un código de tu teléfono'}
+          onClick={() => setTwoFactorOpen(true)}
+        />
         {user?.role !== 'assistant' && <Row icon={Smartphone} title="Mis dispositivos" hint={sessionsCount == null ? 'Dónde tienes la sesión abierta' : `${plural(sessionsCount, 'sesión abierta', 'sesiones abiertas')}`} to="/settings/sessions" />}
         {!isAssistant && <Row icon={User} title="Datos personales" hint={user?.role === 'doctor' ? 'Nombre, cédula y MPPS' : 'Nombre, cédula y teléfono'} onClick={() => setDataOpen(!dataOpen)} open={dataOpen} />}
 
@@ -388,6 +403,7 @@ export default function MiCuentaPage() {
 
       <EmailDrawer open={emailOpen} onClose={() => setEmailOpen(false)} currentEmail={summary?.email || user?.email || ''} onChanged={onEmailChanged} />
       <PasswordDrawer open={passwordOpen} onClose={() => setPasswordOpen(false)} />
+      <TwoFactorDrawer open={twoFactorOpen} onClose={() => setTwoFactorOpen(false)} status={twoFactor} onChanged={loadTwoFactor} />
       <ChangeRequestDrawer item={requestItem} onClose={() => setRequestItem(null)} onSent={load} />
     </div>
   );

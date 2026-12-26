@@ -8,17 +8,6 @@
 const twoFactorService = require('../services/twoFactorService');
 const { logger } = require('../config/logger');
 
-/**
- * Extrae IP del request (proxy-aware)
- */
-function getClientIP(req) {
-  return req.headers['x-forwarded-for']?.split(',')[0]?.trim() ||
-         req.headers['x-real-ip'] ||
-         req.connection?.remoteAddress ||
-         req.ip ||
-         'unknown';
-}
-
 const twoFactorController = {
   /**
    * Genera secret y QR para configurar 2FA
@@ -34,7 +23,8 @@ const twoFactorController = {
         data: {
           qrCode: result.qrCode,
           manualEntryKey: result.manualEntryKey,
-          secret: result.secret
+          secret: result.secret,
+          otpauthUrl: result.otpauthUrl
         },
         message: 'Escanea el código QR con tu app authenticator'
       });
@@ -75,44 +65,6 @@ const twoFactorController = {
   },
 
   /**
-   * Verifica código 2FA (durante login)
-   * POST /api/2fa/verify
-   */
-  async verify(req, res) {
-    try {
-      const { userId, token } = req.body;
-      const ipAddress = getClientIP(req);
-      const userAgent = req.headers['user-agent'] || null;
-
-      const result = await twoFactorService.verifyTwoFactorToken(
-        userId,
-        token,
-        ipAddress,
-        userAgent
-      );
-
-      if (result.success) {
-        res.json({
-          success: true,
-          data: { method: result.method },
-          message: 'Código verificado correctamente'
-        });
-      } else {
-        res.status(401).json({
-          success: false,
-          message: 'Código inválido'
-        });
-      }
-    } catch (error) {
-      logger.error('Error verifying 2FA', { error: error.message, userId: req.body?.userId });
-      res.status(400).json({
-        success: false,
-        message: error.message
-      });
-    }
-  },
-
-  /**
    * Desactiva 2FA (requiere contraseña)
    * POST /api/2fa/disable
    */
@@ -130,8 +82,7 @@ const twoFactorController = {
     } catch (error) {
       logger.error('Error disabling 2FA', { error: error.message, userId: req.user?.id });
 
-      const statusCode = error.message === 'Contraseña incorrecta' ? 401 : 400;
-      res.status(statusCode).json({
+      res.status(400).json({
         success: false,
         message: error.message
       });
@@ -159,8 +110,7 @@ const twoFactorController = {
     } catch (error) {
       logger.error('Error regenerating backup codes', { error: error.message, userId: req.user?.id });
 
-      const statusCode = error.message === 'Contraseña incorrecta' ? 401 : 400;
-      res.status(statusCode).json({
+      res.status(400).json({
         success: false,
         message: error.message
       });

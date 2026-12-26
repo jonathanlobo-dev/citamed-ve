@@ -12,7 +12,6 @@ const rateLimit = require('express-rate-limit');
 const twoFactorController = require('../controllers/twoFactorController');
 const twoFactorValidator = require('../validators/twoFactorValidator');
 const { authMiddleware } = require('../middleware/auth');
-const { requirePermission } = require('../middleware/rbacMiddleware');
 const { auditLog } = require('../middleware/auditMiddleware');
 
 // ============================================================
@@ -35,16 +34,13 @@ const generateLimiter = rateLimit({
   legacyHeaders: false
 });
 
-/**
- * Rate limiter para verificación de códigos
- * 10 requests por 15 minutos (previene fuerza bruta)
- */
-const verifyLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutos
+/** Acciones que piden la contraseña: frena a quien la adivine con una sesión ajena abierta */
+const passwordLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
   max: 10,
   message: {
     success: false,
-    message: 'Demasiados intentos de verificación. Intenta en 15 minutos.',
+    message: 'Demasiados intentos. Espera 15 minutos.',
     code: 'RATE_LIMITED'
   },
   standardHeaders: true,
@@ -52,7 +48,8 @@ const verifyLimiter = rateLimit({
 });
 
 // ============================================================
-// RUTAS PROTEGIDAS (requieren autenticación)
+// RUTAS PROTEGIDAS: cada quien gestiona solo SU cuenta (req.user.id), con cualquier rol.
+// El código del inicio de sesión se verifica en POST /api/auth/login/2fa.
 // ============================================================
 
 /**
@@ -63,7 +60,6 @@ const verifyLimiter = rateLimit({
 router.post(
   '/generate',
   authMiddleware,
-  requirePermission('2fa.enable'),
   generateLimiter,
   twoFactorController.generateSecret
 );
@@ -76,7 +72,6 @@ router.post(
 router.post(
   '/enable',
   authMiddleware,
-  requirePermission('2fa.enable'),
   twoFactorValidator.validateEnable,
   auditLog({ action: 'auth.2fa.enabled', resource: 'user', severity: 'warning', trackChanges: true }),
   twoFactorController.enable
@@ -90,7 +85,7 @@ router.post(
 router.post(
   '/disable',
   authMiddleware,
-  requirePermission('2fa.disable'),
+  passwordLimiter,
   twoFactorValidator.validateDisable,
   auditLog({ action: 'auth.2fa.disabled', resource: 'user', severity: 'warning', trackChanges: true }),
   twoFactorController.disable
@@ -104,7 +99,7 @@ router.post(
 router.post(
   '/regenerate-backup-codes',
   authMiddleware,
-  requirePermission('2fa.enable'),
+  passwordLimiter,
   twoFactorValidator.validateRegenerateBackupCodes,
   twoFactorController.regenerateBackupCodes
 );
@@ -130,22 +125,6 @@ router.get(
   authMiddleware,
   twoFactorValidator.validateGetHistory,
   twoFactorController.getHistory
-);
-
-// ============================================================
-// RUTAS PÚBLICAS (durante login)
-// ============================================================
-
-/**
- * @route   POST /api/2fa/verify
- * @desc    Verifica código 2FA (durante login)
- * @access  Public (llamado durante el proceso de login)
- */
-router.post(
-  '/verify',
-  verifyLimiter,
-  twoFactorValidator.validateVerify,
-  twoFactorController.verify
 );
 
 module.exports = router;

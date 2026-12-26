@@ -45,23 +45,6 @@ const twoFactorValidator = {
   ],
 
   /**
-   * Validación para verificar código 2FA
-   */
-  validateVerify: [
-    body('userId')
-      .notEmpty().withMessage('userId es requerido')
-      .isInt({ min: 1 }).withMessage('userId debe ser un número válido'),
-
-    body('token')
-      .trim()
-      .notEmpty().withMessage('Código es requerido')
-      .isLength({ min: 6, max: 8 }).withMessage('Código debe tener 6-8 caracteres')
-      .matches(/^[A-Za-z0-9]+$/).withMessage('Código solo puede contener letras y números'),
-
-    handleValidationErrors
-  ],
-
-  /**
    * Validación para desactivar 2FA
    */
   validateDisable: [

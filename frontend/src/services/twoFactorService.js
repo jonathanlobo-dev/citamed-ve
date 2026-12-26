@@ -29,17 +29,6 @@ const twoFactorService = {
   },
 
   /**
-   * Verifica código 2FA (durante login)
-   * @param {number} userId - ID del usuario
-   * @param {string} token - Código de 6 dígitos o backup code
-   * @returns {Promise<Object>} { success, method }
-   */
-  async verify(userId, token) {
-    const response = await api.post('/2fa/verify', { userId, token });
-    return response.data;
-  },
-
-  /**
    * Desactiva 2FA
    * @param {string} password - Contraseña del usuario
    * @returns {Promise<Object>} { success }

@@ -68,7 +68,7 @@ export function AuthProvider({ children }) {
           return {
             success: true,
             requires2FA: true,
-            userId: response.data.userId,
+            challenge: response.data.challenge,
             message: response.data.message
           };
         }
@@ -105,9 +105,9 @@ export function AuthProvider({ children }) {
   };
 
   // Login con verificación 2FA (segundo paso)
-  const loginWith2FA = async (userId, token) => {
+  const loginWith2FA = async (challenge, token) => {
     try {
-      const response = await axios.post(`${API_URL}/auth/login/2fa`, { userId, token });
+      const response = await axios.post(`${API_URL}/auth/login/2fa`, { challenge, token });
 
       if (response.data.success) {
         const { token: authToken, user: userData, profile } = response.data.data;
@@ -123,8 +123,10 @@ export function AuthProvider({ children }) {
         return { success: false, message: response.data.message || 'Código inválido' };
       }
     } catch (error) {
-      const message = error.response?.data?.message || 'Código de verificación inválido';
-      return { success: false, message };
+      const message = !error.response
+        ? 'No pudimos conectar con CitaMed. Revisa tu conexión a internet e intenta de nuevo.'
+        : error.response.data?.message || 'Código incorrecto';
+      return { success: false, message, code: error.response?.data?.code };
     }
   };
 

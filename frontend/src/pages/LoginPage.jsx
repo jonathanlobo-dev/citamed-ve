@@ -5,7 +5,7 @@ import { useAuth } from '../context/AuthContext';
 // eslint-disable-next-line no-unused-vars
 import { motion } from 'framer-motion';
 import { ArrowLeft, Eye, EyeOff, AlertCircle } from 'lucide-react';
-import TwoFactorLoginModal from '../components/auth/TwoFactorLoginModal';
+import TwoFactorLoginDrawer from '../components/auth/TwoFactorLoginDrawer';
 import toast from 'react-hot-toast';
 import TurnstileWidget from '../components/common/TurnstileWidget';
 
@@ -46,7 +46,7 @@ function LoginPage() {
 
   // Estado para 2FA
   const [requires2FA, setRequires2FA] = useState(false);
-  const [tempUserId, setTempUserId] = useState(null);
+  const [challenge, setChallenge] = useState(null);
   const [twoFactorLoading, setTwoFactorLoading] = useState(false);
   const [twoFactorError, setTwoFactorError] = useState(null);
 
@@ -115,7 +115,7 @@ function LoginPage() {
       if (result.success) {
         // Verificar si requiere 2FA
         if (result.requires2FA) {
-          setTempUserId(result.userId);
+          setChallenge(result.challenge);
           setRequires2FA(true);
           setLoading(false);
           return;
@@ -156,11 +156,11 @@ function LoginPage() {
     setTwoFactorError(null);
 
     try {
-      const result = await loginWith2FA(tempUserId, code);
+      const result = await loginWith2FA(challenge, code);
 
       if (result.success) {
         setRequires2FA(false);
-        setTempUserId(null);
+        setChallenge(null);
         const userRole = result.user.role;
         const targetPath = getRedirectTarget(userRole);
         toast.success('¡Bienvenido de vuelta!');
@@ -168,7 +168,14 @@ function LoginPage() {
           navigate(targetPath, { replace: true });
         }, 1000);
       } else {
-        setTwoFactorError(result.message || 'Código inválido');
+        // Pasaron los 10 minutos (o cambió la contraseña): hay que empezar de nuevo
+        if (result.code === 'CHALLENGE_EXPIRED') {
+          setRequires2FA(false);
+          setChallenge(null);
+          setErrors({ general: result.message });
+          return;
+        }
+        setTwoFactorError(result.message || 'Código incorrecto');
       }
     } catch (error) {
       console.error('Error en 2FA:', error);
@@ -176,12 +183,12 @@ function LoginPage() {
     } finally {
       setTwoFactorLoading(false);
     }
-  }, [tempUserId, loginWith2FA, location, searchParams, navigate]);
+  }, [challenge, loginWith2FA, location, searchParams, navigate]);
 
-  // Cerrar modal 2FA
+  // Cerrar el panel del código
   const handle2FAClose = useCallback(() => {
     setRequires2FA(false);
-    setTempUserId(null);
+    setChallenge(null);
     setTwoFactorError(null);
   }, []);
 
@@ -308,8 +315,8 @@ function LoginPage() {
         </div>
       </motion.div>
 
-      {/* Modal de verificación 2FA */}
-      <TwoFactorLoginModal
+      {/* Código de la verificación en dos pasos */}
+      <TwoFactorLoginDrawer
         isOpen={requires2FA}
         onClose={handle2FAClose}
         onVerify={handle2FAVerify}

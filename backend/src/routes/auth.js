@@ -77,12 +77,12 @@ router.post("/login",
  *           schema:
  *             type: object
  *             required:
- *               - userId
+ *               - challenge
  *               - token
  *             properties:
- *               userId:
- *                 type: integer
- *                 description: ID del usuario (recibido del primer paso)
+ *               challenge:
+ *                 type: string
+ *                 description: Pase de 10 minutos que entrega el primer paso cuando la contraseña es correcta
  *               token:
  *                 type: string
  *                 description: Código de 6 dígitos de la app o backup code de 8 caracteres

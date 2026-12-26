@@ -113,7 +113,12 @@ const twoFactorService = {
     }
 
     if (user.twoFactorEnabled) {
-      throw new Error('2FA ya está activado. Desactívalo primero para configurar uno nuevo.');
+      throw new Error('La verificación en dos pasos ya está activa.');
+    }
+
+    // Sin llave no se puede guardar: se avisa antes de que la persona escanee el código
+    if (!CONFIG.encryptionKey || CONFIG.encryptionKey.length !== 64) {
+      throw new Error('La verificación en dos pasos no está disponible en este momento. Escríbenos a soporte.');
     }
 
     // Generar secret con speakeasy
@@ -150,7 +155,7 @@ const twoFactorService = {
     }
 
     if (user.twoFactorEnabled) {
-      throw new Error('2FA ya está activado');
+      throw new Error('La verificación en dos pasos ya está activa.');
     }
 
     // Verificar el código TOTP
@@ -163,7 +168,7 @@ const twoFactorService = {
 
     if (!verified) {
       logger.warn('2FA enable failed - invalid code', { userId });
-      throw new Error('Código inválido. Verifica que la hora de tu dispositivo esté sincronizada.');
+      throw new Error('Código incorrecto. Usa el más reciente y revisa que la hora de tu teléfono esté en automático.');
     }
 
     // Generar backup codes

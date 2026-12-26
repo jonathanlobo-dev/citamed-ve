@@ -1,8 +1,9 @@
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { tokenPayload } = require('../utils/tokenFingerprint');
+const { createChallenge, readChallenge, challengeMatches } = require('../utils/twoFactorChallenge');
 const { validationResult } = require('express-validator');
-const { User, DoctorProfile, PatientProfile, ProviderProfile, sequelize } = require('../models/index');
+const { User, DoctorProfile, PatientProfile, ProviderProfile, TwoFactorAttempt, sequelize } = require('../models/index');
 const authService = require('../services/authService');
 const sessionService = require('../services/sessionService');
 const { logger } = require('../config/logger');
@@ -217,8 +218,8 @@ const authController = {
         return res.json({
           success: true,
           requires2FA: true,
-          userId: user.id,
-          message: 'Se requiere verificación de dos factores'
+          challenge: createChallenge(user),
+          message: 'Escribe el código de tu aplicación para entrar'
         });
       }
 
@@ -285,28 +286,27 @@ const authController = {
    */
   loginWith2FA: async (req, res) => {
     try {
-      const { userId, token: twoFactorToken } = req.body;
+      const { challenge, token: twoFactorToken } = req.body;
 
-      if (!userId || !twoFactorToken) {
-        return res.status(400).json({
-          success: false,
-          message: 'userId y token son obligatorios'
-        });
+      if (!twoFactorToken || typeof twoFactorToken !== 'string') {
+        return res.status(400).json({ success: false, message: 'Escribe el código de verificación' });
       }
 
-      const user = await User.findByPk(userId);
-
-      if (!user) {
+      // El pase prueba que la contraseña ya fue correcta: sin él, un código no sirve de nada
+      const pass = readChallenge(challenge);
+      const user = pass ? await User.findByPk(pass.uid) : null;
+      if (!challengeMatches(pass, user) || !user.twoFactorEnabled) {
         return res.status(401).json({
           success: false,
-          message: 'Usuario no encontrado'
+          code: 'CHALLENGE_EXPIRED',
+          message: 'Pasó mucho tiempo. Escribe tu correo y tu contraseña otra vez.'
         });
       }
 
-      if (!user.twoFactorEnabled) {
-        return res.status(400).json({
+      if (await TwoFactorAttempt.countRecentFailures(user.id, 15) >= 8) {
+        return res.status(429).json({
           success: false,
-          message: '2FA no está activado para este usuario'
+          message: 'Demasiados códigos incorrectos. Espera 15 minutos e intenta de nuevo.'
         });
       }
 
@@ -318,7 +318,7 @@ const authController = {
       const userAgent = req.headers['user-agent'] || null;
 
       const verification = await twoFactorService.verifyTwoFactorToken(
-        userId,
+        user.id,
         twoFactorToken,
         ipAddress,
         userAgent
@@ -327,7 +327,7 @@ const authController = {
       if (!verification.success) {
         return res.status(401).json({
           success: false,
-          message: 'Código de verificación inválido'
+          message: 'Código incorrecto. Revisa que sea el más reciente de tu aplicación.'
         });
       }
 
