@@ -75,13 +75,13 @@ async function getBrand(rawCode) {
     owner.appointmentId
       ? db.Appointment.findByPk(owner.appointmentId, {
         attributes: ['id'],
-        include: [{ model: db.Clinic, as: 'clinic', attributes: ['id', 'name', 'logoUrl'] }]
+        include: [{ model: db.Clinic, as: 'clinic', attributes: ['id', 'commercialName', 'logoUrl'] }]
       })
       : null
   ]);
   const clinic = appointment?.clinic;
   return {
-    clinicName: header?.clinicDisplay || clinic?.name || profile?.clinicName || null,
+    clinicName: header?.clinicDisplay || clinic?.commercialName || profile?.clinicName || null,
     logoPath: logoId ? `/public/logos/${logoId}` : null,
     clinicLogoUrl: httpsOnly(clinic?.logoUrl),
     doctorPhoto: httpsOnly(profile?.profilePhoto)
