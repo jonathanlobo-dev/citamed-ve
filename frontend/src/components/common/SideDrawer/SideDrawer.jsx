@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
+import { lockScroll } from './scrollLock';
 import './SideDrawer.css';
 
 /**
@@ -27,8 +28,7 @@ export default function SideDrawer({ open, onClose, title, subtitle, children, f
     if (!open) return;
 
     previouslyFocusedRef.current = document.activeElement;
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const unlockScroll = lockScroll();
 
     // Foco inicial en el panel para accesibilidad
     const timer = setTimeout(() => {
@@ -48,7 +48,7 @@ export default function SideDrawer({ open, onClose, title, subtitle, children, f
 
     return () => {
       clearTimeout(timer);
-      document.body.style.overflow = originalOverflow;
+      unlockScroll();
       window.removeEventListener('keydown', handleKeyDown);
       if (previouslyFocusedRef.current && previouslyFocusedRef.current.focus) {
         previouslyFocusedRef.current.focus();
