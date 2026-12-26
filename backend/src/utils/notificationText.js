@@ -19,4 +19,11 @@ function reportedPaymentText(patientName, { amountUsd, amountVes, method }) {
   return `${patientName} reportó $${money(amountUsd)} por ${PAY_METHODS[method] || 'otro método'}${ves}. Confírmalo en Cobros.`;
 }
 
-module.exports = { whenText, reportedPaymentText };
+/** El consultorio movió la cita: de cuándo a cuándo, y el motivo si lo escribieron. */
+function movedByClinicText(before, after, reason) {
+  const why = String(reason || '').trim();
+  return `El consultorio pasó tu cita del ${whenText(before.appointmentDate, before.appointmentTime)} al ${whenText(after.appointmentDate, after.appointmentTime)}`
+    + `${why ? ` Motivo: ${why.slice(0, 120).replace(/[.\s]+$/, '')}.` : ''} Si no puedes, cámbiala en Mis citas.`;
+}
+
+module.exports = { whenText, reportedPaymentText, movedByClinicText };

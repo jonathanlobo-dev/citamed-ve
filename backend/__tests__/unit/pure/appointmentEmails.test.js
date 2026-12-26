@@ -130,3 +130,14 @@ describe('interruptor', () => {
     expect(emailsEnabled({ APPOINTMENT_EMAILS_ENABLED: v })).toBe(e);
   });
 });
+
+describe('correo de cita movida por el consultorio', () => {
+  const { buildEmail: build } = require('../../../src/utils/appointmentEmails');
+  test('dice la fecha nueva, que quedó confirmada y el motivo sin HTML', () => {
+    const m = build('moved', { patientName: 'Rosa', doctorName: 'Dra. Carla Mendoza', date: '2026-12-29', time: '14:30', manageUrl: 'https://x/y', reason: '<b>cirugía</b>' });
+    expect(m.subject).toBe('Tu cita con Dra. Carla Mendoza cambió al martes 29 de diciembre a las 2:30 p. m.');
+    expect(m.html).toContain('confirmada');
+    expect(m.html).not.toContain('<b>cirugía</b>');
+    expect(m.text).toContain('Motivo:');
+  });
+});

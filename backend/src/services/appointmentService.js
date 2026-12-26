@@ -19,6 +19,7 @@ const { normalizeCedula, normalizePhoneVE } = require('../utils/identity');
 const auditService = require('./auditService');
 const notificationService = require('./notificationService');
 const { hasPassed } = require('../utils/appointmentPast');
+const { movedByClinicText } = require('../utils/notificationText');
 
 const {
   Appointment,
@@ -786,7 +787,9 @@ class AppointmentService {
   }
 
   /**
-   * Reprogramar una cita
+   * Reprogramar una cita.
+   * La mueve el paciente: queda por confirmar y se avisa al médico.
+   * La mueve el consultorio (médico, asistente o admin): queda confirmada y se avisa al paciente.
    */
   async rescheduleAppointment(appointmentId, newDate, newTime, reason, actor = null) {
     const originalAppointment = await Appointment.findByPk(appointmentId);
@@ -801,6 +804,7 @@ class AppointmentService {
     if (!originalAppointment.canBeRescheduled()) {
       throw new Error('Esta cita no puede ser reprogramada');
     }
+    const byClinic = !!actor && actor.role !== 'patient';
 
     // Verificar disponibilidad del nuevo horario
     const availability = await this.getAvailableSlots(
@@ -826,13 +830,24 @@ class AppointmentService {
       attributes: ['id', 'appointmentTime', 'duration', 'status']
     });
     if (findPatientOverlap(patientDay, newTime, originalAppointment.duration, originalAppointment.id)) {
-      throw new Error(OVERLAP_MESSAGE);
+      throw new Error(byClinic ? 'El paciente ya tiene otra cita a esa hora. Elige otro horario.' : OVERLAP_MESSAGE);
     }
 
     // La nueva cita, la original reprogramada y su turno en la cola cambian juntos o no cambian (DEF-06)
     const transaction = await db.sequelize.transaction();
     let newAppointment;
     try {
+      // Mismo bloqueo que iniciar consulta y cancelar: la asistente no mueve una cita que el médico está empezando
+      await db.sequelize.query('SELECT pg_advisory_xact_lock(hashtext(:k))', {
+        replacements: { k: `consult-${originalAppointment.doctorId}-${String(originalAppointment.appointmentDate).slice(0, 10)}` }, transaction
+      });
+      await originalAppointment.reload({ transaction });
+      if (!originalAppointment.canBeRescheduled()) {
+        const err = new Error('Esta cita cambió mientras la movías. Actualiza la agenda y revisa su estado.');
+        err.statusCode = 409;
+        throw err;
+      }
+
       newAppointment = await Appointment.create({
         patientId: originalAppointment.patientId,
         doctorId: originalAppointment.doctorId,
@@ -851,7 +866,7 @@ class AppointmentService {
         clinicId: originalAppointment.clinicId,
         locationId: originalAppointment.locationId,
         consultationFee: originalAppointment.consultationFee,
-        status: 'pending',
+        status: byClinic ? 'confirmed' : 'pending',
         rescheduledFrom: originalAppointment.id
       }, { transaction });
 
@@ -865,6 +880,17 @@ class AppointmentService {
       // La cita original sale de la cola del día
       await this._closeQueueEntry(originalAppointment, transaction);
 
+      // La nueva toma su turno, igual que una cita recién agendada: sin esto no salía en la sala del médico
+      await WaitingQueue.addToQueueByAppointmentTime({
+        id: newAppointment.id,
+        doctorId: newAppointment.doctorId,
+        patientId: newAppointment.patientId,
+        appointmentDate: newDate,
+        appointmentTime: newTime,
+        duration: newAppointment.duration,
+        createdAt: newAppointment.createdAt
+      }, 30, transaction);
+
       await transaction.commit();
     } catch (error) {
       await transaction.rollback();
@@ -874,6 +900,15 @@ class AppointmentService {
       throw error;
     }
     this._refreshDoctorQueue(originalAppointment.doctorId);
+
+    if (byClinic) {
+      notificationService.notifyLater(newAppointment.patientId, {
+        type: 'appointment_moved', title: 'Tu cita cambió de horario',
+        body: movedByClinicText(originalAppointment, newAppointment, reason),
+        url: '/paciente/mis-citas', tag: `cita-${newAppointment.id}`
+      });
+      return newAppointment;
+    }
 
     notificationService.nameOf(newAppointment.patientId).then((name) => notificationService.notify(newAppointment.doctorId, {
       type: 'appointment_rescheduled', title: 'Cita reprogramada por confirmar',

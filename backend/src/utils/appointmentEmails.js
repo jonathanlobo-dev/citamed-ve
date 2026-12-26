@@ -79,7 +79,7 @@ function button(url, label) {
 }
 
 /**
- * kind: 'reminder' | 'confirmation' | 'cancellation'
+ * kind: 'reminder' | 'confirmation' | 'moved' | 'cancellation'
  * data: { patientName, doctorName, specialty, date, time, location, manageUrl, confirmUrl, cancelledBy }
  * Devuelve { subject, html, text }.
  */
@@ -108,6 +108,15 @@ function buildEmail(kind, data) {
       subject: `Tu cita con ${data.doctorName} quedó registrada para el ${dateText}`,
       html: shell('Cita registrada', `<p>${hello}</p><p>Registramos tu cita. El médico la revisará y la confirmará; te avisaremos si cambia algo.</p>${details}${button(data.manageUrl, 'Ver mis citas')}`),
       text: `${hello.replace(/&[^;]+;/g, '')}\n\nRegistramos tu cita.\n${textDetails}\n\nVer mis citas: ${data.manageUrl}`
+    };
+  }
+
+  if (kind === 'moved') {
+    const intro = `El consultorio cambió el horario de tu cita. Ya quedó confirmada para el ${dateText} a las ${timeText}.`;
+    return {
+      subject: `Tu cita con ${data.doctorName} cambió al ${dateText} a las ${timeText}`,
+      html: shell('Tu cita cambió de horario', `<p>${hello}</p><p>${esc(intro)}</p>${details}${data.reason ? `<p>Motivo: ${esc(data.reason)}</p>` : ''}<p>Si no puedes en ese horario, cámbiala o cancélala desde <strong>Mis citas</strong>.</p>${button(data.manageUrl, 'Ver mis citas')}`),
+      text: `${hello.replace(/&[^;]+;/g, '')}\n\n${intro}\n${textDetails}${data.reason ? `\nMotivo: ${data.reason}` : ''}\n\nSi no puedes, cámbiala o cancélala: ${data.manageUrl}`
     };
   }
 

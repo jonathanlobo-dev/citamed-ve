@@ -80,6 +80,20 @@ class ReminderService {
     }
   }
 
+  /** Correo cuando el consultorio mueve la cita. */
+  async sendMovedNotification(appointment, reason) {
+    if (!emailsEnabled()) return { sent: false, reason: 'disabled' };
+    try {
+      const full = await this._load(appointment);
+      if (!full || !canEmailPatient(full.patient)) return { sent: false, reason: 'no_recipient' };
+      const ok = await send(full.patient.email, buildEmail('moved', emailData(full, { reason: String(reason || '').trim().slice(0, 300) })));
+      return { sent: ok };
+    } catch (error) {
+      logger.error('[Reminder] Correo de cambio de horario falló', { error: error.message });
+      return { sent: false, reason: 'error' };
+    }
+  }
+
   /** Correo al cancelar una cita. */
   async sendCancellationNotification(appointment, cancelledBy) {
     if (!emailsEnabled()) return { sent: false, reason: 'disabled' };

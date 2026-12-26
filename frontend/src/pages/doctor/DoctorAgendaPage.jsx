@@ -14,7 +14,7 @@ import { motion } from 'framer-motion';
 import {
   Calendar, Clock, Plus, X, Save, Loader2, AlertCircle, CheckCircle,
   Users, Check, ChevronLeft, ChevronRight, XCircle, Phone, Mail, Building2,
-  CalendarRange, CalendarDays, FileText, Download, Share2, MessageSquare
+  CalendarRange, CalendarDays, CalendarClock, FileText, Download, Share2, MessageSquare
 } from 'lucide-react';
 import ScreenHero from '../../components/common/ScreenHero';
 import Navbar from '../../components/common/Navbar/Navbar';
@@ -28,6 +28,7 @@ import { SCHEDULE_PARTS, partOfTime } from '../../config/scheduleBlocks';
 import { shareRecipe, prefetchRecipePdf } from '../../utils/shareRecipe';
 import SideDrawer from '../../components/common/SideDrawer/SideDrawer';
 import ReasonDrawer from '../../components/clinical/ReasonDrawer';
+import MoveAppointmentDrawer from '../../components/appointments/MoveAppointmentDrawer';
 import toast from 'react-hot-toast';
 import { useAuth } from '../../context/AuthContext';
 import { appointmentStatusLabel, shortTime, ymdToDmy, formatTime12, addDaysYmd, longDayYmd } from '../../utils/appointmentLabels';
@@ -444,6 +445,16 @@ function DoctorAgendaPage() {
       console.error('Error cancelling appointment:', err);
       toast.error(err.response?.data?.message || 'Error al cancelar la cita');
     }
+  };
+
+  // Mover una cita (médico o asistente): al terminar, la agenda salta al día nuevo con la cita abierta
+  const [moveApt, setMoveApt] = useState(null);
+  const handleMoved = (created, newDate) => {
+    setMoveApt(null);
+    setTimeout(() => setDrawerAppointment(null), 0);
+    setOpenAptId(created?.id || null);
+    if (viewMode === 'day' && selectedDate === newDate) fetchAppointments();
+    else { setViewMode('day'); setSelectedDate(newDate); }
   };
 
   // SideDrawer para detalle de cita y ficha de paciente
@@ -1152,6 +1163,16 @@ function DoctorAgendaPage() {
                                   </button>
                                 </>
                               )}
+                              {canAgenda && (isPending || isConfirmed) && (
+                                <button
+                                  type="button"
+                                  onClick={() => setMoveApt(apt)}
+                                  className="px-3 py-2 border border-gray-200 text-gray-700 hover:bg-gray-50 text-sm font-medium rounded-lg transition flex items-center gap-1.5"
+                                >
+                                  <CalendarClock className="w-4 h-4" />
+                                  Mover
+                                </button>
+                              )}
                               {FEATURES.waConfirm && canAgenda && (isPending || isConfirmed) && (
                                 <button
                                   type="button"
@@ -1645,6 +1666,15 @@ function DoctorAgendaPage() {
                   </button>
                 </div>
               )}
+              {canAgenda && (drawerAppointment.status === 'pending' || drawerAppointment.status === 'confirmed') && (
+                <button
+                  type="button"
+                  onClick={() => setMoveApt(drawerAppointment)}
+                  className="w-full py-2.5 px-4 border border-gray-300 text-gray-800 hover:bg-gray-50 font-semibold rounded-xl transition flex items-center justify-center gap-2 text-sm"
+                >
+                  <CalendarClock className="w-4 h-4" /> Mover a otro horario
+                </button>
+              )}
               {FEATURES.waConfirm && canAgenda && (drawerAppointment.status === 'pending' || drawerAppointment.status === 'confirmed') && (
                 <button
                   type="button"
@@ -1671,6 +1701,8 @@ function DoctorAgendaPage() {
           </div>
         )}
       </SideDrawer>
+
+      <MoveAppointmentDrawer appointment={moveApt} onClose={() => setMoveApt(null)} onMoved={handleMoved} />
 
       <ReasonDrawer
         open={cancelAptId !== null}

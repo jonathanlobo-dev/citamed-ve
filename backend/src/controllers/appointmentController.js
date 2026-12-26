@@ -261,8 +261,9 @@ class AppointmentController {
         req.user
       );
 
-      // Enviar confirmacion de la nueva cita
-      reminderService.sendAppointmentConfirmation(newAppointment);
+      // Correo al paciente: distinto si la movió él o si la movió el consultorio
+      if (req.user.role === 'patient') reminderService.sendAppointmentConfirmation(newAppointment);
+      else reminderService.sendMovedNotification(newAppointment, reason);
 
       res.json({
         success: true,

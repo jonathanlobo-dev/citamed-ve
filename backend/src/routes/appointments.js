@@ -197,6 +197,8 @@ router.put(
   '/:id/reschedule',
   authenticateToken,
   allowAssistant('agenda'),
+  // Al moverla el consultorio queda confirmada: mismo requisito que confirmar. El paciente no pasa por aquí
+  (req, res, next) => (req.user.role === 'doctor' ? requireVerifiedDoctor(req, res, next) : next()),
   appointmentController.reschedule.bind(appointmentController)
 );
 

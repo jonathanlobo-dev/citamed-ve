@@ -1,4 +1,4 @@
-const { whenText, reportedPaymentText } = require('../../../src/utils/notificationText');
+const { whenText, reportedPaymentText, movedByClinicText } = require('../../../src/utils/notificationText');
 
 describe('whenText', () => {
   test('mañana y tarde en formato de Caracas', () => {
@@ -20,5 +20,17 @@ describe('reportedPaymentText', () => {
   test('en dólares dice solo dólares', () => {
     expect(reportedPaymentText('Rosa', { amountUsd: 20, amountVes: null, method: 'zelle' }))
       .toBe('Rosa reportó $20,00 por Zelle. Confírmalo en Cobros.');
+  });
+});
+
+describe('movedByClinicText', () => {
+  const before = { appointmentDate: '2026-12-28', appointmentTime: '08:00:00' };
+  const after = { appointmentDate: '2026-12-29', appointmentTime: '14:30' };
+  test('dice de cuándo a cuándo y el motivo', () => {
+    expect(movedByClinicText(before, after, 'Tengo una cirugía.'))
+      .toBe('El consultorio pasó tu cita del 28/12 a las 8:00 a. m. al 29/12 a las 2:30 p. m. Motivo: Tengo una cirugía. Si no puedes, cámbiala en Mis citas.');
+  });
+  test('sin motivo no lo menciona', () => {
+    expect(movedByClinicText(before, after, ' ')).not.toMatch('Motivo');
   });
 });

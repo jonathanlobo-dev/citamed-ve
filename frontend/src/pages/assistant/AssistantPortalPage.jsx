@@ -335,7 +335,7 @@ export default function AssistantPortalPage({ planBlocked = false }) {
                       ? `${dayStats.arrived === 1 ? '1 llegó' : `${dayStats.arrived} llegaron`} · ${Math.max(0, dayStats.pendingToArrive)} en camino`
                       : 'Llama pacientes y marca su llegada'
                   },
-                  { key: 'agenda', icon: Calendar, title: 'Agenda', to: '/medico/agenda', allowed: currentActiveLink.canAgenda, text: 'Confirma o cancela citas' },
+                  { key: 'agenda', icon: Calendar, title: 'Agenda', to: '/medico/agenda', allowed: currentActiveLink.canAgenda, text: 'Confirma, mueve o cancela citas' },
                   {
                     key: 'cobros', icon: Check, title: 'Cobros', to: '/medico/cobros', allowed: currentActiveLink.canPayments,
                     text: dayStats.pendingPayments ? (dayStats.pendingPayments === 1 ? '1 pago por validar' : `${dayStats.pendingPayments} pagos por validar`) : 'Valida pagos y emite recibos',

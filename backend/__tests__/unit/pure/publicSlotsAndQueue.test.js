@@ -9,7 +9,7 @@ jest.mock('../../../src/models', () => ({
   DoctorAvailability: {},
   AvailabilityOverride: { getForDate: jest.fn() },
   Appointment: { findByPk: jest.fn(), findAll: jest.fn(), create: jest.fn() },
-  WaitingQueue: { findOne: jest.fn(), findAll: jest.fn(), update: jest.fn() },
+  WaitingQueue: { findOne: jest.fn(), findAll: jest.fn(), update: jest.fn(), addToQueueByAppointmentTime: jest.fn() },
   User: {}, PatientProfile: {}, Specialty: {}, Clinic: {}, ClinicLocation: {}, ClinicDoctor: {},
   sequelize: { transaction: jest.fn(), query: jest.fn().mockResolvedValue([]), literal: jest.fn((x) => x) }
 }));
@@ -62,7 +62,7 @@ describe('cierre de la cola al reprogramar y cancelar', () => {
   const original = (over = {}) => ({
     id: 561, patientId: 3, doctorId: 2, doctorProfileId: 9, duration: 30, status: 'confirmed',
     canBeRescheduled: () => true, canBeCancelled: () => true,
-    save: jest.fn().mockResolvedValue(true), ...over
+    save: jest.fn().mockResolvedValue(true), reload: jest.fn(), ...over
   });
 
   test('reprogramar cierra la entrada de cola de la cita original en la misma transacción', async () => {
@@ -82,6 +82,47 @@ describe('cierre de la cola al reprogramar y cancelar', () => {
     expect(db.Appointment.create.mock.calls[0][1]).toEqual({ transaction: mockTx });
     expect(mockTx.commit).toHaveBeenCalledTimes(1);
     expect(mockTx.rollback).not.toHaveBeenCalled();
+  });
+
+  describe('quién mueve la cita', () => {
+    const notifications = require('../../../src/services/notificationService');
+    const move = async (actor, orig = original()) => {
+      db.Appointment.findByPk.mockResolvedValue(orig);
+      db.Appointment.findAll.mockResolvedValue([]);
+      db.Appointment.create.mockResolvedValue({ id: 700, patientId: 3, doctorId: 2, appointmentDate: '2099-03-10', appointmentTime: '10:00' });
+      db.WaitingQueue.findOne.mockResolvedValue(null);
+      jest.spyOn(appointmentService, 'getAvailableSlots').mockResolvedValue({ available: true, slots: [{ start: '10:00', available: true }] });
+      const r = await appointmentService.rescheduleAppointment(561, '2099-03-10', '10:00', 'cirugía', actor);
+      await new Promise(setImmediate);
+      return r;
+    };
+
+    test('el consultorio: queda confirmada, con turno, y se avisa solo al paciente', async () => {
+      await move({ id: 2, role: 'doctor' });
+      expect(db.Appointment.create.mock.calls[0][0].status).toBe('confirmed');
+      expect(db.WaitingQueue.addToQueueByAppointmentTime).toHaveBeenCalledWith(expect.objectContaining({ id: 700, appointmentTime: '10:00' }), 30, mockTx);
+      expect(notifications.notifyLater).toHaveBeenCalledWith(3, expect.objectContaining({ type: 'appointment_moved' }));
+      expect(notifications.notify).not.toHaveBeenCalled();
+    });
+
+    test('el paciente: queda por confirmar y se avisa solo al médico', async () => {
+      await move({ id: 3, role: 'patient' }, original({ appointmentDate: '2099-03-09', appointmentTime: '09:00' }));
+      expect(db.Appointment.create.mock.calls[0][0].status).toBe('pending');
+      expect(notifications.notify).toHaveBeenCalledWith(2, expect.objectContaining({ type: 'appointment_rescheduled' }));
+      expect(notifications.notifyLater).not.toHaveBeenCalled();
+    });
+
+    test('otro médico no puede moverla', async () => {
+      await expect(move({ id: 99, role: 'doctor' })).rejects.toMatchObject({ statusCode: 403 });
+      expect(db.Appointment.create).not.toHaveBeenCalled();
+    });
+
+    test('si la consulta empezó mientras la movían, no se crea la nueva', async () => {
+      const can = jest.fn().mockReturnValueOnce(true).mockReturnValue(false);
+      await expect(move({ id: 2, role: 'doctor' }, original({ canBeRescheduled: can }))).rejects.toMatchObject({ statusCode: 409 });
+      expect(db.Appointment.create).not.toHaveBeenCalled();
+      expect(mockTx.rollback).toHaveBeenCalledTimes(1);
+    });
   });
 
   test('si algo falla al reprogramar, todo se deshace', async () => {
