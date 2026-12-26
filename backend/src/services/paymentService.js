@@ -9,6 +9,7 @@ const db = require('../models');
 const exchangeRateService = require('./exchangeRateService');
 const notificationService = require('./notificationService');
 const { vesEquivalent } = require('../utils/vesEquivalent');
+const { reportedPaymentText } = require('../utils/notificationText');
 const auditService = require('./auditService');
 const { validatePaymentSettings } = require('../utils/paymentSettingsValidator');
 const { todayCaracas } = require('../utils/dateCaracas');
@@ -250,7 +251,7 @@ async function reportPayment(
 
   const cleanReference = reference ? String(reference).trim().slice(0, 60) : null;
 
-  return await sequelize.transaction(async (t) => {
+  const reported = await sequelize.transaction(async (t) => {
     // Bloqueo SELECT ... FOR UPDATE sobre la cita
     const appointment = await Appointment.findByPk(appointmentId, {
       lock: t.LOCK.UPDATE,
@@ -385,6 +386,15 @@ async function reportPayment(
 
     return payment;
   });
+
+  // El médico se entera sin tener que entrar a Cobros a revisar. Va fuera de la transacción: solo avisa si se guardó.
+  const patientName = await notificationService.nameOf(reported.patientId);
+  notificationService.notifyLater(reported.doctorId, {
+    type: 'payment_reported', title: 'Tienes un pago por confirmar',
+    body: reportedPaymentText(patientName, reported), url: '/medico/cobros', tag: `pago-${reported.id}`
+  });
+
+  return reported;
 }
 
 /**

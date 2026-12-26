@@ -7,4 +7,16 @@ function whenText(date, time) {
   return d ? `${Number(d)}/${Number(m)} a las ${hour}` : hour;
 }
 
-module.exports = { whenText };
+const PAY_METHODS = {
+  pago_movil: 'pago móvil', transferencia: 'transferencia', zelle: 'Zelle',
+  efectivo_usd: 'efectivo en dólares', efectivo_ves: 'efectivo en bolívares'
+};
+
+/** "Rosa Prueba reportó $45,00 por pago móvil (Bs. 42.680,87). Confírmalo en Cobros." */
+function reportedPaymentText(patientName, { amountUsd, amountVes, method }) {
+  const money = (n) => Number(n || 0).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const ves = Number(amountVes) > 0 ? ` (Bs. ${money(amountVes)})` : '';
+  return `${patientName} reportó $${money(amountUsd)} por ${PAY_METHODS[method] || 'otro método'}${ves}. Confírmalo en Cobros.`;
+}
+
+module.exports = { whenText, reportedPaymentText };

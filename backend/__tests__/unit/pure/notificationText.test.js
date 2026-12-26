@@ -1,4 +1,4 @@
-const { whenText } = require('../../../src/utils/notificationText');
+const { whenText, reportedPaymentText } = require('../../../src/utils/notificationText');
 
 describe('whenText', () => {
   test('mañana y tarde en formato de Caracas', () => {
@@ -9,5 +9,16 @@ describe('whenText', () => {
   });
   test('sin fecha devuelve solo la hora', () => {
     expect(whenText(null, '09:00')).toBe('9:00 a. m.');
+  });
+});
+
+describe('reportedPaymentText', () => {
+  test('en bolívares dice los dos montos', () => {
+    expect(reportedPaymentText('Rosa Prueba', { amountUsd: '45.00', amountVes: '42680.87', method: 'pago_movil' }))
+      .toBe('Rosa Prueba reportó $45,00 por pago móvil (Bs. 42.680,87). Confírmalo en Cobros.');
+  });
+  test('en dólares dice solo dólares', () => {
+    expect(reportedPaymentText('Rosa', { amountUsd: 20, amountVes: null, method: 'zelle' }))
+      .toBe('Rosa reportó $20,00 por Zelle. Confírmalo en Cobros.');
   });
 });
