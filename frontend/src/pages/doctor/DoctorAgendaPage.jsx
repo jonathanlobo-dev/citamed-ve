@@ -240,7 +240,8 @@ const WEEK_STATUS_CLS = {
 function DoctorAgendaPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const canAgenda = user?.role === 'doctor' || (user?.role === 'assistant' && user?.assistantPermissions?.includes('agenda'));
+  // El servidor solo entrega citas a la asistente con permiso de agenda: si las ve, puede manejarlas
+  const canAgenda = user?.role === 'doctor' || user?.role === 'assistant';
   const [sendingWaAptId, setSendingWaAptId] = useState(null);
 
   const handleSendWhatsApp = async (appointmentId) => {
