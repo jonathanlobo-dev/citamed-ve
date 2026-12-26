@@ -14,7 +14,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search, X } from 'lucide-react';
 import Navbar from '../../components/common/Navbar/Navbar';
-import { codeFromQrText } from './verifyQr';
+import { pathFromQrText } from './verifyQr';
 
 const canScanHere = () => typeof window !== 'undefined' && 'BarcodeDetector' in window && !!navigator.mediaDevices?.getUserMedia;
 
@@ -53,10 +53,10 @@ export default function VerificarCodigoPage() {
           try {
             const found = await detector.detect(video);
             const value = found?.[0]?.rawValue;
-            const fromQr = value ? codeFromQrText(value) : null;
+            const fromQr = value ? pathFromQrText(value) : null;
             if (fromQr) {
               stopScan();
-              navigate(`/verificar/${encodeURIComponent(fromQr)}`);
+              navigate(fromQr);
               return;
             }
           } catch { /* cuadro sin código: se sigue mirando */ }

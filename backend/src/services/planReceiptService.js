@@ -6,7 +6,7 @@
 const crypto = require('crypto');
 const PDFDocument = require('pdfkit');
 const db = require('../models');
-const { FRONTEND_URL, VERIFY_DOMAIN_TEXT, formatCaracasDateOnly, generateQrBuffer } = require('./pdf/pdfLayout');
+const { FRONTEND_URL, VERIFY_DOMAIN_TEXT, formatCaracasDateOnly, verifyUrlFor, generateQrBuffer } = require('./pdf/pdfLayout');
 
 const PLAN_NAMES = { basico: 'Básico', pro: 'Pro' };
 const CYCLES = { monthly: 'Mensual', annual: 'Anual' };
@@ -62,7 +62,7 @@ function drawLogo(doc, x, y, size) {
 }
 
 async function generatePlanReceiptPdf(p, { email = '' } = {}) {
-  const qr = await generateQrBuffer(`${FRONTEND_URL}/verificar/${p.verificationCode}`);
+  const qr = await generateQrBuffer(verifyUrlFor(p.verificationCode));
   return new Promise((resolve, reject) => {
     const doc = new PDFDocument({
       size: 'LETTER',

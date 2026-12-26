@@ -80,7 +80,8 @@ function PageLoader() {
 }
 function VerificarRecipeRedirect() {
   const { code } = useParams();
-  return <Navigate to={`/verificar/${code}`} replace />;
+  const { hash } = useLocation();
+  return <Navigate to={`/verificar/${code}${hash}`} replace />;
 }
 
 function AppRoutes() {

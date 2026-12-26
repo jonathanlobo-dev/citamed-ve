@@ -4,6 +4,7 @@
  */
 
 const QRCode = require('qrcode');
+const { createQrKey } = require('../../utils/shareKey');
 
 const FRONTEND_URL = process.env.FRONTEND_URL || 'https://app.citamedve.app';
 // Texto impreso bajo el QR: el dominio actual y la página donde se escribe el código (antes decía
@@ -117,11 +118,19 @@ function extractPatientData(patient = {}, createdAt = new Date()) {
 }
 
 /**
+ * Enlace del QR impreso: abre el documento completo. La llave va después de # para no quedar en registros
+ */
+function verifyUrlFor(code) {
+  const key = createQrKey(code);
+  return `${FRONTEND_URL.replace(/\/+$/, '')}/verificar/${code}${key ? `#k=${key}` : ''}`;
+}
+
+/**
  * Genera buffer de código QR para verificación
  */
 async function generateQrBuffer(url) {
   return await QRCode.toBuffer(url, {
-    width: 85,
+    width: 400, // nítido al imprimir; el tamaño en la hoja lo pone cada PDF
     margin: 1,
     color: {
       dark: '#1e293b',
@@ -266,6 +275,7 @@ module.exports = {
   calculateAge,
   extractDoctorData,
   extractPatientData,
+  verifyUrlFor,
   generateQrBuffer,
   drawVoidWatermark,
   drawHeader,

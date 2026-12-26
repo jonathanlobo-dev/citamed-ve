@@ -5,7 +5,7 @@
 
 const PDFDocument = require('pdfkit');
 const {
-  FRONTEND_URL,
+  verifyUrlFor,
   extractDoctorData,
   extractPatientData,
   generateQrBuffer,
@@ -35,7 +35,7 @@ async function generateMedicalDocumentPdf(document, images = {}) {
   const patientData = extractPatientData(document.patient, document.createdAt);
   const docTitle = DOCUMENT_TITLES[document.type] || document.title || 'Documento Médico';
 
-  const verifyUrl = `${FRONTEND_URL}/verificar/${document.verificationCode}`;
+  const verifyUrl = verifyUrlFor(document.verificationCode);
   const qrBuffer = await generateQrBuffer(verifyUrl);
 
   return new Promise((resolve, reject) => {

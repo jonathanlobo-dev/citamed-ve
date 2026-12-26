@@ -122,6 +122,19 @@ export default function VerificarDocumentoPage() {
   const typeInfo = getDocumentTypeInfo(data?.type);
   const TypeIcon = typeInfo.icon;
 
+  // Con la llave (QR impreso o enlace enviado) se abre el documento a pantalla completa, como el papel
+  if (shareKey && !notFound && !error && (loading || data)) {
+    return (
+      <DocumentoCompartido
+        code={code}
+        shareKey={shareKey}
+        data={loading ? null : data}
+        title={typeInfo.label}
+        apiUrl={API_URL}
+      />
+    );
+  }
+
   return (
     <div className="verificar-doc-page">
       {/* Header Institucional CitaMed */}
@@ -191,17 +204,6 @@ export default function VerificarDocumentoPage() {
         )}
 
         {/* Documento encontrado */}
-        {!loading && !notFound && !error && data && shareKey && !['payment_receipt', 'plan_receipt'].includes(data.type) && (
-          <DocumentoCompartido
-            code={code}
-            shareKey={shareKey}
-            title={typeInfo.label}
-            doctorName={data.doctorName}
-            logoUrl={data.logoPath ? API_URL + data.logoPath : null}
-            valid={data.valid}
-          />
-        )}
-
         {!loading && !notFound && !error && data && (
           <div className="verificar-doc-card">
             {/* Banner de Validez */}

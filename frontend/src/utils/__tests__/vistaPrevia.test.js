@@ -13,8 +13,10 @@ describe('vista previa de enlaces', () => {
 
   it('muestra documento, médico, consultorio y logo, sin datos del paciente', () => {
     const meta = documentMeta(doc, API, ORIGIN);
-    expect(meta.title).toBe('Récipe médico | Dra. Ana Pérez');
-    expect(meta.description).toContain('Clínica Sol');
+    expect(meta.title).toBe('Récipe médico | Clínica Sol');
+    expect(meta.siteName).toBe('Clínica Sol');
+    expect(meta.description).toContain('Dra. Ana Pérez, Pediatría');
+    expect(JSON.stringify(meta)).not.toContain('CitaMed');
     expect(meta.image).toBe('https://api.test/api/public/logos/7');
     expect(JSON.stringify(meta)).not.toMatch(/M\. G\.|Asma/);
   });
@@ -23,6 +25,19 @@ describe('vista previa de enlaces', () => {
     const meta = documentMeta({ ...doc, valid: false, logoPath: null }, API, ORIGIN);
     expect(meta.description).toMatch(/^ANULADO/);
     expect(meta.image).toBe('https://app.test/icons/icon-512.png');
+  });
+
+  it('sin logo del médico usa el de la clínica y después la foto del médico', () => {
+    const photo = 'https://f.test/a.jpg';
+    expect(documentMeta({ ...doc, logoPath: null, clinicLogoUrl: 'https://f.test/l.png', doctorPhoto: photo }, API, ORIGIN).image).toBe('https://f.test/l.png');
+    expect(documentMeta({ ...doc, logoPath: null, clinicLogoUrl: null, doctorPhoto: photo }, API, ORIGIN).image).toBe(photo);
+  });
+
+  it('sin nombre de consultorio usa el del médico, y el recibo del plan el de CitaMed', () => {
+    expect(documentMeta({ ...doc, clinicName: 'Consultorio Médico' }, API, ORIGIN).title).toBe('Récipe médico | Dra. Ana Pérez');
+    const plan = documentMeta({ type: 'plan_receipt', valid: true, clinicName: null, logoPath: null }, API, ORIGIN);
+    expect(plan.title).toBe('Recibo de pago | CitaMed');
+    expect(plan.description).not.toContain('undefined');
   });
 
   it('la cita usa la foto del médico solo si es https y no lleva el nombre del paciente', () => {

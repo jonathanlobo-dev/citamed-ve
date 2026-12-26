@@ -12,3 +12,11 @@ export function codeFromQrText(text) {
   const bare = value.replace(/\s+/g, '');
   return /^[A-Za-z0-9-]{6,40}$/.test(bare) ? bare.toUpperCase() : null;
 }
+
+/** Página que abre un QR escaneado. Conserva la llave (#k=...), que es la que muestra el PDF completo */
+export function pathFromQrText(text) {
+  const code = codeFromQrText(text);
+  if (!code) return null;
+  const key = String(text).match(/#k=([\w.-]{1,40})$/);
+  return `/verificar/${encodeURIComponent(code)}${key ? `#k=${key[1]}` : ''}`;
+}

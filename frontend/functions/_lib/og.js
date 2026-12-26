@@ -34,10 +34,10 @@ async function fetchData(url) {
   }
 }
 
-/** Logo del médico o consultorio; si no hay, su foto; si no, el ícono de CitaMed */
-function pickImage(api, origin, logoPath, photo) {
+/** Logo del médico; si no hay, el primero que sirva (logo de la clínica, foto); si no, el ícono de CitaMed */
+function pickImage(api, origin, logoPath, ...others) {
   if (logoPath) return api + logoPath;
-  return /^https:\/\//.test(photo || '') ? photo : `${origin}/icons/icon-512.png`;
+  return others.find((url) => /^https:\/\//.test(url || '')) || `${origin}/icons/icon-512.png`;
 }
 
 const DOCUMENTS = {
@@ -46,15 +46,20 @@ const DOCUMENTS = {
   rest_note: 'Reposo médico',
   certificate: 'Constancia médica',
   medical_report: 'Informe médico',
-  payment_receipt: 'Recibo de pago'
+  payment_receipt: 'Recibo de pago',
+  plan_receipt: 'Recibo de pago'
 };
 
 export function documentMeta(data, api, origin) {
-  const clinic = data.clinicName && data.clinicName !== 'Consultorio Médico' ? ` ${data.clinicName}.` : '';
+  // La tarjeta lleva la marca del consultorio; sin nombre propio, la del médico
+  const clinic = data.clinicName && data.clinicName !== 'Consultorio Médico' ? data.clinicName : null;
+  const brand = clinic || data.doctorName || 'CitaMed';
+  const doctor = [data.doctorName, data.specialty].filter(Boolean).join(', ');
   return {
-    title: `${DOCUMENTS[data.type] || 'Documento médico'} | ${data.doctorName}`,
-    description: `${data.valid ? '' : 'ANULADO. '}${data.specialty}.${clinic} Abre el enlace para verlo o verificar su autenticidad en CitaMed.`,
-    image: pickImage(api, origin, data.logoPath)
+    title: `${DOCUMENTS[data.type] || 'Documento médico'} | ${brand}`,
+    description: `${data.valid ? '' : 'ANULADO. '}${doctor ? `${doctor}. ` : ''}Abre el enlace para verlo o verificar su autenticidad.`,
+    image: pickImage(api, origin, data.logoPath, data.clinicLogoUrl, data.doctorPhoto),
+    siteName: brand
   };
 }
 
@@ -77,7 +82,7 @@ export async function withPreview(context, path, buildMeta) {
   const meta = buildMeta(data, api, url.origin);
   const tags = [
     ['property', 'og:type', 'website'],
-    ['property', 'og:site_name', 'CitaMed'],
+    ['property', 'og:site_name', meta.siteName || 'CitaMed'],
     ['property', 'og:title', meta.title],
     ['property', 'og:description', meta.description],
     ['property', 'og:image', meta.image],

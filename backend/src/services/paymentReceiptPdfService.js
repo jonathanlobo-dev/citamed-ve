@@ -5,7 +5,7 @@
 
 const PDFDocument = require('pdfkit');
 const {
-  FRONTEND_URL,
+  verifyUrlFor,
   formatCaracasDate,
   formatCaracasDateOnly,
   extractDoctorData,
@@ -36,7 +36,7 @@ async function generatePaymentReceiptPdf(payment, { logo } = {}) {
   const patientData = extractPatientData(payment.patient, payment.createdAt);
 
   const verificationCode = payment.verificationCode || 'PENDIENTE';
-  const verifyUrl = `${FRONTEND_URL}/verificar/${verificationCode}`;
+  const verifyUrl = verifyUrlFor(verificationCode);
   const qrBuffer = await generateQrBuffer(verifyUrl);
 
   return new Promise((resolve, reject) => {

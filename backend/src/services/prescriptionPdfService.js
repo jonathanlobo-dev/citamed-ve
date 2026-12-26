@@ -5,7 +5,7 @@
 
 const PDFDocument = require('pdfkit');
 const {
-  FRONTEND_URL,
+  verifyUrlFor,
   formatCaracasDate,
   doctorTitle,
   extractDoctorData,
@@ -24,7 +24,7 @@ async function generatePrescriptionPdf(prescription, images = {}) {
   // Récipes nuevos: encabezado guardado al emitir. Los anteriores se arman con el perfil actual
   const doctorData = prescription.issuedHeader || extractDoctorData(prescription.doctor, prescription.appointment);
   const patientData = extractPatientData(prescription.patient, prescription.createdAt);
-  const qrBuffer = await generateQrBuffer(`${FRONTEND_URL}/verificar-recipe/${prescription.verificationCode}`);
+  const qrBuffer = await generateQrBuffer(verifyUrlFor(prescription.verificationCode));
 
   return new Promise((resolve, reject) => {
     const doc = new PDFDocument({

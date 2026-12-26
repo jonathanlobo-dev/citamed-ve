@@ -12,7 +12,7 @@ function sinVisor() {
     || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 }
 
-function PaginasPdf({ url, title }) {
+function PaginasPdf({ url, title, alto }) {
   const caja = useRef(null);
   const [estado, setEstado] = useState('cargando');
   const [ampliado, setAmpliado] = useState(false);
@@ -59,7 +59,7 @@ function PaginasPdf({ url, title }) {
   }, [url, title]);
 
   return (
-    <div className="bg-slate-200 p-2 overflow-auto" style={{ maxHeight: '75vh' }}>
+    <div className="bg-slate-200 p-2 overflow-auto" style={alto ? { height: alto } : { maxHeight: '75vh' }}>
       {estado === 'cargando' && (
         <p className="flex items-center justify-center gap-2 py-10 text-sm text-slate-600">
           <Loader2 className="w-5 h-5 animate-spin" /> Abriendo el documento...
@@ -82,10 +82,11 @@ function PaginasPdf({ url, title }) {
   );
 }
 
-function VistaPdf({ url, title }) {
+/** alto: alto fijo del visor (por ejemplo '100%' a pantalla completa); sin él, 75vh */
+function VistaPdf({ url, title, alto }) {
   const [conImagenes] = useState(sinVisor);
-  if (conImagenes) return <PaginasPdf url={url} title={title} />;
-  return <iframe title={title} src={url} className="w-full bg-white border-0" style={{ height: '75vh' }} />;
+  if (conImagenes) return <PaginasPdf url={url} title={title} alto={alto} />;
+  return <iframe title={title} src={url} className="w-full bg-white border-0" style={{ height: alto || '75vh' }} />;
 }
 
 export default VistaPdf;
